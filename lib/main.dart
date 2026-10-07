@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -40,65 +42,54 @@ class FirestoreSyncService {
   }
 }
 
-class PrayerScheduleRecord {
-  final int month;
-  final int day;
-  final String sahriEnds;
-  final String fajr;
-  final String sunrise;
-  final String dhuhr;
-  final String asr;
-  final String maghrib; // Iftar
-  final String isha;
+class JsonPrayerDatabase {
+  static Map<String, dynamic>? _db;
 
-  const PrayerScheduleRecord({
-    required this.month,
-    required this.day,
-    required this.sahriEnds,
-    required this.fajr,
-    required this.sunrise,
-    required this.dhuhr,
-    required this.asr,
-    required this.maghrib,
-    required this.isha,
-  });
-
-  String get iftar => maghrib;
-}
-
-class AnnualPrayerRepository {
-  static PrayerScheduleRecord getSchedule(DateTime dateTime) {
-    int m = dateTime.month;
-    int d = dateTime.day;
-    int dayOfYear = int.parse(DateFormat("D").format(dateTime));
-    
-    // Smooth solar seasonal progression formulas
-    double seasonalShift = (dayOfYear - 172).abs() / 182.5; 
-    int fajrMinuteTotal = (4 * 60 + 0) + (seasonalShift * 70).round();
-    int sunriseMinuteTotal = fajrMinuteTotal + 78;
-    int dhuhrMinuteTotal = 11 * 60 + 55 + (seasonalShift * 18).round();
-    int asrMinuteTotal = 15 * 60 + 15 + (seasonalShift * 35).round();
-    int maghribMinuteTotal = (18 * 60 + 40) - (seasonalShift * 65).round();
-    int ishaMinuteTotal = maghribMinuteTotal + 74;
-    int sahriMinuteTotal = fajrMinuteTotal - 10;
-
-    String formatTime(int totalMinutes) {
-      int h = (totalMinutes ~/ 60) % 24;
-      int min = totalMinutes % 60;
-      return '${h.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')}';
+  static Future<void> loadDatabase() async {
+    if (_db != null) return;
+    try {
+      final String jsonString = await rootBundle.loadString('assets/database.json');
+      _db = json.decode(jsonString);
+    } catch (e) {
+      debugPrint("Database load error: $e");
     }
+  }
 
-    return PrayerScheduleRecord(
-      month: m,
-      day: d,
-      sahriEnds: formatTime(sahriMinuteTotal),
-      fajr: formatTime(fajrMinuteTotal),
-      sunrise: formatTime(sunriseMinuteTotal),
-      dhuhr: formatTime(dhuhrMinuteTotal),
-      asr: formatTime(asrMinuteTotal),
-      maghrib: formatTime(maghribMinuteTotal),
-      isha: formatTime(ishaMinuteTotal),
-    );
+  static List<String> getHeaders() {
+    if (_db != null && _db!['headers'] != null) {
+      return List<String>.from(_db!['headers']);
+    }
+    return [
+      "তারিখ ইং",
+      "সেহরী শেষ ফযর আরম্ভ",
+      "ফযর শেষ",
+      "ইশরাক আরম্ভ",
+      "চাশত আরম্ভ",
+      "জোয়াল আরম্ভ",
+      "জোহর বা জুমা আরম্ভ",
+      "আসর আরম্ভ",
+      "আসর শেষ",
+      "ইফতার বা মাগরিব আরম্ভ",
+      "আওয়াবিন শেষ ইশা আরম্ভ",
+      "মধ্যরাত্রি বা তাহাজ্জুদ আরম্ভ"
+    ];
+  }
+
+  static Map<String, String> getScheduleForDate(DateTime date) {
+    if (_db == null) return {};
+    final String mKey = date.month.toString();
+    final String dKey = date.day.toString();
+    final monthData = _db!['months']?[mKey];
+    if (monthData != null && monthData['days']?[dKey] != null) {
+      final List times = monthData['days'][dKey];
+      final headers = getHeaders();
+      Map<String, String> schedule = {};
+      for (int i = 0; i < times.length; i++) {
+        schedule[headers[i + 1]] = times[i].toString();
+      }
+      return schedule;
+    }
+    return {};
   }
 }
 
@@ -152,6 +143,7 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
+  bool _isLoading = true;
 
   final List<Widget> _screens = const [
     PrayerTimelineScreen(),
@@ -160,7 +152,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _initDb();
+  }
+
+  Future<void> _initDb() async {
+    await JsonPrayerDatabase.loadDatabase();
+    if (mounted) setState(() => _isLoading = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: Color(0xFF0D5C3A))),
+      );
+    }
+
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: NavigationBar(
@@ -170,17 +179,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           NavigationDestination(
             icon: Icon(Icons.access_time_rounded),
             selectedIcon: Icon(Icons.access_time_filled_rounded),
-            label: 'Waqt',
+            label: 'ওয়াক্ত',
           ),
           NavigationDestination(
             icon: Icon(Icons.touch_app_outlined),
             selectedIcon: Icon(Icons.touch_app_rounded),
-            label: 'Tasbeeh',
+            label: 'তাসবীহ',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
             selectedIcon: Icon(Icons.calendar_month_rounded),
-            label: 'Calendar',
+            label: 'ক্যালেন্ডার',
           ),
         ],
       ),
@@ -199,15 +208,13 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
   late Timer _timer;
   DateTime _now = DateTime.now();
   final FirestoreSyncService _syncService = FirestoreSyncService();
-  String _activeWaqt = "Fajr";
-  String _nextWaqt = "Dhuhr";
-  Duration _timeUntilNext = Duration.zero;
 
   @override
   void initState() {
     super.initState();
-    _updateTime();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _updateTime());
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
   }
 
   @override
@@ -216,67 +223,13 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
     super.dispose();
   }
 
-  void _updateTime() {
-    setState(() {
-      _now = DateTime.now();
-      _computeActiveAndNextWaqt();
-    });
-  }
-
-  DateTime _parseTodayTime(String hhmm) {
-    final parts = hhmm.split(':');
-    return DateTime(
-      _now.year,
-      _now.month,
-      _now.day,
-      int.parse(parts[0]),
-      int.parse(parts[1]),
-    );
-  }
-
-  void _computeActiveAndNextWaqt() {
-    final today = AnnualPrayerRepository.getSchedule(_now);
-    final fajr = _parseTodayTime(today.fajr);
-    final sunrise = _parseTodayTime(today.sunrise);
-    final dhuhr = _parseTodayTime(today.dhuhr);
-    final asr = _parseTodayTime(today.asr);
-    final maghrib = _parseTodayTime(today.maghrib);
-    final isha = _parseTodayTime(today.isha);
-
-    if (_now.isBefore(fajr)) {
-      _activeWaqt = "Isha (Night)";
-      _nextWaqt = "Fajr";
-      _timeUntilNext = fajr.difference(_now);
-    } else if (_now.isBefore(sunrise)) {
-      _activeWaqt = "Fajr";
-      _nextWaqt = "Sunrise";
-      _timeUntilNext = sunrise.difference(_now);
-    } else if (_now.isBefore(dhuhr)) {
-      _activeWaqt = "Ishraq / Duha";
-      _nextWaqt = "Dhuhr";
-      _timeUntilNext = dhuhr.difference(_now);
-    } else if (_now.isBefore(asr)) {
-      _activeWaqt = "Dhuhr";
-      _nextWaqt = "Asr";
-      _timeUntilNext = asr.difference(_now);
-    } else if (_now.isBefore(maghrib)) {
-      _activeWaqt = "Asr";
-      _nextWaqt = "Maghrib";
-      _timeUntilNext = maghrib.difference(_now);
-    } else if (_now.isBefore(isha)) {
-      _activeWaqt = "Maghrib";
-      _nextWaqt = "Isha";
-      _timeUntilNext = isha.difference(_now);
-    } else {
-      _activeWaqt = "Isha";
-      _nextWaqt = "Fajr";
-      final tomorrow = _now.add(const Duration(days: 1));
-      final tomorrowSchedule = AnnualPrayerRepository.getSchedule(tomorrow);
-      final tmrwFajrParts = tomorrowSchedule.fajr.split(':');
-      final tmrwFajr = DateTime(tomorrow.year, tomorrow.month, tomorrow.day,
-          int.parse(tmrwFajrParts[0]), int.parse(tmrwFajrParts[1]));
-      _timeUntilNext = tmrwFajr.difference(_now);
+  String _toBengaliNumeral(String input) {
+    const en = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    for (int i = 0; i < en.length; i++) {
+      input = input.replaceAll(en[i], bn[i]);
     }
+    return input;
   }
 
   Future<void> _triggerBackup() async {
@@ -289,13 +242,13 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Successfully backed up to Firestore!')),
+          const SnackBar(content: Text('ক্লাউডে ব্যাকআপ সফল হয়েছে!')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Backup failed: $e')),
+          SnackBar(content: Text('ব্যাকআপ ব্যর্থ হয়েছে: $e')),
         );
       }
     }
@@ -303,181 +256,116 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final schedule = AnnualPrayerRepository.getSchedule(_now);
-    final String countdownStr =
-        "${_timeUntilNext.inHours.toString().padLeft(2, '0')}:${(_timeUntilNext.inMinutes % 60).toString().padLeft(2, '0')}:${(_timeUntilNext.inSeconds % 60).toString().padLeft(2, '0')}";
-
-    final prayers = [
-      {'name': 'Fajr', 'time': schedule.fajr, 'extra': 'Sahri: ${schedule.sahriEnds}'},
-      {'name': 'Sunrise', 'time': schedule.sunrise, 'extra': 'Ishraq Starts'},
-      {'name': 'Dhuhr', 'time': schedule.dhuhr, 'extra': 'Midday'},
-      {'name': 'Asr', 'time': schedule.asr, 'extra': 'Afternoon'},
-      {'name': 'Maghrib', 'time': schedule.maghrib, 'extra': 'Iftar: ${schedule.iftar}'},
-      {'name': 'Isha', 'time': schedule.isha, 'extra': 'Night'},
+    final schedule = JsonPrayerDatabase.getScheduleForDate(_now);
+    final headers = JsonPrayerDatabase.getHeaders();
+    final monthNames = [
+      '', 'জানুয়ারী', 'ফেব্রুয়ারী', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+      'জুলাই', 'আগষ্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
     ];
+
+    final dateString =
+        "${_toBengaliNumeral(_now.day.toString())} ${monthNames[_now.month]} ${_toBengaliNumeral(_now.year.toString())}";
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('NoorTime', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('নামাজের ওয়াক্ত', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.cloud_upload_outlined),
-            tooltip: 'Backup to Cloud',
+            tooltip: 'ক্লাউড ব্যাকআপ',
             onPressed: _triggerBackup,
           ),
         ],
       ),
-      body: SingleTileLayout(
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0D5C3A), Color(0xFF1B8255)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: Column(
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0D5C3A), Color(0xFF1B8255)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0D5C3A).withOpacity(0.3),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    )
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0D5C3A).withOpacity(0.3),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
-                  )
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        DateFormat('EEEE, d MMMM yyyy').format(_now),
-                        style: const TextStyle(color: Colors.white70, fontSize: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      dateString,
+                      style: const TextStyle(
+                        color: Color(0xFFD4AF37),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD4AF37),
-                          borderRadius: BorderRadius.circular(12),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      "বার্ষিক স্থায়ী নামাজের সময়সূচী (অফলাইন)",
+                      style: TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: headers.length - 1,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final headerName = headers[index + 1];
+                    final time = schedule[headerName] ?? '--';
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.black12, width: 0.8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.02),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          )
+                        ],
+                      ),
+                      child: ListTile(
+                        dense: true,
+                        leading: const CircleAvatar(
+                          backgroundColor: Color(0x140D5C3A),
+                          child: Icon(Icons.access_time_filled, color: Color(0xFF0D5C3A), size: 18),
                         ),
-                        child: Text(
-                          _activeWaqt,
+                        title: Text(
+                          headerName,
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                        ),
+                        trailing: Text(
+                          _toBengaliNumeral(time),
                           style: const TextStyle(
-                            color: Colors.black,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            color: Color(0xFF0D5C3A),
                           ),
                         ),
-                      )
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    "Time Remaining to Next Waqt",
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        countdownStr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 38,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2,
-                        ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        "($_nextWaqt)",
-                        style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 16),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  "Today's Schedule",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    );
+                  },
                 ),
-                Text(
-                  "Offline Accurate",
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: ListView.separated(
-                itemCount: prayers.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final item = prayers[index];
-                  final bool isActive = _activeWaqt.toLowerCase() == item['name']!.toLowerCase();
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isActive ? const Color(0xFFD4AF37) : Colors.transparent,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        )
-                      ],
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      leading: CircleAvatar(
-                        backgroundColor: isActive
-                            ? const Color(0xFFD4AF37).withOpacity(0.2)
-                            : Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                        child: Icon(
-                          Icons.mosque_outlined,
-                          color: isActive
-                              ? const Color(0xFFD4AF37)
-                              : Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                      title: Text(
-                        item['name']!,
-                        style: TextStyle(
-                          fontWeight: isActive ? FontWeight.bold : FontWeight.w600,
-                          fontSize: 16,
-                        ),
-                      ),
-                      subtitle: Text(item['extra']!, style: const TextStyle(fontSize: 12)),
-                      trailing: Text(
-                        item['time']!,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: isActive ? const Color(0xFFD4AF37) : null,
-                        ),
-                      ),
-                    ),
-                  );
-                },
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -503,24 +391,18 @@ class _TasbeehCounterScreenState extends State<TasbeehCounterScreen> {
 
   Future<void> _loadCounter() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _counter = prefs.getInt('tasbeeh_count') ?? 0;
-    });
+    setState(() => _counter = prefs.getInt('tasbeeh_count') ?? 0);
   }
 
   Future<void> _incrementCounter() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _counter++;
-    });
+    setState(() => _counter++);
     await prefs.setInt('tasbeeh_count', _counter);
   }
 
   Future<void> _resetCounter() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _counter = 0;
-    });
+    setState(() => _counter = 0);
     await prefs.setInt('tasbeeh_count', 0);
   }
 
@@ -528,27 +410,25 @@ class _TasbeehCounterScreenState extends State<TasbeehCounterScreen> {
     try {
       final data = await _syncService.restoreUserData('device_default_user');
       if (data != null && data.containsKey('tasbeehCount')) {
-        setState(() {
-          _counter = data['tasbeehCount'] as int;
-        });
+        setState(() => _counter = data['tasbeehCount'] as int);
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('tasbeeh_count', _counter);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Tasbeeh restored successfully!')),
+            const SnackBar(content: Text('তাসবীহ ডেটা রিস্টোর সম্পন্ন হয়েছে!')),
           );
         }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No cloud backup found.')),
+            const SnackBar(content: Text('ক্লাউডে কোনো ব্যাকআপ নেই।')),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Restore error: $e')),
+          SnackBar(content: Text('রিস্টোর সমস্যা: $e')),
         );
       }
     }
@@ -558,16 +438,16 @@ class _TasbeehCounterScreenState extends State<TasbeehCounterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Digital Tasbeeh'),
+        title: const Text('ডিজিটাল তাসবীহ'),
         actions: [
           IconButton(
             icon: const Icon(Icons.cloud_download_outlined),
-            tooltip: 'Restore from Cloud',
+            tooltip: 'ক্লাউড থেকে রিস্টোর',
             onPressed: _restoreFromCloud,
           ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Reset',
+            tooltip: 'রিসেট',
             onPressed: _resetCounter,
           ),
         ],
@@ -583,9 +463,9 @@ class _TasbeehCounterScreenState extends State<TasbeehCounterScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Text(
-                'SubhanAllah / Alhamdulillah / Allahu Akbar',
+                'সুবহানাল্লাহ • আলহামদুলিল্লাহ • আল্লাহু আকবার',
                 style: TextStyle(
-                  color: Color(0xFFD4AF37),
+                  color: Color(0xFF9E7C10),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -621,10 +501,7 @@ class _TasbeehCounterScreenState extends State<TasbeehCounterScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            const Text(
-              "Tap circle to count",
-              style: TextStyle(color: Colors.grey, fontSize: 14),
-            )
+            const Text("গণনা করতে বৃত্তে স্পর্শ করুন", style: TextStyle(color: Colors.grey, fontSize: 14)),
           ],
         ),
       ),
@@ -639,62 +516,47 @@ class MonthlyTimetableScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final daysInMonth = DateUtils.getDaysInMonth(now.year, now.month);
+    final monthNames = [
+      '', 'জানুয়ারী', 'ফেব্রুয়ারী', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+      'জুলাই', 'আগষ্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+    ];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${DateFormat('MMMM yyyy').format(now)} Timetable'),
+        title: Text('${monthNames[now.month]} ক্যালেন্ডার'),
       ),
       body: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         itemCount: daysInMonth,
         itemBuilder: (context, index) {
           final dayDate = DateTime(now.year, now.month, index + 1);
-          final s = AnnualPrayerRepository.getSchedule(dayDate);
+          final s = JsonPrayerDatabase.getScheduleForDate(dayDate);
           final bool isToday = dayDate.day == now.day;
 
           return Card(
-            elevation: isToday ? 3 : 1,
-            color: isToday
-                ? const Color(0xFF0D5C3A).withOpacity(0.1)
-                : Theme.of(context).cardColor,
-            margin: const EdgeInsets.only(bottom: 8),
+            elevation: isToday ? 2 : 0.5,
+            color: isToday ? const Color(0x180D5C3A) : Theme.of(context).cardColor,
+            margin: const EdgeInsets.only(bottom: 6),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${s.day.toString().padLeft(2, '0')} ${DateFormat('MMM').format(dayDate)}',
+                    '${(index + 1).toString().padLeft(2, '0')} ${monthNames[now.month]}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: isToday ? const Color(0xFF0D5C3A) : null,
                     ),
                   ),
-                  Text('F: ${s.fajr}'),
-                  Text('D: ${s.dhuhr}'),
-                  Text('A: ${s.asr}'),
-                  Text('M: ${s.maghrib}'),
-                  Text('I: ${s.isha}'),
+                  Text('ফজর: ${s["সেহরী শেষ ফযর আরম্ভ"] ?? ""}'),
+                  Text('জোহর: ${s["জোহর বা জুমা আরম্ভ"] ?? ""}'),
+                  Text('মাগরিব: ${s["ইফতার বা মাগরিব আরম্ভ"] ?? ""}'),
                 ],
               ),
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class SingleTileLayout extends StatelessWidget {
-  final Widget child;
-  const SingleTileLayout({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: child,
       ),
     );
   }
