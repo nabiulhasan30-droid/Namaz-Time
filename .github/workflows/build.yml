@@ -34,7 +34,6 @@ jobs:
 
       - name: Ensure Flutter Project Structure
         run: |
-          # If android folder is missing, scaffold it without auto-pub-resolving
           if [ ! -d "android" ]; then
             echo "Android directory not found. Rebuilding Flutter project skeleton..."
             flutter create . --org com.nabiul --project-name noortime --platforms android --no-pub
@@ -95,18 +94,16 @@ jobs:
       - name: Build Release APK
         run: flutter build apk --release
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Rename APK for Release
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk NoorTime-v${{ github.run_number }}.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: Release v${{ github.run_number }}
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: NoorTime-v${{ github.run_number }}.apk
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
