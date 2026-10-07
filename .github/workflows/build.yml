@@ -1,0 +1,95 @@
+# .github/workflows/build.yml
+name: Build Release APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Generate and Persist Android Keystore
+        run: |
+          if [ ! -f "android_keystore.jks" ]; then
+            echo "Keystore not found. Generating android_keystore.jks..."
+            keytool -genkey -v \
+              -keystore android_keystore.jks \
+              -alias noorkey \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass noorpassword123 \
+              -keypass noorpassword123 \
+              -dname "CN=NoorTime, OU=Mobile, O=Nabiul, L=Kolkata, S=WB, C=IN"
+
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add android_keystore.jks
+            git commit -m "chore: persist release keystore for reproducible SHA-1"
+            git push origin HEAD:${{ github.ref_name }}
+          else
+            echo "Found existing android_keystore.jks. Skipping generation."
+          fi
+
+      - name: Setup Keystore and Print SHA-1
+        run: |
+          mkdir -p ~/.android
+          cp android_keystore.jks ~/.android/debug.keystore
+          echo "=================== SHA-1 FINGERPRINT ==================="
+          keytool -list -v -keystore ~/.android/debug.keystore -alias noorkey -storepass noorpassword123 | grep "SHA1:" || true
+          echo "========================================================="
+
+      - name: Inject Internet Permission
+        run: |
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
+
+      - name: Ensure Assets Directory
+        run: |
+          mkdir -p assets && touch assets/.gitkeep
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Release v${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
