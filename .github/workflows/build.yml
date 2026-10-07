@@ -34,10 +34,10 @@ jobs:
 
       - name: Ensure Flutter Project Structure
         run: |
-          # If android folder is missing, scaffold it automatically
+          # If android folder is missing, scaffold it without auto-pub-resolving
           if [ ! -d "android" ]; then
             echo "Android directory not found. Rebuilding Flutter project skeleton..."
-            flutter create . --org com.nabiul --project-name noortime --platforms android
+            flutter create . --org com.nabiul --project-name noortime --platforms android --no-pub
           fi
 
       - name: Generate and Persist Android Keystore
