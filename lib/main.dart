@@ -334,7 +334,11 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                gradient: const continentalGradient(),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF0D5C3A), Color(0xFF1B8255)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
@@ -478,15 +482,6 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
       ),
     );
   }
-}
-
-class continentalGradient extends LinearGradient {
-  const continentalGradient()
-      : super(
-          colors: const [Color(0xFF0D5C3A), Color(0xFF1B8255)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
 }
 
 class TasbeehCounterScreen extends StatefulWidget {
