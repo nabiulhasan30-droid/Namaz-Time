@@ -1,4 +1,3 @@
-// lib/main.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -68,11 +67,6 @@ class PrayerScheduleRecord {
 }
 
 class AnnualPrayerRepository {
-  static final List<List<int>> _daysInMonths = [
-    [1, 31], [2, 29], [3, 31], [4, 30], [5, 31], [6, 30],
-    [7, 31], [8, 31], [9, 30], [10, 31], [11, 30], [12, 31]
-  ];
-
   static PrayerScheduleRecord getSchedule(DateTime dateTime) {
     int m = dateTime.month;
     int d = dateTime.day;
@@ -340,11 +334,7 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0D5C3A), Color(0xFF1B8255)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                gradient: const continentalGradient(),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
@@ -420,7 +410,7 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
                 ),
                 Text(
                   "Offline Accurate",
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],
             ),
@@ -488,6 +478,15 @@ class _PrayerTimelineScreenState extends State<PrayerTimelineScreen> {
       ),
     );
   }
+}
+
+class continentalGradient extends LinearGradient {
+  const continentalGradient()
+      : super(
+          colors: const [Color(0xFF0D5C3A), Color(0xFF1B8255)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
 }
 
 class TasbeehCounterScreen extends StatefulWidget {
