@@ -1,4 +1,4 @@
-name: noortime
+name: namaztime
 description: "Offline Annual Prayer Timetable and Daily Companion."
 publish_to: "none"
 version: 1.0.0+1
@@ -23,8 +23,16 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon.png"
 
 flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/database.json
+    - assets/icon.png
