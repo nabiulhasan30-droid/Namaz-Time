@@ -45,7 +45,7 @@ class _NoorTimeAppState extends State<NoorTimeApp> {
         final currentTheme = appThemes[currentThemeIdx];
 
         return MaterialApp(
-          title: 'নামাজের ওয়াক্ত',
+          title: 'NamazTime',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             useMaterial3: true,
@@ -74,7 +74,6 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _currentIndex = 0;
   bool _isLoading = true;
 
   @override
@@ -107,7 +106,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "১০টি বিশেষ থিম পছন্দ করুন",
+                      "১০টি বিশেষ আকর্ষণীয় থিম",
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -133,14 +132,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                           side: BorderSide(
-                            color: isSelected ? item.primary : Colors.black12,
-                            width: isSelected ? 2 : 1,
+                            color: isSelected ? item.accent : Colors.black12,
+                            width: isSelected ? 2.2 : 1,
                           ),
                         ),
-                        tileColor: isSelected ? item.primary.withOpacity(0.08) : Colors.transparent,
+                        tileColor: isSelected ? item.primary.withOpacity(0.12) : Colors.transparent,
                         leading: Container(
-                          width: 30,
-                          height: 30,
+                          width: 32,
+                          height: 32,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(colors: [item.primary, item.secondary]),
                             shape: BoxShape.circle,
@@ -151,11 +150,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           item.name,
                           style: TextStyle(
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                            color: isSelected ? item.primary : (currentTheme.isDark ? Colors.white : Colors.black87),
+                            color: isSelected ? item.accent : (currentTheme.isDark ? Colors.white : Colors.black87),
                           ),
                         ),
                         trailing: isSelected
-                            ? Icon(Icons.check_circle_rounded, color: item.primary)
+                            ? Icon(Icons.check_circle_rounded, color: item.accent)
                             : null,
                         onTap: () async {
                           activeThemeIndexNotifier.value = idx;
@@ -172,6 +171,148 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
         );
       },
+    );
+  }
+
+  void _showAboutDeveloper() {
+    final currentTheme = appThemes[activeThemeIndexNotifier.value];
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: currentTheme.cardBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: currentTheme.accent, width: 1.5),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: currentTheme.accent, width: 2.5),
+                    boxShadow: [
+                      BoxShadow(color: currentTheme.accent.withOpacity(0.3), blurRadius: 10)
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/profile.png',
+                      width: 90,
+                      height: 90,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return CircleAvatar(
+                          radius: 45,
+                          backgroundColor: currentTheme.primary,
+                          child: const Icon(Icons.person, size: 50, color: Colors.white),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  "Nabiul Hasan (নাবিউল হাসান)",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: currentTheme.isDark ? Colors.white : currentTheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  "Senior Software Developer & Educator",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: currentTheme.accent,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Divider(),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Academic & Technical Credentials:",
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: currentTheme.isDark ? Colors.white70 : Colors.black87,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                _buildInfoBadge("M.A. & B.A. in English", currentTheme),
+                _buildInfoBadge("M.A. & B.A. in Arabic", currentTheme),
+                _buildInfoBadge("Bachelor of Education (B.Ed.)", currentTheme),
+                _buildInfoBadge("Diploma in Pharmacy (D.Pharm)", currentTheme),
+                _buildInfoBadge("Advance Computer Software Diplomas", currentTheme),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: currentTheme.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: currentTheme.primary.withOpacity(0.2)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.phone, size: 15, color: currentTheme.primary),
+                      const SizedBox(width: 8),
+                      Text(
+                        "+91 9874818757",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: currentTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: currentTheme.primary,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("বন্ধ করুন", style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildInfoBadge(String text, AppThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4.0),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle_outline, size: 14, color: theme.accent),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: theme.isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -223,17 +364,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ),
             const SizedBox(height: 10),
             ListTile(
-              leading: Icon(Icons.palette_outlined, color: currentTheme.primary),
-              title: const Text("থিম পরিবর্তন করুন (১০টি থিম)", style: TextStyle(fontWeight: FontWeight.w600)),
+              leading: Icon(Icons.palette_outlined, color: currentTheme.accent),
+              title: const Text("থিমস (Themes)", style: TextStyle(fontWeight: FontWeight.w600)),
               trailing: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: currentTheme.primary.withOpacity(0.1),
+                  color: currentTheme.primary.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: currentTheme.accent.withOpacity(0.5)),
                 ),
                 child: Text(
                   currentTheme.name,
-                  style: TextStyle(fontSize: 11, color: currentTheme.primary, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 11, color: currentTheme.accent, fontWeight: FontWeight.bold),
                 ),
               ),
               onTap: () {
@@ -243,9 +385,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ),
             const Divider(indent: 16, endIndent: 16),
             ListTile(
-              leading: Icon(Icons.info_outline_rounded, color: currentTheme.primary),
-              title: const Text("তথ্যসূত্র ও কম্পাইলার", style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text("মহঃ মনোয়ার রহমান • ৭৮৭২১১৫৮৮৭"),
+              leading: Icon(Icons.person_pin_rounded, color: currentTheme.accent),
+              title: const Text("About Developer", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text("নাবিউল হাসান (Nabiul Hasan)"),
+              onTap: () {
+                Navigator.pop(context);
+                _showAboutDeveloper();
+              },
             ),
           ],
         ),
