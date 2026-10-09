@@ -40,30 +40,16 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
     return input;
   }
 
-  // ২৪ ঘণ্টার সময় বিন্যাসে কনভার্ট করার সঠিক ও নির্ভরযোগ্য লজিক
   int _timeStringToMinutes(String timeStr, int index) {
     try {
       final parts = timeStr.trim().split('-');
       if (parts.length == 2) {
         int h = int.parse(parts[0]);
         int m = int.parse(parts[1]);
-
-        // index:
-        // 0: সেহরী শেষ ফযর আরম্ভ (AM)
-        // 1: ফযর শেষ (AM)
-        // 2: ইশরাক আরম্ভ (AM)
-        // 3: চাশত আরম্ভ (AM)
-        // 4: জোয়াল আরম্ভ (AM: 11:xx)
-        // 5: জোহর আরম্ভ (PM: 11:xx / 12:xx) -> 12:xx বা 1:xx হলে PM
-        // 6: আসর আরম্ভ (PM)
-        // 7: আসর শেষ (PM)
-        // 8: ইফতার বা মাগরিব আরম্ভ (PM)
-        // 9: আওয়াবিন শেষ ইশা আরম্ভ (PM)
-        // 10: মধ্যরাত্রি বা তাহাজ্জুদ আরম্ভ (PM: 10:xx/11:xx)
         if (index >= 5 && index <= 9 && h < 11) {
-          h += 12; // দুপুর ও বিকালের সময় (যেমন: ৩টা, ৪টা, ৫টা, ৬টা -> ১৫, ১৬, ১৭, ১৮)
+          h += 12;
         } else if (index == 10 && h < 12) {
-          h += 12; // রাতের তাহাজ্জুদ (যেমন: ১০-৫৯ বা ১১-০০ -> ২২:৫৯ বা ২৩:০০)
+          h += 12;
         }
         return h * 60 + m;
       }
@@ -79,7 +65,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
         return i;
       }
     }
-    return 0; // দিনের সব শেষ হয়ে গেলে পরের দিনের প্রথম ওয়াক্ত (সেহরী/ফজর) আসন্ন
+    return 0;
   }
 
   @override
@@ -105,16 +91,50 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('নামাজের ওয়াক্ত', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        toolbarHeight: 52,
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: Icon(Icons.menu_rounded, color: currentTheme.accent, size: 26),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
         centerTitle: true,
-        toolbarHeight: 46,
+        title: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [currentTheme.primary, currentTheme.secondary],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: currentTheme.accent, width: 1.6),
+            boxShadow: [
+              BoxShadow(
+                color: currentTheme.accent.withOpacity(0.35),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              )
+            ],
+          ),
+          child: Text(
+            'নামাজের ওয়াক্ত',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16.5,
+              color: Colors.white,
+              letterSpacing: 0.5,
+              shadows: [
+                Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 4)
+              ],
+            ),
+          ),
+        ),
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
           child: Column(
             children: [
-              // ---------------- ১. স্লিম হেডার + ১২ সংখ্যার পূর্ণাঙ্গ অ্যানালগ ঘড়ি ----------------
+              // ---------------- ১. স্লিম হেডার + ১২ সংখ্যার বাংলা অ্যানালগ ঘড়ি ----------------
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -140,7 +160,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                 ),
                 child: Row(
                   children: [
-                    // স্টাইলিশ অ্যানালগ ঘড়ি
                     Container(
                       width: 66,
                       height: 66,
@@ -198,7 +217,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
               ),
               const SizedBox(height: 6),
 
-              // ---------------- ২. কার্ড লেআউট (১০টি জোড়ায় + তাহাজ্জুদ সেন্টারে) ----------------
+              // ---------------- ২. কার্ড লেআউট (আসন্ন কার্ডে শুধু বর্ডারে প্রিমিয়াম গ্লো) ----------------
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -210,35 +229,30 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                       final time = schedule[headerName] ?? '--';
                       final bool isUpcoming = (index == upcomingIndex);
 
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
+                      return Container(
                         width: width,
                         height: rowHeight,
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: isUpcoming
-                              ? currentTheme.primary.withOpacity(0.18)
-                              : currentTheme.cardBackground,
+                          color: currentTheme.cardBackground,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isUpcoming
-                                ? currentTheme.accent
-                                : currentTheme.primary.withOpacity(0.25),
-                            width: isUpcoming ? 2.0 : 1.0,
+                            color: isUpcoming ? currentTheme.accent : currentTheme.primary.withOpacity(0.25),
+                            width: isUpcoming ? 2.5 : 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
                               color: isUpcoming
-                                  ? currentTheme.accent.withOpacity(0.35)
+                                  ? currentTheme.accent.withOpacity(0.6)
                                   : (currentTheme.isDark ? Colors.black38 : Colors.black12),
-                              blurRadius: isUpcoming ? 8 : 3,
+                              blurRadius: isUpcoming ? 10 : 3,
+                              spreadRadius: isUpcoming ? 1.5 : 0,
                               offset: const Offset(0, 2),
                             )
                           ],
                         ),
                         child: Stack(
                           children: [
-                            // ক্রমিক সংখ্যা
                             Positioned(
                               left: 0,
                               top: 0,
@@ -248,41 +262,18 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: isUpcoming
-                                      ? currentTheme.accent
-                                      : currentTheme.primary.withOpacity(0.15),
+                                  color: currentTheme.primary.withOpacity(0.15),
                                 ),
                                 child: Text(
                                   _toBengaliNumeral('${index + 1}'),
                                   style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
-                                    color: isUpcoming ? Colors.black87 : currentTheme.primary,
+                                    color: currentTheme.primary,
                                   ),
                                 ),
                               ),
                             ),
-                            // আসন্ন মার্কার
-                            if (isUpcoming)
-                              Positioned(
-                                right: 0,
-                                top: 0,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                  decoration: BoxDecoration(
-                                    color: currentTheme.accent,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: const Text(
-                                    "আসন্ন",
-                                    style: TextStyle(
-                                      fontSize: 8.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ),
-                              ),
                             Center(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -295,9 +286,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 11.5,
-                                      color: isUpcoming
-                                          ? currentTheme.primary
-                                          : (currentTheme.isDark ? Colors.white70 : Colors.black87),
+                                      color: currentTheme.isDark ? Colors.white70 : Colors.black87,
                                     ),
                                   ),
                                   const SizedBox(height: 1),
@@ -306,10 +295,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                                     style: TextStyle(
                                       fontSize: 16.5,
                                       fontWeight: FontWeight.w900,
-                                      color: isUpcoming ? currentTheme.accent : currentTheme.primary,
-                                      shadows: isUpcoming
-                                          ? [Shadow(color: currentTheme.primary.withOpacity(0.3), blurRadius: 4)]
-                                          : null,
+                                      color: currentTheme.primary,
                                     ),
                                   ),
                                 ],
@@ -323,7 +309,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // ১ম ৫টি রো (১০টি ওয়াক্ত দুই পাশে)
                         for (int r = 0; r < 5; r++)
                           Row(
                             children: [
@@ -332,7 +317,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                               Expanded(child: buildCard(r * 2 + 1)),
                             ],
                           ),
-                        // ৬ষ্ঠ রো: তাহাজ্জুদ কার্ডটি পুরো মাঝ বরাবর
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -345,7 +329,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                 ),
               ),
 
-              // ---------------- ৩. আকর্ষণীয় ও প্রিমিয়াম ডেভেলপার ফুটার ----------------
+              // ---------------- ৩. আকর্ষণীয় ডেভেলপার ফুটার ----------------
               Container(
                 margin: const EdgeInsets.only(top: 4, bottom: 2),
                 padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 16),
@@ -388,7 +372,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
   }
 }
 
-// ---------------- ১ থেকে ১২ পর্যন্ত সম্পূর্ণ বাংলা সংখ্যাযুক্ত অ্যানালগ ঘড়ি ----------------
 class BengaliFullAnalogClockPainter extends CustomPainter {
   final DateTime dateTime;
   final Color accentColor;
@@ -427,7 +410,6 @@ class BengaliFullAnalogClockPainter extends CustomPainter {
       textPainter.paint(canvas, pos - Offset(textPainter.width / 2, textPainter.height / 2));
     }
 
-    // ঘণ্টা কাঁটা
     final hourAngle = ((dateTime.hour % 12 + dateTime.minute / 60) * 30 - 90) * pi / 180;
     final hourPaint = Paint()
       ..color = Colors.white
@@ -435,7 +417,6 @@ class BengaliFullAnalogClockPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, center + Offset(cos(hourAngle), sin(hourAngle)) * (radius * 0.42), hourPaint);
 
-    // মিনিট কাঁটা
     final minAngle = ((dateTime.minute + dateTime.second / 60) * 6 - 90) * pi / 180;
     final minPaint = Paint()
       ..color = accentColor
@@ -443,14 +424,12 @@ class BengaliFullAnalogClockPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, center + Offset(cos(minAngle), sin(minAngle)) * (radius * 0.62), minPaint);
 
-    // সেকেন্ড কাঁটা
     final secAngle = (dateTime.second * 6 - 90) * pi / 180;
     final secPaint = Paint()
       ..color = Colors.redAccent
       ..strokeWidth = 1.0;
     canvas.drawLine(center, center + Offset(cos(secAngle), sin(secAngle)) * (radius * 0.72), secPaint);
 
-    // সেন্ট্রাল ডট
     final centerDot = Paint()..color = accentColor;
     canvas.drawCircle(center, 2.0, centerDot);
   }
