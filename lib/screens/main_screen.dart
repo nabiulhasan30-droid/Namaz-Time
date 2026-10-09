@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,11 +48,10 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
       if (parts.length == 2) {
         int h = int.parse(parts[0]);
         int m = int.parse(parts[1]);
-        // PM offset adjustment based on prayer chronological sequence
         if (index >= 5 && index <= 9 && h < 12) {
           h += 12;
         } else if (index == 10 && h < 12) {
-          h += 12; // মধ্যরাত্রি / তাহাজ্জুদ
+          h += 12;
         }
         return h * 60 + m;
       }
@@ -67,7 +67,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
         return i;
       }
     }
-    return 0; // দিনের সব শেষ হলে পরবর্তী ফজরে ফিরে যাবে
+    return 0;
   }
 
   Future<void> _backupToCloud() async {
@@ -132,7 +132,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
           child: Column(
             children: [
-              // ---------------- ১. স্টাইলিশ স্লিম হেডার + বাংলা অ্যানালগ ঘড়ি ----------------
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -158,7 +157,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                 ),
                 child: Row(
                   children: [
-                    // বাংলা অ্যানালগ ক্লক উইজেট
                     Container(
                       width: 58,
                       height: 58,
@@ -178,7 +176,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // টাইটেল ও তারিখ
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,13 +217,11 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-
-              // ---------------- ২. স্লিম ও কালারফুল কার্ড ভিউ (No Scroll Fit) ----------------
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     return GridView.builder(
-                      physics: const NeverScrollableScrollPhysics(), // এক স্ক্রিনে ফিট, নো স্ক্রোল
+                      physics: const NeverScrollableScrollPhysics(),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         crossAxisSpacing: 8,
@@ -265,7 +260,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                           ),
                           child: Stack(
                             children: [
-                              // ক্রমিক নম্বর (১, ২, ৩...)
                               Positioned(
                                 left: 0,
                                 top: 0,
@@ -289,7 +283,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                                   ),
                                 ),
                               ),
-                              // অ্যাক্টিভ মার্কার ট্যাগ
                               if (isHighlighted)
                                 Positioned(
                                   right: 0,
@@ -310,7 +303,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                                     ),
                                   ),
                                 ),
-                              // ওয়াক্তের নাম ও সময়
                               Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -351,8 +343,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                   },
                 ),
               ),
-
-              // ---------------- ৩. আকর্ষণীয় প্রিমিয়াম ফুটার ----------------
               Container(
                 margin: const EdgeInsets.only(top: 4, bottom: 2),
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
@@ -399,7 +389,6 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
   }
 }
 
-// ---------------- বাংলা হরফে অ্যানালগ ঘড়ির কাস্টম পেইন্টার ----------------
 class BengaliAnalogClockPainter extends CustomPainter {
   final DateTime dateTime;
   final Color accentColor;
@@ -411,8 +400,6 @@ class BengaliAnalogClockPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
 
-    // ডায়াল মার্কার্স (১২, ৩, ৬, ৯)
-    final textPainter = TextPainter(textDirection: TextDirection.ltr);
     const numerals = {'১২': 12, '৩': 3, '৬': 6, '৯': 9};
     numerals.forEach((txt, val) {
       final angle = (val * 30 - 90) * pi / 180;
@@ -420,19 +407,21 @@ class BengaliAnalogClockPainter extends CustomPainter {
         center.dx + (radius - 9) * cos(angle),
         center.dy + (radius - 9) * sin(angle),
       );
-      textPainter.text = TextSpan(
-        text: txt,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 8.5,
-          fontWeight: FontWeight.bold,
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: txt,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 8.5,
+            fontWeight: FontWeight.bold,
+          ),
         ),
+        textDirection: ui.TextDirection.ltr,
       );
       textPainter.layout();
       textPainter.paint(canvas, pos - Offset(textPainter.width / 2, textPainter.height / 2));
     });
 
-    // ঘণ্টা কাঁটা
     final hourAngle = ((dateTime.hour % 12 + dateTime.minute / 60) * 30 - 90) * pi / 180;
     final hourPaint = Paint()
       ..color = Colors.white
@@ -440,7 +429,6 @@ class BengaliAnalogClockPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, center + Offset(cos(hourAngle), sin(hourAngle)) * (radius * 0.45), hourPaint);
 
-    // মিনিট কাঁটা
     final minAngle = ((dateTime.minute + dateTime.second / 60) * 6 - 90) * pi / 180;
     final minPaint = Paint()
       ..color = accentColor
@@ -448,14 +436,12 @@ class BengaliAnalogClockPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(center, center + Offset(cos(minAngle), sin(minAngle)) * (radius * 0.65), minPaint);
 
-    // সেকেন্ড কাঁটা
     final secAngle = (dateTime.second * 6 - 90) * pi / 180;
     final secPaint = Paint()
       ..color = Colors.redAccent
       ..strokeWidth = 1.0;
     canvas.drawLine(center, center + Offset(cos(secAngle), sin(secAngle)) * (radius * 0.75), secPaint);
 
-    // সেন্ট্রাল ডট
     final centerDot = Paint()..color = accentColor;
     canvas.drawCircle(center, 2.2, centerDot);
   }
