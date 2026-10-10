@@ -75,6 +75,7 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   bool _isLoading = true;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void initState() {
@@ -92,21 +93,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: currentTheme.cardBackground,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
         return SafeArea(
-          child: Padding(
+          child: Container(
+            height: MediaQuery.of(context).size.height * 0.7,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "১০টি বিশেষ আকর্ষণীয় থিম",
+                      "১০টি আকর্ষণীয় প্রিমিয়াম থিম",
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -136,7 +138,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             width: isSelected ? 2.2 : 1,
                           ),
                         ),
-                        tileColor: isSelected ? item.primary.withOpacity(0.12) : Colors.transparent,
+                        tileColor: isSelected ? item.primary.withOpacity(0.15) : Colors.transparent,
                         leading: Container(
                           width: 32,
                           height: 32,
@@ -327,6 +329,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final currentTheme = appThemes[activeThemeIndexNotifier.value];
 
     return Scaffold(
+      key: _scaffoldKey,
       drawer: Drawer(
         backgroundColor: currentTheme.scaffoldBackground,
         child: Column(
@@ -374,8 +377,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   border: Border.all(color: currentTheme.accent.withOpacity(0.5)),
                 ),
                 child: Text(
-                  currentTheme.name,
-                  style: TextStyle(fontSize: 11, color: currentTheme.accent, fontWeight: FontWeight.bold),
+                  currentTheme.name.split('.').last.trim(),
+                  style: TextStyle(fontSize: 10.5, color: currentTheme.accent, fontWeight: FontWeight.bold),
                 ),
               ),
               onTap: () {
@@ -396,7 +399,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ],
         ),
       ),
-      body: const MainPrayerScreen(),
+      body: MainPrayerScreen(scaffoldKey: _scaffoldKey),
     );
   }
 }
