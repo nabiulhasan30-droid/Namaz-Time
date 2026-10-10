@@ -7,7 +7,8 @@ import '../models/app_theme.dart';
 import '../services/prayer_database.dart';
 
 class MainPrayerScreen extends StatefulWidget {
-  const MainPrayerScreen({super.key});
+  final GlobalKey<ScaffoldState> scaffoldKey;
+  const MainPrayerScreen({super.key, required this.scaffoldKey});
 
   @override
   State<MainPrayerScreen> createState() => _MainPrayerScreenState();
@@ -16,12 +17,17 @@ class MainPrayerScreen extends StatefulWidget {
 class _MainPrayerScreenState extends State<MainPrayerScreen> {
   late Timer _timer;
   DateTime _now = DateTime.now();
+  DateTime _selectedDate = DateTime.now();
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
+      if (mounted) {
+        setState(() {
+          _now = DateTime.now();
+        });
+      }
     });
   }
 
@@ -58,6 +64,12 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
   }
 
   int _findUpcomingIndex(List<String> timesList) {
+    bool isToday = _selectedDate.year == _now.year &&
+        _selectedDate.month == _now.month &&
+        _selectedDate.day == _now.day;
+
+    if (!isToday) return -1; // অন্য দিন সিলেক্ট করা থাকলে আসন্ন মার্কিং বন্ধ থাকবে
+
     int currentMinutes = _now.hour * 60 + _now.minute;
     for (int i = 0; i < timesList.length; i++) {
       int tMin = _timeStringToMinutes(timesList[i], i);
@@ -68,10 +80,36 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
     return 0;
   }
 
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(_now.year, 1, 1),
+      lastDate: DateTime(_now.year, 12, 31),
+      builder: (context, child) {
+        final currentTheme = appThemes[activeThemeIndexNotifier.value];
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: currentTheme.primary,
+              primary: currentTheme.primary,
+              surface: currentTheme.cardBackground,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() => _selectedDate = picked);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentTheme = appThemes[activeThemeIndexNotifier.value];
-    final schedule = JsonPrayerDatabase.getScheduleForDate(_now);
+    final schedule = JsonPrayerDatabase.getScheduleForDate(_selectedDate);
     final headers = JsonPrayerDatabase.getHeaders();
     final monthNames = [
       '', 'জানুয়ারী', 'ফেব্রুয়ারী', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
@@ -79,9 +117,13 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
     ];
 
     final dateString =
-        "${_toBengaliNumeral(_now.day.toString())} ই ${monthNames[_now.month]} ${_toBengaliNumeral(_now.year.toString())}";
+        "${_toBengaliNumeral(_selectedDate.day.toString())} ই ${monthNames[_selectedDate.month]} ${_toBengaliNumeral(_selectedDate.year.toString())}";
     final weekdaysBn = ['সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার', 'রবিবার'];
-    final currentDayBn = weekdaysBn[_now.weekday - 1];
+    final currentDayBn = weekdaysBn[_selectedDate.weekday - 1];
+
+    final bool isViewingToday = _selectedDate.year == _now.year &&
+        _selectedDate.month == _now.month &&
+        _selectedDate.day == _now.day;
 
     List<String> timesList = [];
     for (int i = 1; i < headers.length; i++) {
@@ -92,11 +134,11 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 52,
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: Icon(Icons.menu_rounded, color: currentTheme.accent, size: 26),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
+        leading: IconButton(
+          icon: Icon(Icons.menu_rounded, color: currentTheme.accent, size: 28),
+          onPressed: () {
+            widget.scaffoldKey.currentState?.openDrawer();
+          },
         ),
         centerTitle: true,
         title: Container(
@@ -128,13 +170,20 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
             ),
           ),
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.event_note_rounded, color: currentTheme.accent, size: 24),
+            tooltip: "তারিখ বাছাই করুন",
+            onPressed: _pickDate,
+          ),
+        ],
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
           child: Column(
             children: [
-              // ---------------- ১. স্লিম হেডার + ১২ সংখ্যার বাংলা অ্যানালগ ঘড়ি ----------------
+              // ---------------- ১. স্লিম হেডার + ১২ সংখ্যার অ্যানালগ ঘড়ি + ডেইট পিকার বাটন ----------------
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -194,20 +243,56 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.25),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              "$currentDayBn 🌙 $dateString",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
+                          Row(
+                            children: [
+                              InkWell(
+                                onTap: _pickDate,
+                                borderRadius: BorderRadius.circular(8),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withOpacity(0.25),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: isViewingToday ? Colors.transparent : currentTheme.accent,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        "$currentDayBn 🌙 $dateString",
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Icon(Icons.arrow_drop_down, color: currentTheme.accent, size: 16),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
+                              if (!isViewingToday) ...[
+                                const SizedBox(width: 6),
+                                GestureDetector(
+                                  onTap: () => setState(() => _selectedDate = DateTime.now()),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                                    decoration: BoxDecoration(
+                                      color: currentTheme.accent,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      "আজ",
+                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ],
                       ),
