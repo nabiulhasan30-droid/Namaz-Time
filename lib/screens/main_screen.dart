@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/app_theme.dart';
 import '../services/prayer_database.dart';
+import 'tasbeeh_screen.dart';
+import 'qibla_screen.dart';
+import 'alarm_screen.dart';
 
 class MainPrayerScreen extends StatefulWidget {
   final GlobalKey<ScaffoldState> scaffoldKey;
@@ -68,7 +71,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
         _selectedDate.month == _now.month &&
         _selectedDate.day == _now.day;
 
-    if (!isToday) return -1; // অন্য দিন সিলেক্ট করা থাকলে আসন্ন মার্কিং বন্ধ থাকবে
+    if (!isToday) return -1;
 
     int currentMinutes = _now.hour * 60 + _now.minute;
     for (int i = 0; i < timesList.length; i++) {
@@ -133,7 +136,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 52,
+        toolbarHeight: 54,
         leading: IconButton(
           icon: Icon(Icons.menu_rounded, color: currentTheme.accent, size: 28),
           onPressed: () {
@@ -142,7 +145,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
         ),
         centerTitle: true,
         title: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [currentTheme.primary, currentTheme.secondary],
@@ -157,17 +160,24 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
               )
             ],
           ),
-          child: Text(
-            'নামাজের ওয়াক্ত',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16.5,
-              color: Colors.white,
-              letterSpacing: 0.5,
-              shadows: [
-                Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 4)
-              ],
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.mosque_rounded, size: 18, color: currentTheme.accent),
+              const SizedBox(width: 6),
+              Text(
+                'নামাজের ওয়াক্ত',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16.5,
+                  color: Colors.white,
+                  letterSpacing: 0.5,
+                  shadows: [
+                    Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 4)
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         actions: [
@@ -180,13 +190,13 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
           child: Column(
             children: [
-              // ---------------- ১. স্লিম হেডার + ১২ সংখ্যার অ্যানালগ ঘড়ি + ডেইট পিকার বাটন ----------------
+              // ---------------- ১. প্রিমিয়াম হেডার + অ্যানালগ ঘড়ি + তারিখ ----------------
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -197,12 +207,12 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: currentTheme.accent, width: 1.5),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: currentTheme.accent, width: 1.6),
                   boxShadow: [
                     BoxShadow(
                       color: currentTheme.primary.withOpacity(0.35),
-                      blurRadius: 10,
+                      blurRadius: 12,
                       offset: const Offset(0, 3),
                     )
                   ],
@@ -210,11 +220,11 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                 child: Row(
                   children: [
                     Container(
-                      width: 66,
-                      height: 66,
+                      width: 68,
+                      height: 68,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.black.withOpacity(0.25),
+                        color: Colors.black.withOpacity(0.28),
                         border: Border.all(color: currentTheme.accent, width: 2),
                         boxShadow: const [
                           BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
@@ -227,7 +237,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,14 +252,14 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                               letterSpacing: 0.2,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 4),
                           Row(
                             children: [
                               InkWell(
                                 onTap: _pickDate,
                                 borderRadius: BorderRadius.circular(8),
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                                   decoration: BoxDecoration(
                                     color: Colors.black.withOpacity(0.25),
                                     borderRadius: BorderRadius.circular(8),
@@ -280,14 +290,14 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                                 GestureDetector(
                                   onTap: () => setState(() => _selectedDate = DateTime.now()),
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
                                       color: currentTheme.accent,
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: const Text(
                                       "আজ",
-                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.black),
+                                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black),
                                     ),
                                   ),
                                 ),
@@ -300,9 +310,50 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
 
-              // ---------------- ২. কার্ড লেআউট (আসন্ন কার্ডে শুধু বর্ডারে প্রিমিয়াম গ্লো) ----------------
+              const SizedBox(height: 8),
+
+              // ---------------- ২. কুইক অ্যাকশন বাটনস (অ্যালার্ম / কিবলা / তসবিহ) ----------------
+              Row(
+                children: [
+                  _buildQuickActionBtn(
+                    icon: Icons.notifications_active_rounded,
+                    label: "আজান অ্যালার্ম",
+                    color: currentTheme.accent,
+                    theme: currentTheme,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (c) => const AzanAlarmScreen()),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildQuickActionBtn(
+                    icon: Icons.explore_rounded,
+                    label: "ক্বিবলা কম্পাস",
+                    color: const Color(0xFF10B981),
+                    theme: currentTheme,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (c) => const QiblaScreen()),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildQuickActionBtn(
+                    icon: Icons.fingerprint_rounded,
+                    label: "ডিজিটাল তসবিহ",
+                    color: const Color(0xFF38BDF8),
+                    theme: currentTheme,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (c) => const TasbeehScreen()),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 8),
+
+              // ---------------- ৩. কার্ড লেআউট (আসন্ন কার্ডে গ্লোয়িং বর্ডার) ----------------
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -320,7 +371,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: currentTheme.cardBackground,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isUpcoming ? currentTheme.accent : currentTheme.primary.withOpacity(0.25),
                             width: isUpcoming ? 2.5 : 1.0,
@@ -342,19 +393,21 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                               left: 0,
                               top: 0,
                               child: Container(
-                                width: 17,
-                                height: 17,
+                                width: 18,
+                                height: 18,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: currentTheme.primary.withOpacity(0.15),
+                                  color: isUpcoming
+                                      ? currentTheme.accent.withOpacity(0.25)
+                                      : currentTheme.primary.withOpacity(0.12),
                                 ),
                                 child: Text(
                                   _toBengaliNumeral('${index + 1}'),
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: currentTheme.primary,
+                                    color: isUpcoming ? currentTheme.accent : currentTheme.primary,
                                   ),
                                 ),
                               ),
@@ -380,7 +433,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                                     style: TextStyle(
                                       fontSize: 16.5,
                                       fontWeight: FontWeight.w900,
-                                      color: currentTheme.primary,
+                                      color: isUpcoming ? currentTheme.accent : currentTheme.primary,
                                     ),
                                   ),
                                 ],
@@ -414,7 +467,7 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                 ),
               ),
 
-              // ---------------- ৩. আকর্ষণীয় ডেভেলপার ফুটার ----------------
+              // ---------------- ৪. আকর্ষণীয় ডেভেলপার ফুটার ----------------
               Container(
                 margin: const EdgeInsets.only(top: 4, bottom: 2),
                 padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 16),
@@ -447,6 +500,51 @@ class _MainPrayerScreenState extends State<MainPrayerScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionBtn({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required AppThemeData theme,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          decoration: BoxDecoration(
+            color: theme.cardBackground,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withOpacity(0.5), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.15),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                  color: theme.isDark ? Colors.white : Colors.black87,
                 ),
               ),
             ],

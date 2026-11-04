@@ -4,6 +4,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'models/app_theme.dart';
 import 'services/prayer_database.dart';
 import 'screens/main_screen.dart';
+import 'screens/tasbeeh_screen.dart';
+import 'screens/qibla_screen.dart';
+import 'screens/alarm_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -366,6 +369,34 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               ),
             ),
             const SizedBox(height: 10),
+            ListTile(
+              leading: Icon(Icons.notifications_active_rounded, color: currentTheme.accent),
+              title: const Text("আজান ও অ্যালার্ম", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text("ওয়াক্ত মতো নোটিফিকেশন সেটিংস", style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (c) => const AzanAlarmScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.explore_rounded, color: const Color(0xFF10B981)),
+              title: const Text("ক্বিবলা কম্পাস", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text("সঠিক ক্বিবলা দিক নির্ণয়", style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (c) => const QiblaScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.fingerprint_rounded, color: const Color(0xFF38BDF8)),
+              title: const Text("ডিজিটাল তসবিহ", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text("দৈনিক জিকর ও দোয়া কাউন্টার", style: TextStyle(fontSize: 11)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (c) => const TasbeehScreen()));
+              },
+            ),
+            const Divider(indent: 16, endIndent: 16),
             ListTile(
               leading: Icon(Icons.palette_outlined, color: currentTheme.accent),
               title: const Text("থিমস (Themes)", style: TextStyle(fontWeight: FontWeight.w600)),
