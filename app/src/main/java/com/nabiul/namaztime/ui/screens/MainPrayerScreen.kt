@@ -75,7 +75,7 @@ fun MainPrayerScreen(
                         Toast.makeText(context, "ইসলামিক ডার্ক থিম সক্রিয় রয়েছে", Toast.LENGTH_SHORT).show()
                     },
                     onInfoClick = {
-                        Toast.makeText(context, "নামাজের সময় v1.0.3 — সংকলক: মহঃ মনোয়ার রহমান", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "নামাজের সময়", Toast.LENGTH_SHORT).show()
                     }
                 )
             },
