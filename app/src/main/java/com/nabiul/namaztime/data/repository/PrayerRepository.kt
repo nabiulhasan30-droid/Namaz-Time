@@ -26,8 +26,8 @@ class PrayerRepository(private val context: Context) {
         ZuhrColor,               // 6. জোহর আরম্ভ
         AsrColor,                // 7. আসর আরম্ভ
         Color(0xFFFFB74D),       // 8. আসর শেষ
-        MaghribColor,            // 9. মাগরিব
-        IshaColor,               // 10. আওয়াবিন শেষ ইশা
+        MaghribColor,            // 9. মাগরিব আরম্ভ
+        IshaColor,               // 10. ঈশা আরম্ভ
         Color(0xFF9575CD)        // 11. তাহাজ্জুদ আরম্ভ
     )
 

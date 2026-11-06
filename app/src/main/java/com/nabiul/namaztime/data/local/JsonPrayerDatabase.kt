@@ -127,8 +127,8 @@ class JsonPrayerDatabase(private val context: Context) {
             RawPrayerEntry(
                 index = 9,
                 id = "maghrib_start",
-                nameBn = "মাগরিব",
-                nameEn = "Maghrib",
+                nameBn = "মাগরিব আরম্ভ",
+                nameEn = "Maghrib Start",
                 periodBn = "সন্ধ্যা",
                 rawTime = dayArray.get(8).asString,
                 date = parseTimeToDate(calendar, dayArray.get(8).asString, isPm = true)
@@ -136,7 +136,7 @@ class JsonPrayerDatabase(private val context: Context) {
             RawPrayerEntry(
                 index = 10,
                 id = "isha_start",
-                nameBn = "আওয়াবিন শেষ ইশা",
+                nameBn = "ঈশা আরম্ভ",
                 nameEn = "Isha Start",
                 periodBn = "সন্ধ্যা",
                 rawTime = dayArray.get(9).asString,

@@ -183,7 +183,7 @@ fun MainPrayerScreen(
                                 )
                             }
                         } else if (rowItems.size == 1) {
-                            // 11th item: Tahajjud
+                            // 11th item: Tahajjud - centered in the middle of the screen!
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.Center
@@ -193,7 +193,7 @@ fun MainPrayerScreen(
                                     onAlarmToggle = {
                                         viewModel.toggleAlarmMode(rowItems[0].id)
                                     },
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(0.65f)
                                 )
                             }
                         }
