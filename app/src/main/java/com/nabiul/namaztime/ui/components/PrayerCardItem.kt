@@ -19,149 +19,139 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.data.model.AlarmMode
 import com.nabiul.namaztime.data.model.PrayerTimeItem
 import com.nabiul.namaztime.ui.theme.ActiveNeonBorder
-import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.CardBorder
 import com.nabiul.namaztime.ui.theme.GoldAccent
 import com.nabiul.namaztime.ui.theme.GoldYellow
 import com.nabiul.namaztime.ui.theme.ZawalColor
 
 @Composable
-fun PrayerCardItem(
+fun CompactPrayerGridCard(
     prayer: PrayerTimeItem,
     onAlarmToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val borderModifier = if (prayer.isActive) {
         Modifier.border(2.dp, ActiveNeonBorder, shape)
     } else {
         Modifier.border(1.dp, CardBorder, shape)
     }
 
-    val cardBg = if (prayer.isActive) Color(0xEE202430) else CardBackground
+    val cardBg = if (prayer.isActive) Color(0xF01F2432) else Color(0xCC161822)
 
-    Row(
+    Box(
         modifier = modifier
-            .fillMaxWidth()
             .then(borderModifier)
             .clip(shape)
             .background(cardBg)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
-        // Vertical Color Stripe Indicator
-        Box(
-            modifier = Modifier
-                .width(4.dp)
-                .height(44.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(prayer.stripeColor)
-        )
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        // Main 2-Line Content Column
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            // Line 1: Number Badge + Full Bengali Name + Alarm Icon
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            // Left color stripe
+            Box(
+                modifier = Modifier
+                    .width(3.5.dp)
+                    .height(36.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(prayer.stripeColor)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
+                // Line 1: Badge + Name + Audio Icon
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Number Badge [১], [২], ...
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(prayer.stripeColor.copy(alpha = 0.25f))
-                            .border(1.dp, prayer.stripeColor.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Text(
                             text = "${prayer.indexBn}.",
-                            color = if (prayer.isActive) GoldYellow else Color.White,
+                            color = prayer.stripeColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = prayer.nameBn,
+                            color = if (prayer.isActive) GoldYellow else Color.White,
+                            fontSize = 12.5.sp,
+                            fontWeight = if (prayer.isActive) FontWeight.Bold else FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
 
-                    Spacer(modifier = Modifier.width(8.dp))
+                    // Sound / Mute Icon
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clickable(enabled = !prayer.isProhibited) { onAlarmToggle() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (prayer.isProhibited) {
+                            Icon(
+                                imageVector = Icons.Default.VolumeOff,
+                                contentDescription = null,
+                                tint = ZawalColor,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        } else {
+                            val icon = when (prayer.alarmMode) {
+                                AlarmMode.AZAN -> Icons.Default.VolumeUp
+                                AlarmMode.BEEP -> Icons.Default.NotificationsActive
+                                AlarmMode.MUTE -> Icons.Default.VolumeMute
+                            }
+                            val tint = when (prayer.alarmMode) {
+                                AlarmMode.MUTE -> Color(0xFF6B7280)
+                                else -> GoldAccent
+                            }
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = tint,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    }
+                }
 
+                // Line 2: Bengali Period & Time
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = prayer.nameBn,
-                        color = if (prayer.isActive) GoldYellow else Color.White,
-                        fontSize = 15.sp,
-                        fontWeight = if (prayer.isActive) FontWeight.Bold else FontWeight.SemiBold
+                        text = prayer.periodBn,
+                        color = Color(0xFF9CA3AF),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Normal
+                    )
+                    Text(
+                        text = prayer.timeFormattedBn,
+                        color = if (prayer.isActive) GoldYellow else Color(0xFFF3F4F6),
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif
                     )
                 }
-
-                // Audio / Sound Mode Icon
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable(enabled = !prayer.isProhibited) { onAlarmToggle() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (prayer.isProhibited) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeOff,
-                            contentDescription = "Prohibited",
-                            tint = ZawalColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    } else {
-                        val icon = when (prayer.alarmMode) {
-                            AlarmMode.AZAN -> Icons.Default.VolumeUp
-                            AlarmMode.BEEP -> Icons.Default.NotificationsActive
-                            AlarmMode.MUTE -> Icons.Default.VolumeMute
-                        }
-                        val tint = when (prayer.alarmMode) {
-                            AlarmMode.MUTE -> Color(0xFF6B7280)
-                            else -> GoldAccent
-                        }
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = "Alarm Mode",
-                            tint = tint,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-
-            // Line 2: Period & Subtitle (Left) + Prominent Bengali Time (Right)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "${prayer.periodBn} • ${prayer.nameEn}",
-                    color = Color(0xFF9CA3AF),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Normal
-                )
-
-                Text(
-                    text = "${prayer.periodBn} ${prayer.timeFormattedBn}",
-                    color = if (prayer.isActive) GoldYellow else Color(0xFFE5E7EB),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
-                )
             }
         }
     }

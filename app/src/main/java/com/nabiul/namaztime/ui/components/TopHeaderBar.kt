@@ -35,24 +35,26 @@ fun TopHeaderBar(
 ) {
     Row(
         modifier = modifier
+            .statusBarsPadding() // Safe insets below status bar and camera punch hole!
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left: Menu Button
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(38.dp)
                 .clip(CircleShape)
-                .background(Color(0x552C2D35))
+                .background(Color(0x66252834))
+                .border(1.dp, Color(0x33FFFFFF), CircleShape)
                 .clickable { onMenuClick() },
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Menu,
                 contentDescription = "Menu",
-                tint = Color(0xFFD1D5DB),
+                tint = Color(0xFFE5E7EB),
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -61,9 +63,9 @@ fun TopHeaderBar(
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, GoldAccent.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                .background(Color(0x66181920))
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .border(1.dp, GoldAccent.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+                .background(Color(0x88151822))
+                .padding(horizontal = 12.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -71,16 +73,16 @@ fun TopHeaderBar(
                 imageVector = Icons.Default.Schedule,
                 contentDescription = "Clock",
                 tint = GoldYellow,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(15.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = liveClock,
                 color = GoldYellow,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontFamily = FontFamily.Monospace,
-                letterSpacing = 1.sp
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.SansSerif,
+                letterSpacing = 0.5.sp
             )
         }
 
@@ -91,32 +93,34 @@ fun TopHeaderBar(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(38.dp)
                     .clip(CircleShape)
-                    .background(Color(0x552C2D35))
+                    .background(Color(0x66252834))
+                    .border(1.dp, Color(0x33FFFFFF), CircleShape)
                     .clickable { onThemeClick() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Palette,
                     contentDescription = "Theme",
-                    tint = Color(0xFFD1D5DB),
+                    tint = Color(0xFFE5E7EB),
                     modifier = Modifier.size(18.dp)
                 )
             }
 
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(38.dp)
                     .clip(CircleShape)
-                    .background(Color(0x552C2D35))
+                    .background(Color(0x66252834))
+                    .border(1.dp, Color(0x33FFFFFF), CircleShape)
                     .clickable { onInfoClick() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Info,
                     contentDescription = "Info",
-                    tint = Color(0xFFD1D5DB),
+                    tint = Color(0xFFE5E7EB),
                     modifier = Modifier.size(18.dp)
                 )
             }

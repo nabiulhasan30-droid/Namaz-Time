@@ -21,8 +21,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.nabiul.namaztime.R
+import com.nabiul.namaztime.ui.components.CompactPrayerGridCard
 import com.nabiul.namaztime.ui.components.HeroSection
-import com.nabiul.namaztime.ui.components.PrayerCardItem
 import com.nabiul.namaztime.ui.components.TopHeaderBar
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.GoldAccent
@@ -49,22 +49,22 @@ fun MainPrayerScreen(
             contentScale = ContentScale.Crop
         )
 
-        // Dark Radial/Vertical Gradient Overlay for readability
+        // Dark Gradient Overlay for optimal legibility
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            DarkBackground.copy(alpha = 0.55f),
-                            DarkBackground.copy(alpha = 0.75f),
+                            DarkBackground.copy(alpha = 0.50f),
+                            DarkBackground.copy(alpha = 0.72f),
                             DarkBackground.copy(alpha = 0.95f)
                         )
                     )
                 )
         )
 
-        // Main Scaffold
+        // Main Scaffold with safe window insets
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
@@ -75,14 +75,15 @@ fun MainPrayerScreen(
                         Toast.makeText(context, "ইসলামিক ডার্ক থিম সক্রিয় রয়েছে", Toast.LENGTH_SHORT).show()
                     },
                     onInfoClick = {
-                        Toast.makeText(context, "নামাজ সময় v1.0.0 — সংকলক: মহঃ মনোয়ার রহমান", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "নামাজের সময় v1.0.2 — সংকলক: মহঃ মনোয়ার রহমান", Toast.LENGTH_LONG).show()
                     }
                 )
             },
             bottomBar = {
                 NavigationBar(
                     containerColor = Color(0xDD0D0E12),
-                    tonalElevation = 0.dp
+                    tonalElevation = 0.dp,
+                    modifier = Modifier.navigationBarsPadding() // Safe insets above navigation bar!
                 ) {
                     NavigationBarItem(
                         selected = true,
@@ -130,11 +131,16 @@ fun MainPrayerScreen(
         ) { innerPadding ->
             val curSchedule = schedule
             if (curSchedule != null) {
+                // Chunk the 11 items into pairs of 2 for side-by-side display!
+                val chunkedPrayers = remember(curSchedule.prayers) {
+                    curSchedule.prayers.chunked(2)
+                }
+
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    contentPadding = PaddingValues(bottom = 20.dp),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp, top = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // Upper Hero Section
@@ -154,15 +160,25 @@ fun MainPrayerScreen(
                         )
                     }
 
-                    // 11 Schedule Items (Full Bengali 2-Line Cards)
-                    items(curSchedule.prayers) { prayer ->
-                        Box(modifier = Modifier.padding(horizontal = 14.dp)) {
-                            PrayerCardItem(
-                                prayer = prayer,
-                                onAlarmToggle = {
-                                    viewModel.toggleAlarmMode(prayer.id)
-                                }
-                            )
+                    // Side-by-Side (2 Columns) Prayers List
+                    items(chunkedPrayers) { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            for (item in rowItems) {
+                                CompactPrayerGridCard(
+                                    prayer = item,
+                                    onAlarmToggle = {
+                                        viewModel.toggleAlarmMode(item.id)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            // If the last row only has 1 item (item #11: Tahajjud), balance the row spacing
+                            if (rowItems.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
