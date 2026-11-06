@@ -32,7 +32,7 @@ jobs:
       - name: Setup Keystore and Print SHA-1
         run: |
           echo "=================== PERMANENT KEYSTORE VERIFICATION ==================="
-          keytool -list -v -keystore android_keystore.jks -alias namazkey -storepass namazpassword123 | grep "SHA1:" || true
+          keytool -list -v -keystore android_keystore.jks -alias noorkey -storepass noorpassword123 | grep "SHA1:" || true
           echo "======================================================================="
 
       - name: Generate Gradle Wrapper

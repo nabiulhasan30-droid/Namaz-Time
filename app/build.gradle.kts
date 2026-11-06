@@ -23,9 +23,9 @@ android {
             val keystoreFile = rootProject.file("android_keystore.jks")
             if (keystoreFile.exists()) {
                 storeFile = keystoreFile
-                storePassword = "namazpassword123"
-                keyAlias = "namazkey"
-                keyPassword = "namazpassword123"
+                storePassword = "noorpassword123"
+                keyAlias = "noorkey"
+                keyPassword = "noorpassword123"
                 enableV1Signing = true
                 enableV2Signing = true
             }
