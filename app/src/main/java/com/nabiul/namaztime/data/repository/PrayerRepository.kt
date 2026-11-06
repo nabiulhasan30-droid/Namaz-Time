@@ -2,6 +2,7 @@ package com.nabiul.namaztime.data.repository
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
+import com.nabiul.namaztime.calculation.BengaliCalendarHelper
 import com.nabiul.namaztime.calculation.HijriCalendarHelper
 import com.nabiul.namaztime.data.local.JsonPrayerDatabase
 import com.nabiul.namaztime.data.model.AlarmMode
@@ -48,6 +49,10 @@ class PrayerRepository(private val context: Context) {
         val hijriDayBn = BengaliFormatter.toBn(hijri.day)
         val hijriYearBn = BengaliFormatter.toBn(hijri.year)
         val hijriDateBn = "$hijriDayBn ${hijri.monthNameBn}, $hijriYearBn হিজরি"
+
+        // Accurate West Bengal Bengali Calendar Date (বঙ্গাব্দ)
+        val wbBengali = BengaliCalendarHelper.getBengaliDate(calendar)
+        val bengaliDateBn = wbBengali.formatBn()
 
         val rawEntries = jsonDatabase.getScheduleForDate(calendar) ?: emptyList()
 
@@ -121,6 +126,7 @@ class PrayerRepository(private val context: Context) {
 
         return DayPrayerSchedule(
             hijriDateBn = hijriDateBn,
+            bengaliDateBn = bengaliDateBn,
             gregorianDateBn = gregorianDateBn,
             locationNameBn = "",
             locationStatusBn = "",

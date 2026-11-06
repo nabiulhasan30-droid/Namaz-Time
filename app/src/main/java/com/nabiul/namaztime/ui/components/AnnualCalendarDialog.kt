@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.nabiul.namaztime.calculation.BengaliCalendarHelper
 import com.nabiul.namaztime.data.local.JsonPrayerDatabase
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
@@ -55,6 +56,10 @@ fun AnnualCalendarDialog(
 
     val scheduleEntries = remember(selectedCal) {
         database.getScheduleForDate(selectedCal) ?: emptyList()
+    }
+
+    val wbBengaliDate = remember(selectedCal) {
+        BengaliCalendarHelper.getBengaliDate(selectedCal).formatBn()
     }
 
     Dialog(
@@ -158,12 +163,20 @@ fun AnnualCalendarDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
-                        text = "তারিখ: ${BengaliFormatter.toBn(selectedDay)} ${BengaliFormatter.BN_MONTHS[selectedMonthIndex]}",
-                        color = currentTheme.primary,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Column {
+                        Text(
+                            text = "ইংরেজি: ${BengaliFormatter.toBn(selectedDay)} ${BengaliFormatter.BN_MONTHS[selectedMonthIndex]}",
+                            color = currentTheme.primary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "বাংলা: $wbBengaliDate",
+                            color = currentTheme.secondary,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(

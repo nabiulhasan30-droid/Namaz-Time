@@ -190,6 +190,7 @@ fun MainPrayerScreen(
                         item {
                             HeroSection(
                                 hijriDateBn = curSchedule.hijriDateBn,
+                                bengaliDateBn = curSchedule.bengaliDateBn,
                                 gregorianDateBn = curSchedule.gregorianDateBn,
                                 activePrayerName = curSchedule.activePrayer?.nameBn ?: "নামাজ",
                                 nextPrayerName = curSchedule.nextPrayer?.nameBn ?: "পরবর্তী",

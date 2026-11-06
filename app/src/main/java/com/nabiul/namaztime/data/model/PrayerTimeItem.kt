@@ -25,10 +25,11 @@ data class PrayerTimeItem(
 )
 
 data class DayPrayerSchedule(
-    val hijriDateBn: String,         // e.g. "৬ সফর, ১৪৪৬ হিজরি"
-    val gregorianDateBn: String,     // e.g. "শুক্রবার, ৬ নভেম্বর ২০২৬"
-    val locationNameBn: String,      // e.g. "মজলিশপুর, শাশন (উত্তর ২৪ পরগনা)"
-    val locationStatusBn: String,    // e.g. "(অফলাইন নির্ভুল বাৎসরিক তালিকা)"
+    val hijriDateBn: String,         // e.g. "২৩ রবিউস সানি, ১৪৪৮ হিজরি"
+    val bengaliDateBn: String,       // e.g. "২১ কার্তিক, ১৪৩৩ বঙ্গাব্দ"
+    val gregorianDateBn: String,     // e.g. "শনিবার, ৭ নভেম্বর ২০২৬"
+    val locationNameBn: String = "",
+    val locationStatusBn: String = "",
     val prayers: List<PrayerTimeItem>,
     val activePrayer: PrayerTimeItem?,
     val nextPrayer: PrayerTimeItem?,
