@@ -99,7 +99,7 @@ fun AnnualCalendarDialog(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "মজলিশপুর, শাশন (উত্তর ২৪ পরগনা)",
+                                text = "৩৬৫ দিনের অফলাইন ক্যালেন্ডার",
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 11.5.sp
                             )

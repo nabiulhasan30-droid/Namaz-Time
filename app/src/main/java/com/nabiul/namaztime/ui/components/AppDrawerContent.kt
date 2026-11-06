@@ -92,7 +92,7 @@ fun AppDrawerContent(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "মজলিশপুর, শাশন",
+                                text = "Islamic Prayer Schedule",
                                 color = currentTheme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium
@@ -172,8 +172,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.Verified,
-                    title = "ডেভেলপার পরিচিতি",
-                    subtitle = "নবীউল হাসান (Nabiul Hasan)",
+                    title = "About Developer",
+                    subtitle = "Nabiul Hasan",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()

@@ -4,18 +4,14 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.*
@@ -61,7 +57,7 @@ fun AboutDeveloperDialog(
                     .fillMaxSize()
                     .padding(18.dp)
             ) {
-                // Top Header Row with Title and Close Icon
+                // Top Header Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -78,7 +74,7 @@ fun AboutDeveloperDialog(
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
-                            text = "ডেভেলপার পরিচিতি",
+                            text = "About Developer",
                             color = Color.White,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
@@ -110,7 +106,7 @@ fun AboutDeveloperDialog(
                         .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Profile Banner Card
+                    // Profile Header Card
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -131,7 +127,6 @@ fun AboutDeveloperDialog(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            // Monogram Avatar
                             Box(
                                 modifier = Modifier
                                     .size(64.dp)
@@ -153,200 +148,91 @@ fun AboutDeveloperDialog(
                             }
 
                             Text(
-                                text = "নবীউল হাসান",
+                                text = "Nabiul Hasan",
                                 color = Color.White,
-                                fontSize = 20.sp,
+                                fontSize = 21.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Nabiul Hasan",
+                                text = "Developer & Islamic Scholar",
                                 color = currentTheme.primary,
-                                fontSize = 14.sp,
+                                fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Medium
                             )
-
-                            // Parent Details
-                            Text(
-                                text = "পিতা: মোজাফফর হোসেন  •  মাতা: উম্মেরা বেগম",
-                                color = Color(0xFFD1D5DB),
-                                fontSize = 12.sp,
-                                textAlign = TextAlign.Center
-                            )
                         }
                     }
 
-                    // Contact & Action Buttons
-                    Row(
+                    // Contact Row
+                    Button(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:nabiulwap@gmail.com"))
+                            context.startActivity(intent)
+                        },
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0x331565C0)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF42A5F5)),
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(vertical = 10.dp)
                     ) {
-                        Button(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:9874818757"))
-                                context.startActivity(intent)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0x332E7D32)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF4CAF50)),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(vertical = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Call, contentDescription = null, tint = Color(0xFF81C784), modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("কল করুন", color = Color(0xFFA5D6A7), fontSize = 13.sp)
-                        }
-
-                        Button(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:nabiulwap@gmail.com"))
-                                context.startActivity(intent)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0x331565C0)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF42A5F5)),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(vertical = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFF90CAF9), modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("ইমেইল", color = Color(0xFFBBDEFB), fontSize = 13.sp)
-                        }
+                        Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFF90CAF9), modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Contact: nabiulwap@gmail.com", color = Color(0xFFBBDEFB), fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
                     }
 
-                    // Address Card
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = CardBackground),
-                        shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.LocationOn,
-                                contentDescription = null,
-                                tint = currentTheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(
-                                    text = "ঠিকানা ও অঞ্চল",
-                                    color = currentTheme.primary,
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = "গ্রাম: খামার রামেশ্বরপুর, পোঃ- মজলিশপুর\nথানা: শাসন, জেলা: উত্তর ২৪ পরগনা\nপশ্চিমবঙ্গ, ভারত - ৭৪৩৪২৩",
-                                    color = Color(0xFFE5E7EB),
-                                    fontSize = 12.5.sp,
-                                    lineHeight = 18.sp
-                                )
-                            }
-                        }
-                    }
+                    // 1. Academic Qualification
+                    QualificationSectionCard(
+                        title = "Academic Qualification",
+                        icon = Icons.Default.School,
+                        themeColor = currentTheme.primary,
+                        items = listOf(
+                            "B.A in English",
+                            "M.A in English",
+                            "B.A in Arabic",
+                            "M.A in Arabic",
+                            "B.Ed"
+                        )
+                    )
 
-                    // Islamic Qualifications Card
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = CardBackground),
-                        shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(text = "🕌", fontSize = 16.sp)
-                                Text(
-                                    text = "ইসলামিক শিক্ষাগত যোগ্যতা",
-                                    color = currentTheme.primary,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            HorizontalDivider(color = Color(0x22FFFFFF))
-                            QualificationBadge(title = "হাফেজ এ কুরআন (Hafiz E Quran)", badgeColor = Color(0xFF2ECC71))
-                            QualificationBadge(title = "মাওলানা / আলিম (Maulana / Alim)", badgeColor = Color(0xFFF1C40F))
-                        }
-                    }
+                    // 2. Other Qualification
+                    QualificationSectionCard(
+                        title = "Other Qualification",
+                        icon = Icons.Default.Verified,
+                        themeColor = Color(0xFF4CAF50),
+                        items = listOf(
+                            "Diploma in Pharmacy"
+                        )
+                    )
 
-                    // Academic Qualifications Card
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = CardBackground),
-                        shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(Icons.Default.School, contentDescription = null, tint = currentTheme.primary, modifier = Modifier.size(18.dp))
-                                Text(
-                                    text = "সাধারণ ও উচ্চতর শিক্ষাগত যোগ্যতা",
-                                    color = currentTheme.primary,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            HorizontalDivider(color = Color(0x22FFFFFF))
-                            QualificationBadge(title = "B.A in English & M.A in English", badgeColor = Color(0xFF38BDF8))
-                            QualificationBadge(title = "B.A in Arabic & M.A in Arabic", badgeColor = Color(0xFF38BDF8))
-                            QualificationBadge(title = "Bachelor of Education (B.Ed)", badgeColor = Color(0xFFA78BFA))
-                        }
-                    }
+                    // 3. Islamic Qualification
+                    QualificationSectionCard(
+                        title = "Islamic Qualification",
+                        icon = Icons.Default.Verified,
+                        themeColor = Color(0xFFF1C40F),
+                        items = listOf(
+                            "Hafiz E Quran",
+                            "Maulana (Alim)"
+                        )
+                    )
 
-                    // Technical & Professional Qualifications Card
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = CardBackground),
-                        shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(text = "💻", fontSize = 16.sp)
-                                Text(
-                                    text = "কারিগরি ও অন্যান্য ডিপ্লোমা",
-                                    color = currentTheme.primary,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            HorizontalDivider(color = Color(0x22FFFFFF))
-                            QualificationBadge(title = "Diploma in Pharmacy", badgeColor = Color(0xFF4CAF50))
-                            QualificationBadge(title = "Diploma in Information & Communication Tech (DICT)", badgeColor = Color(0xFF26C6DA))
-                            QualificationBadge(title = "Certificate in Web Designing (CWD)", badgeColor = Color(0xFF26C6DA))
-                            QualificationBadge(title = "Diploma in Multimedia, Animation & Video Editing", badgeColor = Color(0xFFFF7043))
-                            QualificationBadge(title = "Certificate in Desktop Publishing (CDTP)", badgeColor = Color(0xFF78909C))
-                            QualificationBadge(title = "Certificate in Client Server Technology (CCST)", badgeColor = Color(0xFF78909C))
-                            QualificationBadge(title = "Diploma in Financial Accounting System (DFAS / Tally)", badgeColor = Color(0xFFFFA726))
-                            QualificationBadge(title = "Advance Diploma in AutoCAD", badgeColor = Color(0xFFAB47BC))
-                            QualificationBadge(title = "Advance Diploma in Software Application", badgeColor = Color(0xFF26A69A))
-                            QualificationBadge(title = "Primary Computer Teachers Training", badgeColor = Color(0xFF66BB6A))
-                        }
-                    }
+                    // 4. Additional Qualification (1 to 10)
+                    QualificationSectionCard(
+                        title = "Additional Qualification",
+                        icon = Icons.Default.Verified,
+                        themeColor = currentTheme.secondary,
+                        items = listOf(
+                            "1. Certificate in Desktop Publishing",
+                            "2. Diploma In Information & Communication Technology",
+                            "3. Certificate in Client Server Technology (CCST)",
+                            "4. Diploma in Financial Accounting System (DFAS)",
+                            "5. Certificate in Web Designing (CWD)",
+                            "6. Diploma in Multimedia, Animation & Video Editing (DMAVE)",
+                            "7. Diploma in TALLY. ERP9",
+                            "8. ADVANCE DIPLOMA IN AUTOCAD",
+                            "9. ADVANCE DIPLOMA IN SOFTWARE APPLICATION",
+                            "10. ADVANCE DIPLOMA IN PRIMARY COMPUTER TEACHERS TRAINING"
+                        ),
+                        numbered = true
+                    )
                 }
             }
         }
@@ -354,31 +240,66 @@ fun AboutDeveloperDialog(
 }
 
 @Composable
-private fun QualificationBadge(
+private fun QualificationSectionCard(
     title: String,
-    badgeColor: Color
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    themeColor: Color,
+    items: List<String>,
+    numbered: Boolean = false
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(badgeColor.copy(alpha = 0.12f))
-            .border(0.5.dp, badgeColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = CardBackground),
+        shape = RoundedCornerShape(14.dp),
+        border = androidx.compose.foundation.BorderStroke(0.6.dp, Color(0x33FFFFFF))
     ) {
-        Box(
+        Column(
             modifier = Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(badgeColor)
-        )
-        Text(
-            text = title,
-            color = Color(0xFFF3F4F6),
-            fontSize = 12.5.sp,
-            fontWeight = FontWeight.Medium
-        )
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(imageVector = icon, contentDescription = null, tint = themeColor, modifier = Modifier.size(18.dp))
+                Text(
+                    text = title,
+                    color = themeColor,
+                    fontSize = 14.5.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            HorizontalDivider(color = Color(0x22FFFFFF))
+
+            items.forEach { item ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(themeColor.copy(alpha = 0.08f))
+                        .border(0.5.dp, themeColor.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (!numbered) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(themeColor)
+                        )
+                    }
+                    Text(
+                        text = item,
+                        color = Color(0xFFF3F4F6),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
     }
 }

@@ -209,7 +209,7 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "নির্ধারিত অঞ্চল: মজলিশপুর, শাশন (উত্তর ২৪ পরগনা)",
+                        text = "অফলাইন বাৎসরিক ডাটাবেস",
                         color = Color.White,
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Medium
@@ -274,8 +274,8 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. ডেভেলপার পরিচিতি
-            SectionTitle(title = "অ্যাপ ও ডেভেলপার", icon = Icons.Default.Verified, tint = currentTheme.primary)
+            // 5. About Developer
+            SectionTitle(title = "About Developer", icon = Icons.Default.Verified, tint = currentTheme.primary)
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardBackground),
@@ -290,13 +290,13 @@ fun SettingsScreen(
                     ) {
                         Column {
                             Text(
-                                text = "নবীউল হাসান (Nabiul Hasan)",
+                                text = "Nabiul Hasan",
                                 color = currentTheme.primary,
-                                fontSize = 15.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "হাফেজ এ কুরআন, মাওলানা (আলিম)\nM.A (English & Arabic), B.Ed",
+                                text = "Hafiz E Quran, Maulana (Alim)\nM.A (English & Arabic), B.Ed",
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 lineHeight = 16.sp
@@ -307,9 +307,9 @@ fun SettingsScreen(
                             onClick = { showDeveloperDialog = true },
                             colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
                             shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
-                            Text("পূর্ণ বিবরণ", color = Color.Black, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text("Profile", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 

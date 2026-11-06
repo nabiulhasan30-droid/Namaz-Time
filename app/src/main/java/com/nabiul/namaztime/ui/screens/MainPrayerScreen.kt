@@ -191,8 +191,6 @@ fun MainPrayerScreen(
                             HeroSection(
                                 hijriDateBn = curSchedule.hijriDateBn,
                                 gregorianDateBn = curSchedule.gregorianDateBn,
-                                locationNameBn = curSchedule.locationNameBn,
-                                locationStatusBn = curSchedule.locationStatusBn,
                                 activePrayerName = curSchedule.activePrayer?.nameBn ?: "নামাজ",
                                 nextPrayerName = curSchedule.nextPrayer?.nameBn ?: "পরবর্তী",
                                 remainingMillis = curSchedule.remainingMillisToNext,

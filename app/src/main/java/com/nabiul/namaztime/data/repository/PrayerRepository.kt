@@ -122,8 +122,8 @@ class PrayerRepository(private val context: Context) {
         return DayPrayerSchedule(
             hijriDateBn = hijriDateBn,
             gregorianDateBn = gregorianDateBn,
-            locationNameBn = "মজলিশপুর, শাশন (উত্তর ২৪ পরগনা)",
-            locationStatusBn = "(অফলাইন নির্ভুল বাৎসরিক তালিকা)",
+            locationNameBn = "",
+            locationStatusBn = "",
             prayers = updatedPrayers,
             activePrayer = active,
             nextPrayer = next,
