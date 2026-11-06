@@ -44,7 +44,7 @@ fun CircularCountdownWidget(
 
     Box(
         modifier = modifier
-            .size(145.dp)
+            .size(130.dp)
             .clip(CircleShape),
         contentAlignment = Alignment.Center
     ) {

@@ -75,7 +75,7 @@ fun MainPrayerScreen(
                         Toast.makeText(context, "ইসলামিক ডার্ক থিম সক্রিয় রয়েছে", Toast.LENGTH_SHORT).show()
                     },
                     onInfoClick = {
-                        Toast.makeText(context, "নামাজের সময় v1.0.2 — সংকলক: মহঃ মনোয়ার রহমান", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "নামাজের সময় v1.0.3 — সংকলক: মহঃ মনোয়ার রহমান", Toast.LENGTH_LONG).show()
                     }
                 )
             },
@@ -83,7 +83,7 @@ fun MainPrayerScreen(
                 NavigationBar(
                     containerColor = Color(0xDD0D0E12),
                     tonalElevation = 0.dp,
-                    modifier = Modifier.navigationBarsPadding() // Safe insets above navigation bar!
+                    modifier = Modifier.navigationBarsPadding()
                 ) {
                     NavigationBarItem(
                         selected = true,
@@ -131,7 +131,7 @@ fun MainPrayerScreen(
         ) { innerPadding ->
             val curSchedule = schedule
             if (curSchedule != null) {
-                // Chunk the 11 items into pairs of 2 for side-by-side display!
+                // Chunk the 11 items into pairs of 2 for side-by-side layout
                 val chunkedPrayers = remember(curSchedule.prayers) {
                     curSchedule.prayers.chunked(2)
                 }
@@ -140,8 +140,8 @@ fun MainPrayerScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp, top = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 12.dp, top = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     // Upper Hero Section
                     item {
@@ -162,22 +162,39 @@ fun MainPrayerScreen(
 
                     // Side-by-Side (2 Columns) Prayers List
                     items(chunkedPrayers) { rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            for (item in rowItems) {
+                        if (rowItems.size == 2) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 CompactPrayerGridCard(
-                                    prayer = item,
+                                    prayer = rowItems[0],
                                     onAlarmToggle = {
-                                        viewModel.toggleAlarmMode(item.id)
+                                        viewModel.toggleAlarmMode(rowItems[0].id)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                CompactPrayerGridCard(
+                                    prayer = rowItems[1],
+                                    onAlarmToggle = {
+                                        viewModel.toggleAlarmMode(rowItems[1].id)
                                     },
                                     modifier = Modifier.weight(1f)
                                 )
                             }
-                            // If the last row only has 1 item (item #11: Tahajjud), balance the row spacing
-                            if (rowItems.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
+                        } else if (rowItems.size == 1) {
+                            // 11th item: Tahajjud
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                CompactPrayerGridCard(
+                                    prayer = rowItems[0],
+                                    onAlarmToggle = {
+                                        viewModel.toggleAlarmMode(rowItems[0].id)
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                             }
                         }
                     }

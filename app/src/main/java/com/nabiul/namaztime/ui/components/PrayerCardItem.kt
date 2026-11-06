@@ -43,14 +43,14 @@ fun CompactPrayerGridCard(
         Modifier.border(1.dp, CardBorder, shape)
     }
 
-    val cardBg = if (prayer.isActive) Color(0xF01F2432) else Color(0xCC161822)
+    val cardBg = if (prayer.isActive) Color(0xF01F2535) else Color(0xCC161822)
 
     Box(
         modifier = modifier
             .then(borderModifier)
             .clip(shape)
             .background(cardBg)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(horizontal = 10.dp, vertical = 7.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -60,7 +60,7 @@ fun CompactPrayerGridCard(
             Box(
                 modifier = Modifier
                     .width(3.5.dp)
-                    .height(36.dp)
+                    .height(34.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(prayer.stripeColor)
             )
@@ -69,34 +69,23 @@ fun CompactPrayerGridCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.Center
             ) {
-                // Line 1: Badge + Name + Audio Icon
+                // Line 1: [ ১. ফযর আরম্ভ ] + Sound/Mute Icon
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    Text(
+                        text = "${prayer.indexBn}. ${prayer.nameBn}",
+                        color = if (prayer.isActive) GoldYellow else Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = if (prayer.isActive) FontWeight.Bold else FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
-                    ) {
-                        Text(
-                            text = "${prayer.indexBn}.",
-                            color = prayer.stripeColor,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = prayer.nameBn,
-                            color = if (prayer.isActive) GoldYellow else Color.White,
-                            fontSize = 12.5.sp,
-                            fontWeight = if (prayer.isActive) FontWeight.Bold else FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                    )
 
                     // Sound / Mute Icon
                     Box(
@@ -108,9 +97,9 @@ fun CompactPrayerGridCard(
                         if (prayer.isProhibited) {
                             Icon(
                                 imageVector = Icons.Default.VolumeOff,
-                                contentDescription = null,
+                                contentDescription = "Prohibited",
                                 tint = ZawalColor,
-                                modifier = Modifier.size(15.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         } else {
                             val icon = when (prayer.alarmMode) {
@@ -124,34 +113,24 @@ fun CompactPrayerGridCard(
                             }
                             Icon(
                                 imageVector = icon,
-                                contentDescription = null,
+                                contentDescription = "Sound",
                                 tint = tint,
-                                modifier = Modifier.size(15.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
                 }
 
-                // Line 2: Bengali Period & Time
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = prayer.periodBn,
-                        color = Color(0xFF9CA3AF),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Normal
-                    )
-                    Text(
-                        text = prayer.timeFormattedBn,
-                        color = if (prayer.isActive) GoldYellow else Color(0xFFF3F4F6),
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif
-                    )
-                }
+                Spacer(modifier = Modifier.height(2.dp))
+
+                // Line 2: [ ভোর ০৪:২১:০০ ]
+                Text(
+                    text = prayer.timeFormattedBn,
+                    color = if (prayer.isActive) GoldYellow else Color(0xFFF3F4F6),
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.SansSerif
+                )
             }
         }
     }

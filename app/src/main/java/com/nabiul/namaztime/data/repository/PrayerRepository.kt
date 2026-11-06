@@ -9,7 +9,6 @@ import com.nabiul.namaztime.data.model.DayPrayerSchedule
 import com.nabiul.namaztime.data.model.PrayerTimeItem
 import com.nabiul.namaztime.ui.theme.*
 import com.nabiul.namaztime.util.BengaliFormatter
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -17,21 +16,19 @@ import java.util.Locale
 class PrayerRepository(private val context: Context) {
 
     private val jsonDatabase = JsonPrayerDatabase(context)
-    private val timeFormat12En = SimpleDateFormat("h:mm:ss a", Locale.ENGLISH)
-    private val timeFormat24En = SimpleDateFormat("HH:mm:ss", Locale.ENGLISH)
 
     private val STRIPE_COLORS = listOf(
-        FajrColor,               // 1. সেহরী শেষ ফযর আরম্ভ
+        FajrColor,               // 1. ফযর আরম্ভ
         SunriseColor,            // 2. ফযর শেষ
         Color(0xFF64B5F6),       // 3. ইশরাক আরম্ভ
         Color(0xFF81C784),       // 4. চাশত আরম্ভ
         ZawalColor,              // 5. জোয়াল আরম্ভ
-        ZuhrColor,               // 6. জোহর বা জুমা আরম্ভ
+        ZuhrColor,               // 6. জোহর আরম্ভ
         AsrColor,                // 7. আসর আরম্ভ
         Color(0xFFFFB74D),       // 8. আসর শেষ
-        MaghribColor,            // 9. ইফতার বা মাগরিব আরম্ভ
-        IshaColor,               // 10. আওয়াবিন শেষ ইশা আরম্ভ
-        Color(0xFF9575CD)        // 11. মধ্যরাত্রি বা তাহাজ্জুদ আরম্ভ
+        MaghribColor,            // 9. মাগরিব
+        IshaColor,               // 10. আওয়াবিন শেষ ইশা
+        Color(0xFF9575CD)        // 11. তাহাজ্জুদ আরম্ভ
     )
 
     fun getDaySchedule(now: Date = Date()): DayPrayerSchedule {
@@ -39,7 +36,7 @@ class PrayerRepository(private val context: Context) {
         val currentTimeMillis = now.time
 
         // Full Bengali Gregorian Date
-        val dayOfWeekIndex = calendar.get(Calendar.DAY_OF_WEEK) - 1 // 0=Sunday
+        val dayOfWeekIndex = calendar.get(Calendar.DAY_OF_WEEK) - 1
         val dayBn = BengaliFormatter.BN_DAYS[dayOfWeekIndex.coerceIn(0, 6)]
         val dayNumBn = BengaliFormatter.toBn(calendar.get(Calendar.DAY_OF_MONTH))
         val monthBn = BengaliFormatter.BN_MONTHS[calendar.get(Calendar.MONTH)]
@@ -56,9 +53,18 @@ class PrayerRepository(private val context: Context) {
 
         val prayerItems = rawEntries.mapIndexed { idx, entry ->
             val color = STRIPE_COLORS.getOrElse(idx) { GoldAccent }
-            val time12 = timeFormat12En.format(entry.date)
-            val time24 = timeFormat24En.format(entry.date)
-            val timeBn = BengaliFormatter.toBn(time12)
+
+            // Extract 12-hour format with seconds "hh:mm:00"
+            val entryCal = Calendar.getInstance().apply { time = entry.date }
+            var hour12 = entryCal.get(Calendar.HOUR)
+            if (hour12 == 0) hour12 = 12
+            val min = entryCal.get(Calendar.MINUTE)
+
+            val timeRawFormatted = String.format(Locale.ENGLISH, "%02d:%02d:00", hour12, min)
+            val timeBn = BengaliFormatter.toBn(timeRawFormatted)
+
+            // Combined with period, e.g. "ভোর ০৪:২১:০০"
+            val fullTimeBn = "${entry.periodBn} $timeBn"
 
             PrayerTimeItem(
                 index = entry.index,
@@ -67,8 +73,8 @@ class PrayerRepository(private val context: Context) {
                 nameBn = entry.nameBn,
                 nameEn = entry.nameEn,
                 periodBn = entry.periodBn,
-                timeFormattedBn = timeBn,
-                timeFormattedEn = time12,
+                timeFormattedBn = fullTimeBn,
+                timeFormattedEn = timeRawFormatted,
                 timeMillis = entry.date.time,
                 stripeColor = color,
                 isProhibited = entry.isProhibited,
@@ -88,13 +94,11 @@ class PrayerRepository(private val context: Context) {
             }
         }
 
-        // If time is before the first entry (before Fajr/Sehri)
         if (active == null && prayerItems.isNotEmpty()) {
-            active = prayerItems.last() // yesterday midnight/tahajjud
+            active = prayerItems.last()
             next = prayerItems.first()
         }
 
-        // If time is after the last entry (after 11 PM Tahajjud)
         if (next == null && prayerItems.isNotEmpty()) {
             val tomorrowCal = (calendar.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
             val tomorrowRaw = jsonDatabase.getScheduleForDate(tomorrowCal)
@@ -111,7 +115,6 @@ class PrayerRepository(private val context: Context) {
         val elapsed = (currentTimeMillis - activeStart).coerceIn(0L, totalSpan)
         val progressFraction = (elapsed.toFloat() / totalSpan.toFloat()).coerceIn(0f, 1f)
 
-        // Mark isActive on the current active item
         val updatedPrayers = prayerItems.map { item ->
             item.copy(isActive = (active != null && item.id == active.id))
         }

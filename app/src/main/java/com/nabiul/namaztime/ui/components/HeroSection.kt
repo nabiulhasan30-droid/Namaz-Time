@@ -40,14 +40,14 @@ fun HeroSection(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left Column: Dates & Location in Bengali
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             // Hijri Date in Bengali
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -55,13 +55,13 @@ fun HeroSection(
                     imageVector = Icons.Default.CalendarMonth,
                     contentDescription = null,
                     tint = GoldYellow,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(15.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = hijriDateBn,
                     color = GoldYellow,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -72,46 +72,39 @@ fun HeroSection(
                     imageVector = Icons.Default.CalendarMonth,
                     contentDescription = null,
                     tint = Color(0xFFC7CBD1),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(15.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = gregorianDateBn,
                     color = Color(0xFFE5E7EB),
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Normal
                 )
             }
 
             // Location in Bengali
-            Row(verticalAlignment = Alignment.Top) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
                     tint = Color(0xFF9CA3AF),
-                    modifier = Modifier.size(16.dp).padding(top = 2.dp)
+                    modifier = Modifier.size(15.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
-                Column {
-                    Text(
-                        text = locationNameBn,
-                        color = Color(0xFFE5E7EB),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = locationStatusBn,
-                        color = Color(0xFF9CA3AF),
-                        fontSize = 11.sp
-                    )
-                }
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    text = locationNameBn,
+                    color = Color(0xFFE5E7EB),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            // GPS Update Button & Target Icon
+            // Action Buttons
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
@@ -120,27 +113,27 @@ fun HeroSection(
                         .background(Color(0x221B5E20))
                         .border(1.dp, GreenGpsBorder.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
                         .clickable { onUpdateGpsClick() }
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Default.NearMe,
-                        contentDescription = "Update GPS",
+                        contentDescription = null,
                         tint = GreenGpsBorder,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
-                    Spacer(modifier = Modifier.width(5.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "বাৎসরিক তালিকা",
                         color = Color(0xFFA5D6A7),
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(26.dp)
                         .clip(CircleShape)
                         .background(Color(0x221B5E20))
                         .border(1.dp, GreenGpsBorder.copy(alpha = 0.8f), CircleShape)
@@ -149,17 +142,17 @@ fun HeroSection(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MyLocation,
-                        contentDescription = "GPS Reticle",
+                        contentDescription = null,
                         tint = GreenGpsBorder,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(6.dp))
 
-        // Right Column: Circular Countdown Widget
+        // Right Column: Circular Countdown Widget (compact 130.dp)
         CircularCountdownWidget(
             activePrayerName = activePrayerName,
             nextPrayerName = nextPrayerName,
