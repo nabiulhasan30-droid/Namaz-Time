@@ -1,0 +1,75 @@
+package com.nabiul.namaztime.calculation
+
+import java.util.Calendar
+import kotlin.math.floor
+
+object HijriCalendarHelper {
+
+    private val HIJRI_MONTHS_EN = arrayOf(
+        "Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani",
+        "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Sha'ban",
+        "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"
+    )
+
+    private val HIJRI_MONTHS_BN = arrayOf(
+        "মুহাররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি",
+        "জুমাদাল উলা", "জুমাদাস সানি", "রজব", "শাবান",
+        "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ্জ"
+    )
+
+    data class HijriDate(
+        val day: Int,
+        val month: Int, // 1..12
+        val year: Int,
+        val monthNameEn: String,
+        val monthNameBn: String
+    ) {
+        fun formatEn(): String = "$day $monthNameEn, $year"
+        fun formatBn(): String = "$day $monthNameBn, $year"
+    }
+
+    /**
+     * Converts Gregorian Calendar date to Hijri date using accurate astronomical Julian day calculation.
+     * Includes adjustment parameter (typically 0, -1, or +1 depending on moon sighting).
+     */
+    fun getHijriDate(calendar: Calendar, adjustmentDays: Int = 0): HijriDate {
+        val cal = calendar.clone() as Calendar
+        if (adjustmentDays != 0) {
+            cal.add(Calendar.DAY_OF_YEAR, adjustmentDays)
+        }
+
+        var year = cal.get(Calendar.YEAR)
+        var month = cal.get(Calendar.MONTH) + 1 // 1-12
+        val day = cal.get(Calendar.DAY_OF_MONTH)
+
+        if (month < 3) {
+            year -= 1
+            month += 12
+        }
+
+        val a = floor(year / 100.0)
+        val b = 2 - a + floor(a / 4.0)
+
+        val jd = floor(365.25 * (year + 4716)) + floor(30.6001 * (month + 1)) + day + b - 1524.5
+
+        val z = jd - 1948439.5
+        val cyc = floor(z / 10631.0)
+        val rem = z - 10631.0 * cyc
+        val j = floor((rem - 0.1335) / 354.36667)
+        val hYear = (30 * cyc + j).toInt() + 1
+        val daysInYear = rem - floor(j * 354.36667 + 0.1335)
+        val hMonth = (floor((daysInYear + 0.85) / 29.5)).toInt() + 1
+        val hDay = (daysInYear - floor((hMonth - 1) * 29.5) + 1).toInt()
+
+        val clampedMonth = hMonth.coerceIn(1, 12)
+        val clampedDay = hDay.coerceIn(1, 30)
+
+        return HijriDate(
+            day = clampedDay,
+            month = clampedMonth,
+            year = hYear,
+            monthNameEn = HIJRI_MONTHS_EN[clampedMonth - 1],
+            monthNameBn = HIJRI_MONTHS_BN[clampedMonth - 1]
+        )
+    }
+}

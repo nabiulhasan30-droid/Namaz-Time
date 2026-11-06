@@ -20,98 +20,44 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-          cache: true
-
-      - name: Ensure Flutter Project Structure
-        run: |
-          if [ ! -d "android" ]; then
-            echo "Android directory not found. Rebuilding Flutter project skeleton..."
-            flutter create . --org com.nabiul --project-name namaztime --platforms android --no-pub
-          fi
-
-      - name: Generate and Persist Android Keystore
-        run: |
-          if [ ! -f "android_keystore.jks" ]; then
-            echo "Keystore not found. Generating android_keystore.jks..."
-            keytool -genkey -v \
-              -keystore android_keystore.jks \
-              -alias namazkey \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass namazpassword123 \
-              -keypass namazpassword123 \
-              -dname "CN=NamazTime, OU=Mobile, O=Nabiul, L=Kolkata, S=WB, C=IN"
-
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add android_keystore.jks
-            git commit -m "chore: persist release keystore for reproducible SHA-1" || true
-            git push origin HEAD:${{ github.ref_name }} || true
-          else
-            echo "Found existing android_keystore.jks. Skipping generation."
-          fi
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
 
       - name: Setup Keystore and Print SHA-1
         run: |
-          mkdir -p ~/.android
-          cp android_keystore.jks ~/.android/debug.keystore
-          echo "=================== SHA-1 FINGERPRINT ==================="
-          keytool -list -v -keystore ~/.android/debug.keystore -alias namazkey -storepass namazpassword123 | grep "SHA1:" || true
-          echo "========================================================="
+          echo "=================== PERMANENT KEYSTORE VERIFICATION ==================="
+          keytool -list -v -keystore android_keystore.jks -alias namazkey -storepass namazpassword123 | grep "SHA1:" || true
+          echo "======================================================================="
 
-      - name: Inject Internet Permission and App Display Name
-        run: |
-          MANIFEST_PATH="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST_PATH" ]; then
-            # Internet Permission
-            if ! grep -q "android.permission.INTERNET" "$MANIFEST_PATH"; then
-              echo "Injecting Internet Permission..."
-              sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <application/' "$MANIFEST_PATH"
-            fi
-            # Set App Label on Mobile Homescreen & Launcher to NamazTime
-            sed -i 's/android:label="[^"]*"/android:label="NamazTime"/' "$MANIFEST_PATH"
-          fi
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
-      - name: Ensure Assets Directory
-        run: |
-          mkdir -p assets && touch assets/.gitkeep
-
-      - name: Install Dependencies
-        run: flutter pub get
-
-      - name: Generate App Launcher Icons
-        run: |
-          if [ -f "assets/icon.png" ]; then
-            echo "Generating app launcher icons from assets/icon.png..."
-            dart run flutter_launcher_icons
-          else
-            echo "assets/icon.png not found, using default launcher icon."
-          fi
-
-      - name: Build Release APK
-        run: flutter build apk --release
+      - name: Build Native Android Release APK
+        run: ./gradlew assembleRelease --stacktrace
 
       - name: Rename APK for Release
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk NamazTime-v${{ github.run_number }}.apk
+          mkdir -p release-output
+          cp app/build/outputs/apk/release/app-release.apk release-output/NamazTime-Native-v${{ github.run_number }}.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NamazTime-Native-APK
+          path: release-output/NamazTime-Native-v${{ github.run_number }}.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Release v${{ github.run_number }}
-          files: NamazTime-v${{ github.run_number }}.apk
+          name: NamazTime Native v${{ github.run_number }}
+          files: release-output/NamazTime-Native-v${{ github.run_number }}.apk
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
