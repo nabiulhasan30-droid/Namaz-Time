@@ -3,6 +3,7 @@ package com.nabiul.namaztime.ui.screens
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,10 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nabiul.namaztime.R
 import com.nabiul.namaztime.ui.components.AboutDeveloperDialog
 import com.nabiul.namaztime.ui.components.AnnualCalendarDialog
 import com.nabiul.namaztime.ui.components.ThemeChooserDialog
@@ -288,19 +292,33 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text(
-                                text = "Nabiul Hasan",
-                                color = currentTheme.primary,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.profile_user),
+                                contentDescription = "Nabiul Hasan",
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .border(1.5.dp, currentTheme.primary, CircleShape),
+                                contentScale = ContentScale.Crop
                             )
-                            Text(
-                                text = "Hafiz E Quran, Maulana (Alim)\nM.A (English & Arabic), B.Ed",
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp
-                            )
+                            Column {
+                                Text(
+                                    text = "Nabiul Hasan",
+                                    color = currentTheme.primary,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Hafiz E Quran, Maulana (Alim)\nM.A (English & Arabic), B.Ed",
+                                    color = Color.White,
+                                    fontSize = 11.5.sp,
+                                    lineHeight = 15.sp
+                                )
+                            }
                         }
 
                         Button(

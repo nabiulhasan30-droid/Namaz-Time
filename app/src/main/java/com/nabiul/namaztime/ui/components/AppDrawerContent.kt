@@ -2,6 +2,7 @@ package com.nabiul.namaztime.ui.components
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,10 +19,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nabiul.namaztime.R
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
@@ -175,6 +179,7 @@ fun AppDrawerContent(
                     title = "About Developer",
                     subtitle = "Nabiul Hasan",
                     tint = currentTheme.primary,
+                    avatarRes = R.drawable.profile_user,
                     onClick = {
                         onCloseDrawer()
                         onOpenAboutDeveloper()
@@ -214,6 +219,7 @@ private fun DrawerMenuItem(
     title: String,
     subtitle: String,
     tint: Color,
+    avatarRes: Int? = null,
     onClick: () -> Unit
 ) {
     Row(
@@ -225,19 +231,31 @@ private fun DrawerMenuItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(tint.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(18.dp)
+        if (avatarRes != null) {
+            Image(
+                painter = painterResource(id = avatarRes),
+                contentDescription = title,
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .border(1.dp, tint, CircleShape),
+                contentScale = ContentScale.Crop
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(tint.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
 
         Column {
