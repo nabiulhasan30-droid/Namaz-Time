@@ -1,10 +1,6 @@
 package com.nabiul.namaztime.ui.screens
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,8 +20,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import com.google.android.gms.location.LocationServices
 import com.nabiul.namaztime.R
 import com.nabiul.namaztime.ui.components.HeroSection
 import com.nabiul.namaztime.ui.components.PrayerCardItem
@@ -44,58 +38,10 @@ fun MainPrayerScreen(
 ) {
     val context = LocalContext.current
     val schedule by viewModel.scheduleState.collectAsState()
-    val liveClock by viewModel.liveClockTime.collectAsState()
-
-    // Location permission launcher
-    val locationLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                      permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (granted) {
-            try {
-                val fusedClient = LocationServices.getFusedLocationProviderClient(context)
-                fusedClient.lastLocation.addOnSuccessListener { loc ->
-                    if (loc != null) {
-                        viewModel.updateGpsLocation(loc.latitude, loc.longitude, "GPS Location (${String.format("%.2f", loc.latitude)}, ${String.format("%.2f", loc.longitude)})")
-                        Toast.makeText(context, "GPS Location Updated!", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, "Unable to get GPS fix, using default table", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (e: SecurityException) {
-                e.printStackTrace()
-            }
-        } else {
-            Toast.makeText(context, "Location permission required for GPS update", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    fun requestGps() {
-        val finePerm = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
-        if (finePerm == PackageManager.PERMISSION_GRANTED) {
-            try {
-                val fusedClient = LocationServices.getFusedLocationProviderClient(context)
-                fusedClient.lastLocation.addOnSuccessListener { loc ->
-                    if (loc != null) {
-                        viewModel.updateGpsLocation(loc.latitude, loc.longitude, "GPS Location (${String.format("%.2f", loc.latitude)}, ${String.format("%.2f", loc.longitude)})")
-                        Toast.makeText(context, "GPS Location Updated!", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, "Turn on GPS device location", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (e: SecurityException) {
-                e.printStackTrace()
-            }
-        } else {
-            locationLauncher.launch(
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-            )
-        }
-    }
+    val liveClockBn by viewModel.liveClockTimeBn.collectAsState()
 
     Box(modifier = modifier.fillMaxSize()) {
-        // Atmospheric Mosque Dome Background Image
+        // Fresh Mosque Background Wallpaper
         Image(
             painter = painterResource(id = R.drawable.bg_mosque),
             contentDescription = "Mosque Background",
@@ -103,46 +49,46 @@ fun MainPrayerScreen(
             contentScale = ContentScale.Crop
         )
 
-        // Dark Gradient Overlay for optimal contrast and readability
+        // Dark Radial/Vertical Gradient Overlay for readability
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            DarkBackground.copy(alpha = 0.50f),
-                            DarkBackground.copy(alpha = 0.70f),
+                            DarkBackground.copy(alpha = 0.55f),
+                            DarkBackground.copy(alpha = 0.75f),
                             DarkBackground.copy(alpha = 0.95f)
                         )
                     )
                 )
         )
 
-        // Main Content Column
+        // Main Scaffold
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 TopHeaderBar(
-                    liveClock = liveClock,
+                    liveClock = liveClockBn,
                     onMenuClick = onNavigateToSettings,
                     onThemeClick = {
-                        Toast.makeText(context, "Islamic Dark Theme Active", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "ইসলামিক ডার্ক থিম সক্রিয় রয়েছে", Toast.LENGTH_SHORT).show()
                     },
                     onInfoClick = {
-                        Toast.makeText(context, "Namaz Time v1.0.0 by Nabiul Hasan", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "নামাজ সময় v1.0.0 — সংকলক: মহঃ মনোয়ার রহমান", Toast.LENGTH_LONG).show()
                     }
                 )
             },
             bottomBar = {
                 NavigationBar(
-                    containerColor = Color(0xCC0D0E12),
+                    containerColor = Color(0xDD0D0E12),
                     tonalElevation = 0.dp
                 ) {
                     NavigationBarItem(
                         selected = true,
                         onClick = { },
-                        icon = { Icon(Icons.Default.Mosque, contentDescription = "Prayer") },
-                        label = { Text("Prayer") },
+                        icon = { Icon(Icons.Default.Mosque, contentDescription = "নামাজ") },
+                        label = { Text("নামাজ") },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = GoldAccent,
                             selectedTextColor = GoldAccent,
@@ -152,8 +98,8 @@ fun MainPrayerScreen(
                     NavigationBarItem(
                         selected = false,
                         onClick = onNavigateToQibla,
-                        icon = { Icon(Icons.Default.CompassCalibration, contentDescription = "Qibla") },
-                        label = { Text("Qibla") },
+                        icon = { Icon(Icons.Default.CompassCalibration, contentDescription = "কিবলা") },
+                        label = { Text("কিবলা") },
                         colors = NavigationBarItemDefaults.colors(
                             unselectedIconColor = Color(0xFF9CA3AF),
                             unselectedTextColor = Color(0xFF9CA3AF)
@@ -162,8 +108,8 @@ fun MainPrayerScreen(
                     NavigationBarItem(
                         selected = false,
                         onClick = onNavigateToTasbeeh,
-                        icon = { Icon(Icons.Default.Schedule, contentDescription = "Tasbeeh") },
-                        label = { Text("Tasbeeh") },
+                        icon = { Icon(Icons.Default.Schedule, contentDescription = "তসবিহ") },
+                        label = { Text("তসবিহ") },
                         colors = NavigationBarItemDefaults.colors(
                             unselectedIconColor = Color(0xFF9CA3AF),
                             unselectedTextColor = Color(0xFF9CA3AF)
@@ -172,8 +118,8 @@ fun MainPrayerScreen(
                     NavigationBarItem(
                         selected = false,
                         onClick = onNavigateToSettings,
-                        icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                        label = { Text("Settings") },
+                        icon = { Icon(Icons.Default.Settings, contentDescription = "সেটিংস") },
+                        label = { Text("সেটিংস") },
                         colors = NavigationBarItemDefaults.colors(
                             unselectedIconColor = Color(0xFF9CA3AF),
                             unselectedTextColor = Color(0xFF9CA3AF)
@@ -188,27 +134,29 @@ fun MainPrayerScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    contentPadding = PaddingValues(bottom = 16.dp),
+                    contentPadding = PaddingValues(bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Hero Section
+                    // Upper Hero Section
                     item {
                         HeroSection(
-                            hijriDate = curSchedule.hijriDate,
-                            gregorianDate = curSchedule.gregorianDate,
-                            locationName = curSchedule.locationName,
-                            locationStatus = curSchedule.locationStatus,
-                            activePrayerName = curSchedule.activePrayer?.nameEn ?: "Prayer",
-                            nextPrayerName = curSchedule.nextPrayer?.nameEn ?: "Next",
+                            hijriDateBn = curSchedule.hijriDateBn,
+                            gregorianDateBn = curSchedule.gregorianDateBn,
+                            locationNameBn = curSchedule.locationNameBn,
+                            locationStatusBn = curSchedule.locationStatusBn,
+                            activePrayerName = curSchedule.activePrayer?.nameBn ?: "নামাজ",
+                            nextPrayerName = curSchedule.nextPrayer?.nameBn ?: "পরবর্তী",
                             remainingMillis = curSchedule.remainingMillisToNext,
                             progressFraction = curSchedule.elapsedFractionOfActive,
-                            onUpdateGpsClick = { requestGps() }
+                            onUpdateGpsClick = {
+                                Toast.makeText(context, "বাৎসরিক নির্ভুল অফলাইন ডাটাবেস সক্রিয় রয়েছে", Toast.LENGTH_SHORT).show()
+                            }
                         )
                     }
 
-                    // Prayer Items List
+                    // 11 Schedule Items (Full Bengali 2-Line Cards)
                     items(curSchedule.prayers) { prayer ->
-                        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        Box(modifier = Modifier.padding(horizontal = 14.dp)) {
                             PrayerCardItem(
                                 prayer = prayer,
                                 onAlarmToggle = {

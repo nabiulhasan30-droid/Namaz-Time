@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.nabiul.namaztime.data.model.AlarmMode
 import com.nabiul.namaztime.data.model.DayPrayerSchedule
 import com.nabiul.namaztime.data.repository.PrayerRepository
+import com.nabiul.namaztime.util.BengaliFormatter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,15 +20,14 @@ import java.util.Locale
 class PrayerViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = PrayerRepository(application)
-    private val clockFormat = SimpleDateFormat("HH:mm:ss", Locale.ENGLISH)
+    private val clockFormat = SimpleDateFormat("hh:mm:ss a", Locale.ENGLISH)
 
     private val _scheduleState = MutableStateFlow<DayPrayerSchedule?>(null)
     val scheduleState: StateFlow<DayPrayerSchedule?> = _scheduleState.asStateFlow()
 
-    private val _liveClockTime = MutableStateFlow(clockFormat.format(Date()))
-    val liveClockTime: StateFlow<String> = _liveClockTime.asStateFlow()
+    private val _liveClockTimeBn = MutableStateFlow(BengaliFormatter.toBn(clockFormat.format(Date())))
+    val liveClockTimeBn: StateFlow<String> = _liveClockTimeBn.asStateFlow()
 
-    // Alarm toggles map: prayerId -> AlarmMode
     private val _alarmModes = MutableStateFlow<Map<String, AlarmMode>>(emptyMap())
     val alarmModes: StateFlow<Map<String, AlarmMode>> = _alarmModes.asStateFlow()
 
@@ -39,10 +39,10 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             while (isActive) {
                 val now = Date()
-                _liveClockTime.value = clockFormat.format(now)
+                val rawClock = clockFormat.format(now)
+                _liveClockTimeBn.value = BengaliFormatter.toBn(rawClock)
                 val schedule = repository.getDaySchedule(now)
 
-                // Overlay user customized alarm modes if any
                 val customizedPrayers = schedule.prayers.map { prayer ->
                     val customMode = _alarmModes.value[prayer.id]
                     if (customMode != null) prayer.copy(alarmMode = customMode) else prayer
@@ -64,19 +64,5 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
         }
         currentModes[prayerId] = nextMode
         _alarmModes.value = currentModes
-    }
-
-    fun updateGpsLocation(lat: Double, lng: Double, name: String) {
-        repository.currentLatitude = lat
-        repository.currentLongitude = lng
-        repository.locationName = name
-        repository.locationStatus = "(GPS Fixed)"
-        repository.useGpsCalculation = true
-    }
-
-    fun resetToDefaultTable() {
-        repository.locationName = "Majlishpur, Shasan"
-        repository.locationStatus = "(Offline Accurate Table)"
-        repository.useGpsCalculation = false
     }
 }

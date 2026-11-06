@@ -16,11 +16,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.ui.theme.GoldAccent
 import com.nabiul.namaztime.ui.theme.GoldYellow
 import com.nabiul.namaztime.ui.theme.WaveTeal
+import com.nabiul.namaztime.util.BengaliFormatter
 import java.util.Locale
 
 @Composable
@@ -33,24 +35,22 @@ fun CircularCountdownWidget(
 ) {
     val animatedProgress by animateFloatAsState(targetValue = progressFraction, label = "progress")
 
-    // Format HH:mm:ss
     val totalSeconds = (remainingMillis / 1000).coerceAtLeast(0)
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
-    val countdownFormatted = String.format(Locale.ENGLISH, "%02d:%02d:%02d", hours, minutes, seconds)
+    val countdownFormattedEn = String.format(Locale.ENGLISH, "%02d:%02d:%02d", hours, minutes, seconds)
+    val countdownFormattedBn = BengaliFormatter.toBn(countdownFormattedEn)
 
     Box(
         modifier = modifier
-            .size(140.dp)
+            .size(145.dp)
             .clip(CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        // Canvas for Circular Progress Ring and Decorative Wave
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 5.dp.toPx()
             val diameter = size.minDimension - strokeWidth
-            val topLeftOffset = strokeWidth / 2f
 
             // Background circle track
             drawCircle(
@@ -69,9 +69,9 @@ fun CircularCountdownWidget(
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
-            // Teal decorative wave at the bottom base of the circle
+            // Teal decorative wave at the bottom base
             val wavePath = Path().apply {
-                val waveY = size.height * 0.78f
+                val waveY = size.height * 0.80f
                 moveTo(size.width * 0.15f, waveY)
                 cubicTo(
                     size.width * 0.35f, waveY - 8.dp.toPx(),
@@ -84,25 +84,29 @@ fun CircularCountdownWidget(
             }
             drawPath(
                 path = wavePath,
-                color = WaveTeal.copy(alpha = 0.8f)
+                color = WaveTeal.copy(alpha = 0.85f)
             )
         }
 
-        // Inside Content
+        // Inner Text Content
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(bottom = 6.dp)
+            modifier = Modifier
+                .padding(horizontal = 8.dp)
+                .padding(bottom = 6.dp)
         ) {
             Text(
                 text = activePrayerName,
                 color = GoldAccent,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 1
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = countdownFormatted,
+                text = countdownFormattedBn,
                 color = GoldYellow,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
@@ -111,10 +115,12 @@ fun CircularCountdownWidget(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Next: $nextPrayerName",
+                text = "পরবর্তী: $nextPrayerName",
                 color = Color(0xFFD1D5DB),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                maxLines = 1
             )
         }
     }

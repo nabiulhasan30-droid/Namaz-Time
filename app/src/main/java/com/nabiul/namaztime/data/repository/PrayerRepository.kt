@@ -1,13 +1,14 @@
 package com.nabiul.namaztime.data.repository
 
 import android.content.Context
-import com.nabiul.namaztime.calculation.AdhanCalculationEngine
+import androidx.compose.ui.graphics.Color
 import com.nabiul.namaztime.calculation.HijriCalendarHelper
 import com.nabiul.namaztime.data.local.JsonPrayerDatabase
 import com.nabiul.namaztime.data.model.AlarmMode
 import com.nabiul.namaztime.data.model.DayPrayerSchedule
 import com.nabiul.namaztime.data.model.PrayerTimeItem
 import com.nabiul.namaztime.ui.theme.*
+import com.nabiul.namaztime.util.BengaliFormatter
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -16,98 +17,110 @@ import java.util.Locale
 class PrayerRepository(private val context: Context) {
 
     private val jsonDatabase = JsonPrayerDatabase(context)
-    private val timeFormat12 = SimpleDateFormat("h:mm:ss a", Locale.ENGLISH)
-    private val gregorianFormat = SimpleDateFormat("EEE, MMM dd, yyyy", Locale.ENGLISH)
+    private val timeFormat12En = SimpleDateFormat("h:mm:ss a", Locale.ENGLISH)
+    private val timeFormat24En = SimpleDateFormat("HH:mm:ss", Locale.ENGLISH)
 
-    var currentLatitude: Double = 22.72     // Majlishpur / Shasan / Kolkata default
-    var currentLongitude: Double = 88.54
-    var locationName: String = "Majlishpur, Shasan"
-    var locationStatus: String = "(Offline Accurate Table)"
-    var useGpsCalculation: Boolean = false
+    private val STRIPE_COLORS = listOf(
+        FajrColor,               // 1. সেহরী শেষ ফযর আরম্ভ
+        SunriseColor,            // 2. ফযর শেষ
+        Color(0xFF64B5F6),       // 3. ইশরাক আরম্ভ
+        Color(0xFF81C784),       // 4. চাশত আরম্ভ
+        ZawalColor,              // 5. জোয়াল আরম্ভ
+        ZuhrColor,               // 6. জোহর বা জুমা আরম্ভ
+        AsrColor,                // 7. আসর আরম্ভ
+        Color(0xFFFFB74D),       // 8. আসর শেষ
+        MaghribColor,            // 9. ইফতার বা মাগরিব আরম্ভ
+        IshaColor,               // 10. আওয়াবিন শেষ ইশা আরম্ভ
+        Color(0xFF9575CD)        // 11. মধ্যরাত্রি বা তাহাজ্জুদ আরম্ভ
+    )
 
     fun getDaySchedule(now: Date = Date()): DayPrayerSchedule {
         val calendar = Calendar.getInstance().apply { time = now }
         val currentTimeMillis = now.time
 
-        // Dates
+        // Full Bengali Gregorian Date
+        val dayOfWeekIndex = calendar.get(Calendar.DAY_OF_WEEK) - 1 // 0=Sunday
+        val dayBn = BengaliFormatter.BN_DAYS[dayOfWeekIndex.coerceIn(0, 6)]
+        val dayNumBn = BengaliFormatter.toBn(calendar.get(Calendar.DAY_OF_MONTH))
+        val monthBn = BengaliFormatter.BN_MONTHS[calendar.get(Calendar.MONTH)]
+        val yearBn = BengaliFormatter.toBn(calendar.get(Calendar.YEAR))
+        val gregorianDateBn = "$dayBn, $dayNumBn $monthBn $yearBn"
+
+        // Full Bengali Hijri Date
         val hijri = HijriCalendarHelper.getHijriDate(calendar)
-        val hijriFormatted = hijri.formatEn()
-        val gregorianFormatted = gregorianFormat.format(now)
+        val hijriDayBn = BengaliFormatter.toBn(hijri.day)
+        val hijriYearBn = BengaliFormatter.toBn(hijri.year)
+        val hijriDateBn = "$hijriDayBn ${hijri.monthNameBn}, $hijriYearBn হিজরি"
 
-        val tableTimes = jsonDatabase.getTimesForDate(calendar)
+        val rawEntries = jsonDatabase.getScheduleForDate(calendar) ?: emptyList()
 
-        val prayerTimes: List<PrayerTimeItem> = if (!useGpsCalculation && tableTimes != null) {
-            listOf(
-                PrayerTimeItem("fajr", "Fajr", "ফজর", timeFormat12.format(tableTimes.fajr), tableTimes.fajr.time, FajrColor),
-                PrayerTimeItem("sunrise", "Sunrise", "সূর্যোদয়", timeFormat12.format(tableTimes.sunrise), tableTimes.sunrise.time, SunriseColor),
-                PrayerTimeItem("zawal", "Zawal", "যাওয়াল", timeFormat12.format(tableTimes.zawal), tableTimes.zawal.time, ZawalColor, isProhibited = true, alarmMode = AlarmMode.MUTE),
-                PrayerTimeItem("zuhr", "Zuhr", "যোহর", timeFormat12.format(tableTimes.zuhr), tableTimes.zuhr.time, ZuhrColor),
-                PrayerTimeItem("asr", "Asr", "আসর", timeFormat12.format(tableTimes.asr), tableTimes.asr.time, AsrColor),
-                PrayerTimeItem("maghrib", "Maghrib", "মাগরিব", timeFormat12.format(tableTimes.maghrib), tableTimes.maghrib.time, MaghribColor),
-                PrayerTimeItem("isha", "Isha", "ইশা", timeFormat12.format(tableTimes.isha), tableTimes.isha.time, IshaColor)
-            )
-        } else {
-            val calc = AdhanCalculationEngine.calculate(
-                calendar = calendar,
-                latitude = currentLatitude,
-                longitude = currentLongitude,
-                timeZoneOffsetHours = 5.5, // IST
-                method = AdhanCalculationEngine.CalculationMethod.KARACHI,
-                madhab = AdhanCalculationEngine.Madhab.HANAFI
-            )
-            listOf(
-                PrayerTimeItem("fajr", "Fajr", "ফজর", timeFormat12.format(calc.fajr), calc.fajr.time, FajrColor),
-                PrayerTimeItem("sunrise", "Sunrise", "সূর্যোদয়", timeFormat12.format(calc.sunrise), calc.sunrise.time, SunriseColor),
-                PrayerTimeItem("zawal", "Zawal", "যাওয়াল", timeFormat12.format(calc.zawal), calc.zawal.time, ZawalColor, isProhibited = true, alarmMode = AlarmMode.MUTE),
-                PrayerTimeItem("zuhr", "Zuhr", "যোহর", timeFormat12.format(calc.dhuhr), calc.dhuhr.time, ZuhrColor),
-                PrayerTimeItem("asr", "Asr", "আসর", timeFormat12.format(calc.asr), calc.asr.time, AsrColor),
-                PrayerTimeItem("maghrib", "Maghrib", "মাগরিব", timeFormat12.format(calc.maghrib), calc.maghrib.time, MaghribColor),
-                PrayerTimeItem("isha", "Isha", "ইশা", timeFormat12.format(calc.isha), calc.isha.time, IshaColor)
+        val prayerItems = rawEntries.mapIndexed { idx, entry ->
+            val color = STRIPE_COLORS.getOrElse(idx) { GoldAccent }
+            val time12 = timeFormat12En.format(entry.date)
+            val time24 = timeFormat24En.format(entry.date)
+            val timeBn = BengaliFormatter.toBn(time12)
+
+            PrayerTimeItem(
+                index = entry.index,
+                indexBn = BengaliFormatter.toBn(entry.index),
+                id = entry.id,
+                nameBn = entry.nameBn,
+                nameEn = entry.nameEn,
+                periodBn = entry.periodBn,
+                timeFormattedBn = timeBn,
+                timeFormattedEn = time12,
+                timeMillis = entry.date.time,
+                stripeColor = color,
+                isProhibited = entry.isProhibited,
+                alarmMode = if (entry.isProhibited) AlarmMode.MUTE else AlarmMode.AZAN
             )
         }
 
-        // Determine active waqt and next prayer
+        // Determine active entry and next entry
         var active: PrayerTimeItem? = null
         var next: PrayerTimeItem? = null
 
-        // Ignore Sunrise and Zawal for waqt intervals (or treat them according to prayer rules)
-        val validPrayerIntervals = prayerTimes.filter { !it.isProhibited && it.id != "sunrise" }
-
-        for (i in prayerTimes.indices) {
-            val p = prayerTimes[i]
-            if (p.timeMillis <= currentTimeMillis) {
-                active = p
-            } else if (next == null && p.timeMillis > currentTimeMillis) {
-                next = p
+        for (item in prayerItems) {
+            if (item.timeMillis <= currentTimeMillis) {
+                active = item
+            } else if (next == null && item.timeMillis > currentTimeMillis) {
+                next = item
             }
         }
 
-        // If after Isha, active is Isha and next is tomorrow's Fajr
-        if (active == null) {
-            active = prayerTimes.last()
-        }
-        if (next == null) {
-            val tomorrowFajrMillis = prayerTimes.first().timeMillis + 24 * 60 * 60 * 1000L
-            next = prayerTimes.first().copy(timeMillis = tomorrowFajrMillis)
+        // If time is before the first entry (before Fajr/Sehri)
+        if (active == null && prayerItems.isNotEmpty()) {
+            active = prayerItems.last() // yesterday midnight/tahajjud
+            next = prayerItems.first()
         }
 
-        val remainingMillis = (next.timeMillis - currentTimeMillis).coerceAtLeast(0L)
-        val activeStart = active.timeMillis
-        val nextEnd = next.timeMillis
+        // If time is after the last entry (after 11 PM Tahajjud)
+        if (next == null && prayerItems.isNotEmpty()) {
+            val tomorrowCal = (calendar.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+            val tomorrowRaw = jsonDatabase.getScheduleForDate(tomorrowCal)
+            val tomorrowFirstMillis = tomorrowRaw?.firstOrNull()?.date?.time
+                ?: (prayerItems.first().timeMillis + 24 * 60 * 60 * 1000L)
+
+            next = prayerItems.first().copy(timeMillis = tomorrowFirstMillis)
+        }
+
+        val remainingMillis = if (next != null) (next.timeMillis - currentTimeMillis).coerceAtLeast(0L) else 0L
+        val activeStart = active?.timeMillis ?: currentTimeMillis
+        val nextEnd = next?.timeMillis ?: (currentTimeMillis + 1L)
         val totalSpan = (nextEnd - activeStart).coerceAtLeast(1L)
         val elapsed = (currentTimeMillis - activeStart).coerceIn(0L, totalSpan)
         val progressFraction = (elapsed.toFloat() / totalSpan.toFloat()).coerceIn(0f, 1f)
 
-        // Mark items with isActive
-        val updatedPrayers = prayerTimes.map { item ->
-            item.copy(isActive = (item.id == active.id))
+        // Mark isActive on the current active item
+        val updatedPrayers = prayerItems.map { item ->
+            item.copy(isActive = (active != null && item.id == active.id))
         }
 
         return DayPrayerSchedule(
-            hijriDate = hijriFormatted,
-            gregorianDate = gregorianFormatted,
-            locationName = locationName,
-            locationStatus = locationStatus,
+            hijriDateBn = hijriDateBn,
+            gregorianDateBn = gregorianDateBn,
+            locationNameBn = "মজলিশপুর, শাশন (উত্তর ২৪ পরগনা)",
+            locationStatusBn = "(অফলাইন নির্ভুল বাৎসরিক তালিকা)",
             prayers = updatedPrayers,
             activePrayer = active,
             nextPrayer = next,

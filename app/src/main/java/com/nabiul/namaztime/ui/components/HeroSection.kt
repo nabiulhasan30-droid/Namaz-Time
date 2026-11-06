@@ -26,10 +26,10 @@ import com.nabiul.namaztime.ui.theme.GreenGpsBorder
 
 @Composable
 fun HeroSection(
-    hijriDate: String,
-    gregorianDate: String,
-    locationName: String,
-    locationStatus: String,
+    hijriDateBn: String,
+    gregorianDateBn: String,
+    locationNameBn: String,
+    locationStatusBn: String,
     activePrayerName: String,
     nextPrayerName: String,
     remainingMillis: Long,
@@ -44,12 +44,12 @@ fun HeroSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left Column: Dates & Location
+        // Left Column: Dates & Location in Bengali
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            // Hijri Date
+            // Hijri Date in Bengali
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,
@@ -59,14 +59,14 @@ fun HeroSection(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = hijriDate,
+                    text = hijriDateBn,
                     color = GoldYellow,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
 
-            // Gregorian Date
+            // Gregorian Date in Bengali
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,
@@ -76,14 +76,14 @@ fun HeroSection(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = gregorianDate,
+                    text = gregorianDateBn,
                     color = Color(0xFFE5E7EB),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Normal
                 )
             }
 
-            // Location
+            // Location in Bengali
             Row(verticalAlignment = Alignment.Top) {
                 Icon(
                     imageVector = Icons.Default.LocationOn,
@@ -94,13 +94,13 @@ fun HeroSection(
                 Spacer(modifier = Modifier.width(6.dp))
                 Column {
                     Text(
-                        text = locationName,
+                        text = locationNameBn,
                         color = Color(0xFFE5E7EB),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = locationStatus,
+                        text = locationStatusBn,
                         color = Color(0xFF9CA3AF),
                         fontSize = 11.sp
                     )
@@ -114,7 +114,6 @@ fun HeroSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // "Update GPS" Button
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -132,14 +131,13 @@ fun HeroSection(
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
-                        text = "Update GPS",
+                        text = "বাৎসরিক তালিকা",
                         color = Color(0xFFA5D6A7),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
 
-                // Target crosshair reticle button
                 Box(
                     modifier = Modifier
                         .size(28.dp)
@@ -159,9 +157,9 @@ fun HeroSection(
             }
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
-        // Right Column: Circular Countdown Progress Widget
+        // Right Column: Circular Countdown Widget
         CircularCountdownWidget(
             activePrayerName = activePrayerName,
             nextPrayerName = nextPrayerName,
