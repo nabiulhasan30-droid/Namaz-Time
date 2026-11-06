@@ -30,15 +30,18 @@ import com.nabiul.namaztime.ui.theme.GoldAccent
 import com.nabiul.namaztime.ui.theme.GoldYellow
 import com.nabiul.namaztime.ui.theme.ZawalColor
 
+import com.nabiul.namaztime.ui.theme.ThemeManager
+
 @Composable
 fun CompactPrayerGridCard(
     prayer: PrayerTimeItem,
     onAlarmToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val currentTheme = ThemeManager.currentTheme
     val shape = RoundedCornerShape(12.dp)
     val borderModifier = if (prayer.isActive) {
-        Modifier.border(2.dp, ActiveNeonBorder, shape)
+        Modifier.border(2.dp, currentTheme.secondary, shape)
     } else {
         Modifier.border(1.dp, CardBorder, shape)
     }
@@ -79,7 +82,7 @@ fun CompactPrayerGridCard(
                 ) {
                     Text(
                         text = "${prayer.indexBn}. ${prayer.nameBn}",
-                        color = if (prayer.isActive) GoldYellow else Color.White,
+                        color = if (prayer.isActive) currentTheme.primary else Color.White,
                         fontSize = 13.sp,
                         fontWeight = if (prayer.isActive) FontWeight.Bold else FontWeight.SemiBold,
                         maxLines = 1,
@@ -109,7 +112,7 @@ fun CompactPrayerGridCard(
                             }
                             val tint = when (prayer.alarmMode) {
                                 AlarmMode.MUTE -> Color(0xFF6B7280)
-                                else -> GoldAccent
+                                else -> currentTheme.primary
                             }
                             Icon(
                                 imageVector = icon,
@@ -123,10 +126,10 @@ fun CompactPrayerGridCard(
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                // Line 2: [ ভোর ০৪:২১:০০ ]
+                // Line 2: [ ভোর ০৪:২১ ]
                 Text(
                     text = prayer.timeFormattedBn,
-                    color = if (prayer.isActive) GoldYellow else Color(0xFFF3F4F6),
+                    color = if (prayer.isActive) currentTheme.primary else Color(0xFFF3F4F6),
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif

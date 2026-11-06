@@ -1,6 +1,5 @@
 package com.nabiul.namaztime.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,12 +20,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.nabiul.namaztime.R
-import com.nabiul.namaztime.ui.components.CompactPrayerGridCard
-import com.nabiul.namaztime.ui.components.HeroSection
-import com.nabiul.namaztime.ui.components.TopHeaderBar
+import com.nabiul.namaztime.ui.components.*
 import com.nabiul.namaztime.ui.theme.DarkBackground
-import com.nabiul.namaztime.ui.theme.GoldAccent
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun MainPrayerScreen(
@@ -37,164 +35,207 @@ fun MainPrayerScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val currentTheme = ThemeManager.currentTheme
     val schedule by viewModel.scheduleState.collectAsState()
     val liveClockBn by viewModel.liveClockTimeBn.collectAsState()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        // Fresh Mosque Background Wallpaper
-        Image(
-            painter = painterResource(id = R.drawable.bg_mosque),
-            contentDescription = "Mosque Background",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val coroutineScope = rememberCoroutineScope()
 
-        // Dark Gradient Overlay for optimal legibility
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            DarkBackground.copy(alpha = 0.50f),
-                            DarkBackground.copy(alpha = 0.72f),
-                            DarkBackground.copy(alpha = 0.95f)
-                        )
-                    )
-                )
-        )
+    var showAboutDeveloper by remember { mutableStateOf(false) }
+    var showThemeChooser by remember { mutableStateOf(false) }
+    var showAnnualCalendar by remember { mutableStateOf(false) }
 
-        // Main Scaffold with safe window insets
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopHeaderBar(
-                    liveClock = liveClockBn,
-                    onMenuClick = onNavigateToSettings,
-                    onThemeClick = {
-                        Toast.makeText(context, "ইসলামিক ডার্ক থিম সক্রিয় রয়েছে", Toast.LENGTH_SHORT).show()
-                    },
-                    onInfoClick = {
-                        Toast.makeText(context, "নামাজের সময়", Toast.LENGTH_SHORT).show()
-                    }
-                )
-            },
-            bottomBar = {
-                NavigationBar(
-                    containerColor = Color(0xDD0D0E12),
-                    tonalElevation = 0.dp,
-                    modifier = Modifier.navigationBarsPadding()
-                ) {
-                    NavigationBarItem(
-                        selected = true,
-                        onClick = { },
-                        icon = { Icon(Icons.Default.Mosque, contentDescription = "নামাজ") },
-                        label = { Text("নামাজ") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = GoldAccent,
-                            selectedTextColor = GoldAccent,
-                            indicatorColor = Color(0x33E5A93C)
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = onNavigateToQibla,
-                        icon = { Icon(Icons.Default.CompassCalibration, contentDescription = "কিবলা") },
-                        label = { Text("কিবলা") },
-                        colors = NavigationBarItemDefaults.colors(
-                            unselectedIconColor = Color(0xFF9CA3AF),
-                            unselectedTextColor = Color(0xFF9CA3AF)
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = onNavigateToTasbeeh,
-                        icon = { Icon(Icons.Default.Schedule, contentDescription = "তসবিহ") },
-                        label = { Text("তসবিহ") },
-                        colors = NavigationBarItemDefaults.colors(
-                            unselectedIconColor = Color(0xFF9CA3AF),
-                            unselectedTextColor = Color(0xFF9CA3AF)
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = onNavigateToSettings,
-                        icon = { Icon(Icons.Default.Settings, contentDescription = "সেটিংস") },
-                        label = { Text("সেটিংস") },
-                        colors = NavigationBarItemDefaults.colors(
-                            unselectedIconColor = Color(0xFF9CA3AF),
-                            unselectedTextColor = Color(0xFF9CA3AF)
-                        )
-                    )
+    if (showAboutDeveloper) {
+        AboutDeveloperDialog(onDismiss = { showAboutDeveloper = false })
+    }
+    if (showThemeChooser) {
+        ThemeChooserDialog(onDismiss = { showThemeChooser = false })
+    }
+    if (showAnnualCalendar) {
+        AnnualCalendarDialog(onDismiss = { showAnnualCalendar = false })
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            AppDrawerContent(
+                onNavigateToHome = {
+                    coroutineScope.launch { drawerState.close() }
+                },
+                onOpenAnnualCalendar = {
+                    showAnnualCalendar = true
+                },
+                onNavigateToQibla = onNavigateToQibla,
+                onNavigateToTasbeeh = onNavigateToTasbeeh,
+                onOpenThemes = {
+                    showThemeChooser = true
+                },
+                onNavigateToSettings = onNavigateToSettings,
+                onOpenAboutDeveloper = {
+                    showAboutDeveloper = true
+                },
+                onCloseDrawer = {
+                    coroutineScope.launch { drawerState.close() }
                 }
-            }
-        ) { innerPadding ->
-            val curSchedule = schedule
-            if (curSchedule != null) {
-                // Chunk the 11 items into pairs of 2 for side-by-side layout
-                val chunkedPrayers = remember(curSchedule.prayers) {
-                    curSchedule.prayers.chunked(2)
-                }
+            )
+        }
+    ) {
+        Box(modifier = modifier.fillMaxSize()) {
+            // Fresh Mosque Background Wallpaper
+            Image(
+                painter = painterResource(id = R.drawable.bg_mosque),
+                contentDescription = "Mosque Background",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
 
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 12.dp, top = 2.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    // Upper Hero Section
-                    item {
-                        HeroSection(
-                            hijriDateBn = curSchedule.hijriDateBn,
-                            gregorianDateBn = curSchedule.gregorianDateBn,
-                            locationNameBn = curSchedule.locationNameBn,
-                            locationStatusBn = curSchedule.locationStatusBn,
-                            activePrayerName = curSchedule.activePrayer?.nameBn ?: "নামাজ",
-                            nextPrayerName = curSchedule.nextPrayer?.nameBn ?: "পরবর্তী",
-                            remainingMillis = curSchedule.remainingMillisToNext,
-                            progressFraction = curSchedule.elapsedFractionOfActive,
-                            onUpdateGpsClick = {
-                                Toast.makeText(context, "বাৎসরিক নির্ভুল অফলাইন ডাটাবেস সক্রিয় রয়েছে", Toast.LENGTH_SHORT).show()
-                            }
+            // Dynamic Gradient Overlay reflecting the active theme
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                currentTheme.backgroundBase.copy(alpha = 0.55f),
+                                currentTheme.overlayTint.copy(alpha = 0.65f),
+                                currentTheme.backgroundBase.copy(alpha = 0.94f)
+                            )
+                        )
+                    )
+            )
+
+            // Main Scaffold with safe window insets
+            Scaffold(
+                containerColor = Color.Transparent,
+                topBar = {
+                    TopHeaderBar(
+                        liveClock = liveClockBn,
+                        onMenuClick = {
+                            coroutineScope.launch { drawerState.open() }
+                        },
+                        onThemeClick = {
+                            showThemeChooser = true
+                        },
+                        onInfoClick = {
+                            showAboutDeveloper = true
+                        }
+                    )
+                },
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = Color(0xDD0D0E12),
+                        tonalElevation = 0.dp,
+                        modifier = Modifier.navigationBarsPadding()
+                    ) {
+                        NavigationBarItem(
+                            selected = true,
+                            onClick = { },
+                            icon = { Icon(Icons.Default.Mosque, contentDescription = "নামাজ") },
+                            label = { Text("নামাজ") },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = currentTheme.primary,
+                                selectedTextColor = currentTheme.primary,
+                                indicatorColor = currentTheme.primary.copy(alpha = 0.25f)
+                            )
+                        )
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = onNavigateToQibla,
+                            icon = { Icon(Icons.Default.CompassCalibration, contentDescription = "কিবলা") },
+                            label = { Text("কিবলা") },
+                            colors = NavigationBarItemDefaults.colors(
+                                unselectedIconColor = Color(0xFF9CA3AF),
+                                unselectedTextColor = Color(0xFF9CA3AF)
+                            )
+                        )
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = onNavigateToTasbeeh,
+                            icon = { Icon(Icons.Default.Schedule, contentDescription = "তসবিহ") },
+                            label = { Text("তসবিহ") },
+                            colors = NavigationBarItemDefaults.colors(
+                                unselectedIconColor = Color(0xFF9CA3AF),
+                                unselectedTextColor = Color(0xFF9CA3AF)
+                            )
+                        )
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = onNavigateToSettings,
+                            icon = { Icon(Icons.Default.Settings, contentDescription = "সেটিংস") },
+                            label = { Text("সেটিংস") },
+                            colors = NavigationBarItemDefaults.colors(
+                                unselectedIconColor = Color(0xFF9CA3AF),
+                                unselectedTextColor = Color(0xFF9CA3AF)
+                            )
                         )
                     }
+                }
+            ) { innerPadding ->
+                val curSchedule = schedule
+                if (curSchedule != null) {
+                    // Chunk the 11 items into pairs of 2 for side-by-side layout
+                    val chunkedPrayers = remember(curSchedule.prayers) {
+                        curSchedule.prayers.chunked(2)
+                    }
 
-                    // Side-by-Side (2 Columns) Prayers List
-                    items(chunkedPrayers) { rowItems ->
-                        if (rowItems.size == 2) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                CompactPrayerGridCard(
-                                    prayer = rowItems[0],
-                                    onAlarmToggle = {
-                                        viewModel.toggleAlarmMode(rowItems[0].id)
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                                CompactPrayerGridCard(
-                                    prayer = rowItems[1],
-                                    onAlarmToggle = {
-                                        viewModel.toggleAlarmMode(rowItems[1].id)
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        } else if (rowItems.size == 1) {
-                            // 11th item: Tahajjud - centered in the middle of the screen!
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                CompactPrayerGridCard(
-                                    prayer = rowItems[0],
-                                    onAlarmToggle = {
-                                        viewModel.toggleAlarmMode(rowItems[0].id)
-                                    },
-                                    modifier = Modifier.fillMaxWidth(0.65f)
-                                )
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 12.dp, top = 2.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        // Upper Hero Section
+                        item {
+                            HeroSection(
+                                hijriDateBn = curSchedule.hijriDateBn,
+                                gregorianDateBn = curSchedule.gregorianDateBn,
+                                locationNameBn = curSchedule.locationNameBn,
+                                locationStatusBn = curSchedule.locationStatusBn,
+                                activePrayerName = curSchedule.activePrayer?.nameBn ?: "নামাজ",
+                                nextPrayerName = curSchedule.nextPrayer?.nameBn ?: "পরবর্তী",
+                                remainingMillis = curSchedule.remainingMillisToNext,
+                                progressFraction = curSchedule.elapsedFractionOfActive
+                            )
+                        }
+
+                        // Side-by-Side (2 Columns) Prayers List
+                        items(chunkedPrayers) { rowItems ->
+                            if (rowItems.size == 2) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    CompactPrayerGridCard(
+                                        prayer = rowItems[0],
+                                        onAlarmToggle = {
+                                            viewModel.toggleAlarmMode(rowItems[0].id)
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    CompactPrayerGridCard(
+                                        prayer = rowItems[1],
+                                        onAlarmToggle = {
+                                            viewModel.toggleAlarmMode(rowItems[1].id)
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            } else if (rowItems.size == 1) {
+                                // 11th item: Tahajjud - centered in the middle of the screen!
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    CompactPrayerGridCard(
+                                        prayer = rowItems[0],
+                                        onAlarmToggle = {
+                                            viewModel.toggleAlarmMode(rowItems[0].id)
+                                        },
+                                        modifier = Modifier.fillMaxWidth(0.65f)
+                                    )
+                                }
                             }
                         }
                     }

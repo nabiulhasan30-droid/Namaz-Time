@@ -1,20 +1,36 @@
 package com.nabiul.namaztime.ui.screens
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nabiul.namaztime.ui.components.AboutDeveloperDialog
+import com.nabiul.namaztime.ui.components.AnnualCalendarDialog
+import com.nabiul.namaztime.ui.components.ThemeChooserDialog
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
-import com.nabiul.namaztime.ui.theme.GoldAccent
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -22,13 +38,40 @@ import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
 fun SettingsScreen(
     viewModel: PrayerViewModel,
     onBack: () -> Unit,
+    onNavigateToQibla: () -> Unit,
+    onNavigateToTasbeeh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val currentTheme = ThemeManager.currentTheme
+    val scrollState = rememberScrollState()
+
+    // Persistent Settings Preferences
+    val prefs = remember { context.getSharedPreferences("namaz_user_settings", Context.MODE_PRIVATE) }
+    var azanAlertEnabled by remember { mutableStateOf(prefs.getBoolean("pref_azan_alert", true)) }
+    var preReminderEnabled by remember { mutableStateOf(prefs.getBoolean("pref_pre_reminder", true)) }
+    var zawalVibrationEnabled by remember { mutableStateOf(prefs.getBoolean("pref_zawal_vibrate", true)) }
+    var soundMode by remember { mutableStateOf(prefs.getString("pref_sound_mode", "আজান (Adhan)") ?: "আজান (Adhan)") }
+
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showDeveloperDialog by remember { mutableStateOf(false) }
+    var showAnnualCalendar by remember { mutableStateOf(false) }
+
+    if (showThemeDialog) {
+        ThemeChooserDialog(onDismiss = { showThemeDialog = false })
+    }
+    if (showDeveloperDialog) {
+        AboutDeveloperDialog(onDismiss = { showDeveloperDialog = false })
+    }
+    if (showAnnualCalendar) {
+        AnnualCalendarDialog(onDismiss = { showAnnualCalendar = false })
+    }
+
     Scaffold(
         containerColor = DarkBackground,
         topBar = {
             TopAppBar(
-                title = { Text("সেটিংস ও তথ্য", color = Color.White) },
+                title = { Text("সেটিংস ও পছন্দসমূহ", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -42,30 +85,322 @@ fun SettingsScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .verticalScroll(scrollState)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // App Version Info
+            // 1. আজান ও নোটিফিকেশন সেটিংস
+            SectionTitle(title = "আজান ও নোটিফিকেশন সতর্কতা", icon = Icons.Default.NotificationsActive, tint = currentTheme.primary)
+
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardBackground),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "নামাজের সময় (Namaz Time)",
-                        color = GoldAccent,
-                        fontSize = 16.sp
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SettingToggleRow(
+                        title = "ওয়াক্ত শুরু হলে আজান সতর্কতা",
+                        subtitle = "প্রতিটি ওয়াক্ত শুরু হওয়ামাত্রই সতর্কবার্তা দিবে",
+                        checked = azanAlertEnabled,
+                        onCheckedChange = {
+                            azanAlertEnabled = it
+                            prefs.edit().putBoolean("pref_azan_alert", it).apply()
+                        },
+                        tint = currentTheme.primary
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "ভার্সন: 1.0.0 (Native Kotlin + Jetpack Compose)\nডেভেলপার: নবীউল হাসান (Nabiul Hasan)\nইমেইল: nabiulwap@gmail.com",
-                        color = Color(0xFFD1D5DB),
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp
+
+                    HorizontalDivider(color = Color(0x22FFFFFF))
+
+                    SettingToggleRow(
+                        title = "১০ মিনিট পূর্বে সতর্কবার্তা",
+                        subtitle = "ওয়াক্ত শুরু বা শেষের ১০ মিনিট আগে স্মরণ করিয়ে দিবে",
+                        checked = preReminderEnabled,
+                        onCheckedChange = {
+                            preReminderEnabled = it
+                            prefs.edit().putBoolean("pref_pre_reminder", it).apply()
+                        },
+                        tint = currentTheme.primary
+                    )
+
+                    HorizontalDivider(color = Color(0x22FFFFFF))
+
+                    SettingToggleRow(
+                        title = "জোয়াল (নিষিদ্ধ সময়) ভাইব্রেশন",
+                        subtitle = "নামাজের নিষিদ্ধ ওয়াক্তে স্বয়ংক্রিয়ভাবে সতর্ক করবে",
+                        checked = zawalVibrationEnabled,
+                        onCheckedChange = {
+                            zawalVibrationEnabled = it
+                            prefs.edit().putBoolean("pref_zawal_vibrate", it).apply()
+                        },
+                        tint = currentTheme.primary
                     )
                 }
             }
+
+            // 2. ডিসপ্লে ও থিম সেটিংস
+            SectionTitle(title = "ডিসপ্লে ও কালার থিম", icon = Icons.Default.Palette, tint = currentTheme.primary)
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardBackground),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showThemeDialog = true }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text("অ্যাপের কালার থিম", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                            Text("বর্তমান: ${currentTheme.nameBn}", color = currentTheme.primary, fontSize = 12.5.sp)
+                        }
+                        Button(
+                            onClick = { showThemeDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary.copy(alpha = 0.2f)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                        ) {
+                            Text("পরিবর্তন", color = currentTheme.primary, fontSize = 12.sp)
+                        }
+                    }
+
+                    HorizontalDivider(color = Color(0x22FFFFFF))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text("সময় ফরম্যাট", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                            Text("১২ ঘন্টা ফরম্যাট (ঘন্টা ও মিনিট)", color = Color(0xFF9CA3AF), fontSize = 12.5.sp)
+                        }
+                        Text("১২ ঘন্টা", color = currentTheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+
+                    HorizontalDivider(color = Color(0x22FFFFFF))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text("সংখ্যা ও তারিখের ভাষা", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                            Text("বাংলা সংখ্যা (০, ১, ২, ৩...)", color = Color(0xFF9CA3AF), fontSize = 12.5.sp)
+                        }
+                        Text("বাংলা (BN)", color = currentTheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+
+            // 3. অফলাইন ডাটাবেস ও লোকেশন তথ্য
+            SectionTitle(title = "ডাটাবেস ও অবস্থান", icon = Icons.Default.LocationOn, tint = currentTheme.primary)
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardBackground),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "নির্ধারিত অঞ্চল: মজলিশপুর, শাশন (উত্তর ২৪ পরগনা)",
+                        color = Color.White,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "ডাটাবেস স্ট্যাটাস: ৩৬৫ দিনের সম্পূর্ণ অফলাইন ডাটাবেস লোড রয়েছে। ওয়াক্ত দেখার জন্য কোনো প্রকার ইন্টারনেট সংযোগের প্রয়োজন নেই।",
+                        color = Color(0xFF9CA3AF),
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Button(
+                        onClick = { showAnnualCalendar = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary.copy(alpha = 0.15f)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = currentTheme.primary, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("বাৎসরিক সময়সূচী ব্রাউজ করুন", color = currentTheme.primary, fontSize = 13.sp)
+                    }
+                }
+            }
+
+            // 4. ইসলামিক টুলস শর্টকাট
+            SectionTitle(title = "ইসলামিক ইউটিলিটি", icon = Icons.Default.Mosque, tint = currentTheme.primary)
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Card(
+                    modifier = Modifier.weight(1f).clickable { onNavigateToQibla() },
+                    colors = CardDefaults.cardColors(containerColor = CardBackground),
+                    shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Default.CompassCalibration, contentDescription = null, tint = currentTheme.primary, modifier = Modifier.size(24.dp))
+                        Text("কিবলা কম্পাস", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+
+                Card(
+                    modifier = Modifier.weight(1f).clickable { onNavigateToTasbeeh() },
+                    colors = CardDefaults.cardColors(containerColor = CardBackground),
+                    shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0x33FFFFFF))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Default.Schedule, contentDescription = null, tint = currentTheme.primary, modifier = Modifier.size(24.dp))
+                        Text("ডিজিটাল তসবিহ", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+
+            // 5. ডেভেলপার পরিচিতি
+            SectionTitle(title = "অ্যাপ ও ডেভেলপার", icon = Icons.Default.Verified, tint = currentTheme.primary)
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardBackground),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.5f))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = "নবীউল হাসান (Nabiul Hasan)",
+                                color = currentTheme.primary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "হাফেজ এ কুরআন, মাওলানা (আলিম)\nM.A (English & Arabic), B.Ed",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
+                            )
+                        }
+
+                        Button(
+                            onClick = { showDeveloperDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Text("পূর্ণ বিবরণ", color = Color.Black, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    HorizontalDivider(color = Color(0x22FFFFFF))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:9874818757"))
+                                context.startActivity(intent)
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0x332E7D32)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF4CAF50)),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Call, contentDescription = null, tint = Color(0xFF81C784), modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("কল করুন", color = Color(0xFFA5D6A7), fontSize = 12.sp)
+                        }
+
+                        Button(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:nabiulwap@gmail.com"))
+                                context.startActivity(intent)
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0x331565C0)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF42A5F5)),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFF90CAF9), modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("ইমেইল", color = Color(0xFFBBDEFB), fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+@Composable
+private fun SectionTitle(
+    title: String,
+    icon: ImageVector,
+    tint: Color
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 4.dp)
+    ) {
+        Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        Text(text = title, color = tint, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun SettingToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    tint: Color
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
+            Text(text = subtitle, color = Color(0xFF9CA3AF), fontSize = 11.5.sp)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = tint,
+                uncheckedThumbColor = Color(0xFF9CA3AF),
+                uncheckedTrackColor = Color(0xFF374151)
+            )
+        )
     }
 }

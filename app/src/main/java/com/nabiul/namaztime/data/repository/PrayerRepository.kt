@@ -54,16 +54,16 @@ class PrayerRepository(private val context: Context) {
         val prayerItems = rawEntries.mapIndexed { idx, entry ->
             val color = STRIPE_COLORS.getOrElse(idx) { GoldAccent }
 
-            // Extract 12-hour format with seconds "hh:mm:00"
+            // Extract 12-hour format without seconds (hours and minutes only: "hh:mm")
             val entryCal = Calendar.getInstance().apply { time = entry.date }
             var hour12 = entryCal.get(Calendar.HOUR)
             if (hour12 == 0) hour12 = 12
             val min = entryCal.get(Calendar.MINUTE)
 
-            val timeRawFormatted = String.format(Locale.ENGLISH, "%02d:%02d:00", hour12, min)
+            val timeRawFormatted = String.format(Locale.ENGLISH, "%02d:%02d", hour12, min)
             val timeBn = BengaliFormatter.toBn(timeRawFormatted)
 
-            // Combined with period, e.g. "ভোর ০৪:২১:০০"
+            // Combined with period, e.g. "ভোর ০৪:২১"
             val fullTimeBn = "${entry.periodBn} $timeBn"
 
             PrayerTimeItem(

@@ -19,9 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nabiul.namaztime.ui.theme.GoldAccent
-import com.nabiul.namaztime.ui.theme.GoldYellow
-import com.nabiul.namaztime.ui.theme.WaveTeal
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.util.BengaliFormatter
 import java.util.Locale
 
@@ -33,6 +31,7 @@ fun CircularCountdownWidget(
     progressFraction: Float,
     modifier: Modifier = Modifier
 ) {
+    val currentTheme = ThemeManager.currentTheme
     val animatedProgress by animateFloatAsState(targetValue = progressFraction, label = "progress")
 
     val totalSeconds = (remainingMillis / 1000).coerceAtLeast(0)
@@ -59,17 +58,17 @@ fun CircularCountdownWidget(
                 style = Stroke(width = strokeWidth)
             )
 
-            // Golden progress arc
+            // Progress arc using theme primary
             val sweepAngle = animatedProgress * 360f
             drawArc(
-                color = GoldYellow,
+                color = currentTheme.primary,
                 startAngle = -90f,
                 sweepAngle = sweepAngle,
                 useCenter = false,
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
-            // Teal decorative wave at the bottom base
+            // Decorative wave at the bottom base using theme secondary
             val wavePath = Path().apply {
                 val waveY = size.height * 0.80f
                 moveTo(size.width * 0.15f, waveY)
@@ -84,7 +83,7 @@ fun CircularCountdownWidget(
             }
             drawPath(
                 path = wavePath,
-                color = WaveTeal.copy(alpha = 0.85f)
+                color = currentTheme.secondary.copy(alpha = 0.85f)
             )
         }
 
@@ -98,7 +97,7 @@ fun CircularCountdownWidget(
         ) {
             Text(
                 text = activePrayerName,
-                color = GoldAccent,
+                color = currentTheme.primary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -107,7 +106,7 @@ fun CircularCountdownWidget(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = countdownFormattedBn,
-                color = GoldYellow,
+                color = Color.White,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,

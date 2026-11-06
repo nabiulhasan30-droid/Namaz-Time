@@ -17,6 +17,7 @@ import com.nabiul.namaztime.ui.screens.SettingsScreen
 import com.nabiul.namaztime.ui.screens.TasbeehScreen
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.NamazTimeTheme
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
 
 class MainActivity : ComponentActivity() {
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeManager.init(this)
         enableEdgeToEdge()
         setContent {
             NamazTimeTheme {
@@ -55,7 +57,9 @@ class MainActivity : ComponentActivity() {
                         composable("settings") {
                             SettingsScreen(
                                 viewModel = viewModel,
-                                onBack = { navController.popBackStack() }
+                                onBack = { navController.popBackStack() },
+                                onNavigateToQibla = { navController.navigate("qibla") },
+                                onNavigateToTasbeeh = { navController.navigate("tasbeeh") }
                             )
                         }
                     }

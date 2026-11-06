@@ -1,28 +1,19 @@
 package com.nabiul.namaztime.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nabiul.namaztime.ui.theme.GoldYellow
-import com.nabiul.namaztime.ui.theme.GreenGpsBorder
+import com.nabiul.namaztime.ui.theme.ThemeManager
 
 @Composable
 fun HeroSection(
@@ -34,35 +25,36 @@ fun HeroSection(
     nextPrayerName: String,
     remainingMillis: Long,
     progressFraction: Float,
-    onUpdateGpsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val currentTheme = ThemeManager.currentTheme
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left Column: Dates & Location in Bengali
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // Hijri Date in Bengali
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,
                     contentDescription = null,
-                    tint = GoldYellow,
-                    modifier = Modifier.size(15.dp)
+                    tint = currentTheme.primary,
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(5.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = hijriDateBn,
-                    color = GoldYellow,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
+                    color = currentTheme.primary,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
 
@@ -72,13 +64,13 @@ fun HeroSection(
                     imageVector = Icons.Default.CalendarMonth,
                     contentDescription = null,
                     tint = Color(0xFFC7CBD1),
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(5.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = gregorianDateBn,
                     color = Color(0xFFE5E7EB),
-                    fontSize = 12.sp,
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.Normal
                 )
             }
@@ -89,70 +81,28 @@ fun HeroSection(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
                     tint = Color(0xFF9CA3AF),
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(modifier = Modifier.width(5.dp))
-                Text(
-                    text = locationNameBn,
-                    color = Color(0xFFE5E7EB),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
-            Spacer(modifier = Modifier.height(2.dp))
-
-            // Action Buttons
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0x221B5E20))
-                        .border(1.dp, GreenGpsBorder.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
-                        .clickable { onUpdateGpsClick() }
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.NearMe,
-                        contentDescription = null,
-                        tint = GreenGpsBorder,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Column {
                     Text(
-                        text = "বাৎসরিক তালিকা",
-                        color = Color(0xFFA5D6A7),
-                        fontSize = 11.sp,
+                        text = locationNameBn,
+                        color = Color(0xFFE5E7EB),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x221B5E20))
-                        .border(1.dp, GreenGpsBorder.copy(alpha = 0.8f), CircleShape)
-                        .clickable { onUpdateGpsClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = null,
-                        tint = GreenGpsBorder,
-                        modifier = Modifier.size(13.dp)
+                    Text(
+                        text = locationStatusBn,
+                        color = Color(0xFF9CA3AF),
+                        fontSize = 10.5.sp
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
-        // Right Column: Circular Countdown Widget (compact 130.dp)
+        // Right Column: Circular Countdown Widget
         CircularCountdownWidget(
             activePrayerName = activePrayerName,
             nextPrayerName = nextPrayerName,

@@ -22,8 +22,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nabiul.namaztime.ui.theme.GoldAccent
-import com.nabiul.namaztime.ui.theme.GoldYellow
+import com.nabiul.namaztime.ui.theme.ThemeManager
 
 @Composable
 fun TopHeaderBar(
@@ -33,6 +32,7 @@ fun TopHeaderBar(
     onInfoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val currentTheme = ThemeManager.currentTheme
     Row(
         modifier = modifier
             .statusBarsPadding() // Safe insets below status bar and camera punch hole!
@@ -63,7 +63,7 @@ fun TopHeaderBar(
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, GoldAccent.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+                .border(1.dp, currentTheme.primary.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
                 .background(Color(0x88151822))
                 .padding(horizontal = 12.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -72,13 +72,13 @@ fun TopHeaderBar(
             Icon(
                 imageVector = Icons.Default.Schedule,
                 contentDescription = "Clock",
-                tint = GoldYellow,
+                tint = currentTheme.primary,
                 modifier = Modifier.size(15.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = liveClock,
-                color = GoldYellow,
+                color = currentTheme.primary,
                 fontSize = 13.5.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.SansSerif,
