@@ -35,6 +35,9 @@ jobs:
           keytool -list -v -keystore android_keystore.jks -alias namazkey -storepass namazpassword123 | grep "SHA1:" || true
           echo "======================================================================="
 
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.9
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
