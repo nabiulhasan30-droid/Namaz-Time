@@ -44,8 +44,16 @@ class PrayerRepository(private val context: Context) {
         val yearBn = BengaliFormatter.toBn(calendar.get(Calendar.YEAR))
         val gregorianDateBn = "$dayBn, $dayNumBn $monthBn $yearBn"
 
-        // Full Bengali Hijri Date
-        val hijri = HijriCalendarHelper.getHijriDate(calendar)
+        val rawEntries = jsonDatabase.getScheduleForDate(calendar) ?: emptyList()
+
+        // Maghrib prayer starts at sunset (মাগরিব আরম্ভ / সন্ধ্যা)
+        val maghribEntry = rawEntries.find { it.id == "maghrib_start" }
+
+        // Full Bengali Hijri Date:
+        // Islamic date transitions after Maghrib (sunset / সন্ধ্যার পর), NOT at midnight.
+        // Before Maghrib: remains on the previous Islamic day.
+        // After Maghrib: transitions to the new Islamic day.
+        val hijri = HijriCalendarHelper.getHijriDate(calendar, maghribDate = maghribEntry?.date)
         val hijriDayBn = BengaliFormatter.toBn(hijri.day)
         val hijriYearBn = BengaliFormatter.toBn(hijri.year)
         val hijriDateBn = "$hijriDayBn ${hijri.monthNameBn}, $hijriYearBn হিজরি"
@@ -53,8 +61,6 @@ class PrayerRepository(private val context: Context) {
         // Accurate West Bengal Bengali Calendar Date (বঙ্গাব্দ)
         val wbBengali = BengaliCalendarHelper.getBengaliDate(calendar)
         val bengaliDateBn = wbBengali.formatBn()
-
-        val rawEntries = jsonDatabase.getScheduleForDate(calendar) ?: emptyList()
 
         val prayerItems = rawEntries.mapIndexed { idx, entry ->
             val color = STRIPE_COLORS.getOrElse(idx) { GoldAccent }

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nabiul.namaztime.calculation.BengaliCalendarHelper
+import com.nabiul.namaztime.calculation.HijriCalendarHelper
 import com.nabiul.namaztime.data.local.JsonPrayerDatabase
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
@@ -60,6 +61,12 @@ fun AnnualCalendarDialog(
 
     val wbBengaliDate = remember(selectedCal) {
         BengaliCalendarHelper.getBengaliDate(selectedCal).formatBn()
+    }
+
+    val hijriDateStr = remember(selectedCal, scheduleEntries) {
+        val maghrib = scheduleEntries.find { it.id == "maghrib_start" }?.date
+        val h = HijriCalendarHelper.getHijriDate(selectedCal, maghribDate = maghrib)
+        "${BengaliFormatter.toBn(h.day)} ${h.monthNameBn}, ${BengaliFormatter.toBn(h.year)} হিজরি"
     }
 
     Dialog(
@@ -165,9 +172,9 @@ fun AnnualCalendarDialog(
                 ) {
                     Column {
                         Text(
-                            text = "ইংরেজি: ${BengaliFormatter.toBn(selectedDay)} ${BengaliFormatter.BN_MONTHS[selectedMonthIndex]}",
+                            text = "হিজরি: $hijriDateStr",
                             color = currentTheme.primary,
-                            fontSize = 13.sp,
+                            fontSize = 12.5.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
@@ -175,6 +182,12 @@ fun AnnualCalendarDialog(
                             color = currentTheme.secondary,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "ইংরেজি: ${BengaliFormatter.toBn(selectedDay)} ${BengaliFormatter.BN_MONTHS[selectedMonthIndex]}",
+                            color = Color(0xFFD1D5DB),
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Normal
                         )
                     }
 

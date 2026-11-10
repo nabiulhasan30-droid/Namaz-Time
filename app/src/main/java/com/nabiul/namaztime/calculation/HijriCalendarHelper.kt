@@ -30,10 +30,32 @@ object HijriCalendarHelper {
 
     /**
      * Converts Gregorian Calendar date to Hijri date using accurate astronomical Julian day calculation.
-     * Includes adjustment parameter (typically 0, -1, or +1 depending on moon sighting).
+     * Islamic date changes at Maghrib (sunset/evening), NOT at midnight 12:00 AM.
+     * If the current time is before Maghrib on the given calendar date, it remains on the Islamic
+     * date that began at Maghrib yesterday (cal - 1 day).
+     * Once Maghrib arrives, it advances to the new Islamic day.
      */
-    fun getHijriDate(calendar: Calendar, adjustmentDays: Int = 0): HijriDate {
+    fun getHijriDate(
+        calendar: Calendar,
+        maghribDate: java.util.Date? = null,
+        adjustmentDays: Int = 0
+    ): HijriDate {
         val cal = calendar.clone() as Calendar
+
+        val isAfterMaghrib = if (maghribDate != null) {
+            cal.timeInMillis >= maghribDate.time
+        } else {
+            // Default Maghrib threshold in West Bengal: ~17:15 (5:15 PM)
+            val hour = cal.get(Calendar.HOUR_OF_DAY)
+            val min = cal.get(Calendar.MINUTE)
+            (hour * 60 + min) >= (17 * 60 + 15)
+        }
+
+        // Before Maghrib: date belongs to the Islamic day that began yesterday at Maghrib
+        if (!isAfterMaghrib) {
+            cal.add(Calendar.DAY_OF_MONTH, -1)
+        }
+
         if (adjustmentDays != 0) {
             cal.add(Calendar.DAY_OF_YEAR, adjustmentDays)
         }
