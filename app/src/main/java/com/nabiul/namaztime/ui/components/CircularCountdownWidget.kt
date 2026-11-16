@@ -43,12 +43,12 @@ fun CircularCountdownWidget(
 
     Box(
         modifier = modifier
-            .size(130.dp)
+            .size(88.dp)
             .clip(CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val strokeWidth = 5.dp.toPx()
+            val strokeWidth = 3.5.dp.toPx()
             val diameter = size.minDimension - strokeWidth
 
             // Background circle track
@@ -70,15 +70,15 @@ fun CircularCountdownWidget(
 
             // Decorative wave at the bottom base using theme secondary
             val wavePath = Path().apply {
-                val waveY = size.height * 0.80f
-                moveTo(size.width * 0.15f, waveY)
+                val waveY = size.height * 0.82f
+                moveTo(size.width * 0.18f, waveY)
                 cubicTo(
-                    size.width * 0.35f, waveY - 8.dp.toPx(),
-                    size.width * 0.65f, waveY + 8.dp.toPx(),
-                    size.width * 0.85f, waveY
+                    size.width * 0.35f, waveY - 5.dp.toPx(),
+                    size.width * 0.65f, waveY + 5.dp.toPx(),
+                    size.width * 0.82f, waveY
                 )
-                lineTo(size.width * 0.85f, size.height)
-                lineTo(size.width * 0.15f, size.height)
+                lineTo(size.width * 0.82f, size.height)
+                lineTo(size.width * 0.18f, size.height)
                 close()
             }
             drawPath(
@@ -92,31 +92,31 @@ fun CircularCountdownWidget(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
-                .padding(horizontal = 8.dp)
-                .padding(bottom = 6.dp)
+                .padding(horizontal = 4.dp)
+                .padding(bottom = 3.dp)
         ) {
             Text(
                 text = activePrayerName,
                 color = currentTheme.primary,
-                fontSize = 11.sp,
+                fontSize = 9.5.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 maxLines = 1
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(1.dp))
             Text(
                 text = countdownFormattedBn,
                 color = Color.White,
-                fontSize = 17.sp,
+                fontSize = 13.5.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
-                letterSpacing = 0.5.sp
+                letterSpacing = 0.2.sp
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(1.dp))
             Text(
                 text = "পরবর্তী: $nextPrayerName",
                 color = Color(0xFFD1D5DB),
-                fontSize = 10.sp,
+                fontSize = 8.5.sp,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
                 maxLines = 1

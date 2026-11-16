@@ -32,14 +32,14 @@ fun HeroSection(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left Column: 3 Dates (Arabic, Bengali, English)
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             // 1. Hijri (আরবি / হিজরি) Date
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -47,13 +47,13 @@ fun HeroSection(
                     imageVector = Icons.Default.Mosque,
                     contentDescription = null,
                     tint = currentTheme.primary,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(13.5.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = hijriDateBn,
                     color = currentTheme.primary,
-                    fontSize = 12.5.sp,
+                    fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -64,13 +64,13 @@ fun HeroSection(
                     imageVector = Icons.Default.CalendarMonth,
                     contentDescription = null,
                     tint = currentTheme.secondary,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(13.5.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = bengaliDateBn,
                     color = currentTheme.secondary,
-                    fontSize = 12.5.sp,
+                    fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -81,19 +81,19 @@ fun HeroSection(
                     imageVector = Icons.Default.CalendarToday,
                     contentDescription = null,
                     tint = Color(0xFFC7CBD1),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(13.5.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = gregorianDateBn,
                     color = Color(0xFFE5E7EB),
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Normal
                 )
             }
         }
 
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
         // Right Column: Circular Countdown Widget
         CircularCountdownWidget(

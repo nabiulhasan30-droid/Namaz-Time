@@ -58,8 +58,8 @@ fun TeachingDetailDialog(
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.88f)
                 .clip(RoundedCornerShape(24.dp))
-                .border(1.dp, currentTheme.primary.copy(alpha = 0.4f), RoundedCornerShape(24.dp)),
-            color = DarkBackground
+                .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(24.dp)),
+            color = Color.White
         ) {
             Column(
                 modifier = Modifier
@@ -76,8 +76,8 @@ fun TeachingDetailDialog(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(categoryColor.copy(alpha = 0.2f))
-                            .border(1.dp, categoryColor.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                            .background(categoryColor.copy(alpha = 0.10f))
+                            .border(1.dp, categoryColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
@@ -97,7 +97,7 @@ fun TeachingDetailDialog(
                             Icon(
                                 imageVector = Icons.Default.FormatSize,
                                 contentDescription = "ফন্ট সাইজ",
-                                tint = if (isLargeText) currentTheme.primary else Color.Gray
+                                tint = if (isLargeText) Color(0xFF2563EB) else Color(0xFF64748B)
                             )
                         }
 
@@ -106,7 +106,7 @@ fun TeachingDetailDialog(
                             Icon(
                                 imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                                 contentDescription = "বুকমার্ক",
-                                tint = if (isFavorite) currentTheme.primary else Color.Gray
+                                tint = if (isFavorite) Color(0xFFD97706) else Color(0xFF64748B)
                             )
                         }
 
@@ -115,14 +115,14 @@ fun TeachingDetailDialog(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "বন্ধ করুন",
-                                tint = Color.White
+                                tint = Color(0xFF1E293B)
                             )
                         }
                     }
                 }
 
                 HorizontalDivider(
-                    color = Color.White.copy(alpha = 0.1f),
+                    color = Color(0xFFE2E8F0),
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
 
@@ -133,10 +133,10 @@ fun TeachingDetailDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Post Title
+                    // Post Title (Crisp Black)
                     Text(
                         text = post.title,
-                        color = Color.White,
+                        color = Color(0xFF0F172A),
                         fontSize = if (isLargeText) 22.sp else 19.sp,
                         fontWeight = FontWeight.Bold,
                         lineHeight = if (isLargeText) 30.sp else 26.sp
@@ -150,39 +150,39 @@ fun TeachingDetailDialog(
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            tint = currentTheme.primary,
+                            tint = Color(0xFF2563EB),
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "${post.authorName} (${post.authorRole})",
-                            color = Color(0xFF9CA3AF),
+                            color = Color(0xFF475569),
                             fontSize = 12.sp
                         )
                         Text(
                             text = "•",
-                            color = Color(0xFF6B7280),
+                            color = Color(0xFFCBD5E1),
                             fontSize = 12.sp
                         )
                         Text(
                             text = post.dateBn,
-                            color = Color(0xFF9CA3AF),
+                            color = Color(0xFF475569),
                             fontSize = 12.sp
                         )
                     }
 
-                    // Arabic Quote Box (if exists)
+                    // Arabic Quote Box (Crisp Black on Soft Paper Card)
                     if (post.arabicText.isNotBlank()) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFF131A26))
-                                .border(1.dp, currentTheme.primary.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                                .background(Color(0xFFF8FAFC))
+                                .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(16.dp))
                                 .padding(16.dp)
                         ) {
                             Text(
                                 text = post.arabicText,
-                                color = currentTheme.primary,
+                                color = Color(0xFF000000),
                                 fontSize = if (isLargeText) 24.sp else 20.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 textAlign = TextAlign.Center,
@@ -192,14 +192,14 @@ fun TeachingDetailDialog(
                         }
                     }
 
-                    // Bengali Translation / Meaning
+                    // Bengali Translation / Meaning (Crisp Black on Paper Card)
                     if (post.bengaliText.isNotBlank()) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(CardBackground)
-                                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                                .background(Color(0xFFF8FAFC))
+                                .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(14.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -210,52 +210,53 @@ fun TeachingDetailDialog(
                                 Icon(
                                     imageVector = Icons.Default.Translate,
                                     contentDescription = null,
-                                    tint = currentTheme.primary,
+                                    tint = Color(0xFF059669),
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = "অনুবাদ ও তাৎপর্য:",
-                                    color = currentTheme.primary,
+                                    color = Color(0xFF0F172A),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Text(
                                 text = post.bengaliText,
-                                color = Color.White,
+                                color = Color(0xFF111827),
                                 fontSize = if (isLargeText) 16.5.sp else 14.5.sp,
                                 lineHeight = if (isLargeText) 26.sp else 22.sp
                             )
                         }
                     }
 
-                    // Detailed Explanation / Lesson
+                    // Detailed Explanation / Lesson (Crisp Charcoal)
                     if (post.explanation.isNotBlank()) {
                         Column(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
                                 text = "শিক্ষা ও বিস্তারিত ব্যাখ্যা:",
-                                color = currentTheme.primary,
+                                color = Color(0xFF0F172A),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = post.explanation,
-                                color = Color(0xFFD1D5DB),
+                                color = Color(0xFF1F2937),
                                 fontSize = if (isLargeText) 16.sp else 14.sp,
                                 lineHeight = if (isLargeText) 25.sp else 22.sp
                             )
                         }
                     }
 
-                    // Reference / Source Box
+                    // Reference / Source Box (Soft Amber Note)
                     if (post.reference.isNotBlank()) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFF1E2330))
+                                .background(Color(0xFFFEF3C7))
+                                .border(1.dp, Color(0xFFFDE68A), RoundedCornerShape(10.dp))
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Row(
@@ -265,12 +266,12 @@ fun TeachingDetailDialog(
                                 Icon(
                                     imageVector = Icons.Default.Book,
                                     contentDescription = null,
-                                    tint = Color(0xFF9CA3AF),
+                                    tint = Color(0xFFD97706),
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
                                     text = "উৎস / রেফারেন্স: ${post.reference}",
-                                    color = Color(0xFF9CA3AF),
+                                    color = Color(0xFF92400E),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -280,7 +281,7 @@ fun TeachingDetailDialog(
                 }
 
                 HorizontalDivider(
-                    color = Color.White.copy(alpha = 0.1f),
+                    color = Color(0xFFE2E8F0),
                     modifier = Modifier.padding(vertical = 10.dp)
                 )
 
@@ -301,9 +302,9 @@ fun TeachingDetailDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.White
+                            contentColor = Color(0xFF1E293B)
                         ),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFCBD5E1))
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
@@ -327,8 +328,8 @@ fun TeachingDetailDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = currentTheme.primary,
-                            contentColor = Color.Black
+                            containerColor = Color(0xFF2563EB),
+                            contentColor = Color.White
                         )
                     ) {
                         Icon(

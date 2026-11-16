@@ -37,14 +37,14 @@ fun TopHeaderBar(
         modifier = modifier
             .statusBarsPadding() // Safe insets below status bar and camera punch hole!
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 14.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left: Menu Button
         Box(
             modifier = Modifier
-                .size(38.dp)
+                .size(32.dp)
                 .clip(CircleShape)
                 .background(Color(0x66252834))
                 .border(1.dp, Color(0x33FFFFFF), CircleShape)
@@ -55,17 +55,17 @@ fun TopHeaderBar(
                 imageVector = Icons.Default.Menu,
                 contentDescription = "Menu",
                 tint = Color(0xFFE5E7EB),
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(17.dp)
             )
         }
 
         // Center: Live Clock Capsule Pill
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, currentTheme.primary.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, currentTheme.primary.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
                 .background(Color(0x88151822))
-                .padding(horizontal = 12.dp, vertical = 5.dp),
+                .padding(horizontal = 10.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -73,13 +73,13 @@ fun TopHeaderBar(
                 imageVector = Icons.Default.Schedule,
                 contentDescription = "Clock",
                 tint = currentTheme.primary,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(13.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = liveClock,
                 color = currentTheme.primary,
-                fontSize = 13.5.sp,
+                fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.SansSerif,
                 letterSpacing = 0.5.sp
@@ -88,12 +88,12 @@ fun TopHeaderBar(
 
         // Right: Theme Palette and Info Buttons
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
                     .background(Color(0x66252834))
                     .border(1.dp, Color(0x33FFFFFF), CircleShape)
@@ -104,13 +104,13 @@ fun TopHeaderBar(
                     imageVector = Icons.Default.Palette,
                     contentDescription = "Theme",
                     tint = Color(0xFFE5E7EB),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
                     .background(Color(0x66252834))
                     .border(1.dp, Color(0x33FFFFFF), CircleShape)
@@ -121,7 +121,7 @@ fun TopHeaderBar(
                     imageVector = Icons.Default.Info,
                     contentDescription = "Info",
                     tint = Color(0xFFE5E7EB),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }

@@ -80,93 +80,97 @@ fun DailyLearningScreen(
     }
 
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = Color(0xFFF8FAFC),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "প্রতিদিনের শিক্ষা",
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "কুরআন, হাদিস ও ইসলামী জ্ঞান ভাণ্ডার",
-                            color = currentTheme.primary,
-                            fontSize = 11.sp
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "ফিরে যান",
-                            tint = Color.White
-                        )
-                    }
-                },
-                actions = {
-                    // Search Toggle
-                    IconButton(onClick = {
-                        showSearchField = !showSearchField
-                        if (!showSearchField) viewModel.setSearchQuery("")
-                    }) {
-                        Icon(
-                            imageVector = if (showSearchField) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = "অনুসন্ধান",
-                            tint = if (showSearchField) currentTheme.primary else Color.White
-                        )
-                    }
-
-                    // Bookmark Filter
-                    IconButton(onClick = { viewModel.toggleFavoritesOnly() }) {
-                        Icon(
-                            imageVector = if (isFavoritesOnly) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "পছন্দের তালিকা",
-                            tint = if (isFavoritesOnly) currentTheme.primary else Color.White
-                        )
-                    }
-
-                    // Admin Panel Entry
-                    IconButton(
-                        onClick = {
-                            if (isAdminLoggedIn) {
-                                onNavigateToAdminDashboard()
-                            } else {
-                                showAdminLoginDialog = true
-                            }
-                        }
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isAdminLoggedIn) currentTheme.primary.copy(alpha = 0.25f)
-                                    else Color.White.copy(alpha = 0.08f)
-                                )
-                                .border(
-                                    1.dp,
-                                    if (isAdminLoggedIn) currentTheme.primary else Color.Transparent,
-                                    CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (isAdminLoggedIn) Icons.Default.Shield else Icons.Default.Lock,
-                                contentDescription = "অ্যাডমিন প্যানেল",
-                                tint = if (isAdminLoggedIn) currentTheme.primary else Color.White,
-                                modifier = Modifier.size(17.dp)
+            Column {
+                TopAppBar(
+                    title = {
+                        Column {
+                            Text(
+                                text = "প্রতিদিনের শিক্ষা",
+                                color = Color(0xFF0F172A),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "কুরআন, হাদিস ও ইসলামী জ্ঞান ভাণ্ডার",
+                                color = Color(0xFF059669),
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xDD0D0E12)
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "ফিরে যান",
+                                tint = Color(0xFF1E293B)
+                            )
+                        }
+                    },
+                    actions = {
+                        // Search Toggle
+                        IconButton(onClick = {
+                            showSearchField = !showSearchField
+                            if (!showSearchField) viewModel.setSearchQuery("")
+                        }) {
+                            Icon(
+                                imageVector = if (showSearchField) Icons.Default.Close else Icons.Default.Search,
+                                contentDescription = "অনুসন্ধান",
+                                tint = if (showSearchField) Color(0xFF2563EB) else Color(0xFF475569)
+                            )
+                        }
+
+                        // Bookmark Filter
+                        IconButton(onClick = { viewModel.toggleFavoritesOnly() }) {
+                            Icon(
+                                imageVector = if (isFavoritesOnly) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                contentDescription = "পছন্দের তালিকা",
+                                tint = if (isFavoritesOnly) Color(0xFFD97706) else Color(0xFF475569)
+                            )
+                        }
+
+                        // Admin Panel Entry
+                        IconButton(
+                            onClick = {
+                                if (isAdminLoggedIn) {
+                                    onNavigateToAdminDashboard()
+                                } else {
+                                    showAdminLoginDialog = true
+                                }
+                            }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isAdminLoggedIn) Color(0xFFEDE9FE)
+                                        else Color(0xFFF1F5F9)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (isAdminLoggedIn) Color(0xFF7C3AED) else Color(0xFFCBD5E1),
+                                        CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (isAdminLoggedIn) Icons.Default.Shield else Icons.Default.Lock,
+                                    contentDescription = "অ্যাডমিন প্যানেল",
+                                    tint = if (isAdminLoggedIn) Color(0xFF7C3AED) else Color(0xFF475569),
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White
+                    )
                 )
-            )
+                HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 1.dp)
+            }
         }
     ) { innerPadding ->
         Column(
@@ -184,12 +188,12 @@ fun DailyLearningScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { viewModel.setSearchQuery(it) },
-                        placeholder = { Text("হাদিস, আয়াত বা বিষয় লিখে খুঁজুন...", fontSize = 13.sp) },
+                        placeholder = { Text("হাদিস, আয়াত বা বিষয় লিখে খুঁজুন...", fontSize = 13.sp, color = Color(0xFF94A3B8)) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = null,
-                                tint = currentTheme.primary,
+                                tint = Color(0xFF2563EB),
                                 modifier = Modifier.size(18.dp)
                             )
                         },
@@ -199,7 +203,7 @@ fun DailyLearningScreen(
                                     Icon(
                                         imageVector = Icons.Default.Clear,
                                         contentDescription = "মুছুন",
-                                        tint = Color.Gray,
+                                        tint = Color(0xFF64748B),
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -208,17 +212,19 @@ fun DailyLearningScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = currentTheme.primary,
-                            unfocusedBorderColor = Color(0xFF374151),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
+                            focusedBorderColor = Color(0xFF2563EB),
+                            unfocusedBorderColor = Color(0xFFCBD5E1),
+                            focusedTextColor = Color(0xFF0F172A),
+                            unfocusedTextColor = Color(0xFF0F172A)
                         ),
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
             }
 
-            // Horizontal Categories Scroll Bar
+            // Horizontal Categories Scroll Bar with vibrant category colors
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -234,12 +240,12 @@ fun DailyLearningScreen(
                         modifier = Modifier
                             .clip(RoundedCornerShape(20.dp))
                             .background(
-                                if (isSelected) currentTheme.primary
-                                else Color(0xFF171B26)
+                                if (isSelected) catColor
+                                else catColor.copy(alpha = 0.08f)
                             )
                             .border(
-                                width = 1.dp,
-                                color = if (isSelected) currentTheme.primary else Color(0x33FFFFFF),
+                                width = 1.2.dp,
+                                color = if (isSelected) catColor else catColor.copy(alpha = 0.35f),
                                 shape = RoundedCornerShape(20.dp)
                             )
                             .clickable { viewModel.selectCategory(category.id) }
@@ -247,9 +253,9 @@ fun DailyLearningScreen(
                     ) {
                         Text(
                             text = category.titleBn,
-                            color = if (isSelected) Color.Black else Color(0xFFE5E7EB),
+                            color = if (isSelected) Color.White else catColor,
                             fontSize = 12.5.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -287,12 +293,12 @@ fun DailyLearningScreen(
                                 Icon(
                                     imageVector = Icons.Default.MenuBook,
                                     contentDescription = null,
-                                    tint = Color.Gray,
+                                    tint = Color(0xFF94A3B8),
                                     modifier = Modifier.size(48.dp)
                                 )
                                 Text(
                                     text = if (isFavoritesOnly) "কোনো সংরক্ষিত পোস্ট নেই" else "কোনো পোস্ট খুঁজে পাওয়া যায়নি",
-                                    color = Color(0xFF9CA3AF),
+                                    color = Color(0xFF64748B),
                                     fontSize = 14.sp
                                 )
                             }
@@ -319,7 +325,6 @@ private fun FeaturedPostCard(
     post: DailyTeachingPost,
     onClick: () -> Unit
 ) {
-    val currentTheme = ThemeManager.currentTheme
     val category = TeachingCategory.fromId(post.categoryId)
     val categoryColor = Color(category.badgeColorHex)
 
@@ -327,18 +332,11 @@ private fun FeaturedPostCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        currentTheme.primary.copy(alpha = 0.25f),
-                        CardBackground
-                    )
-                )
-            )
+            .background(Color.White)
             .border(
-                1.2.dp,
-                Brush.linearGradient(listOf(currentTheme.primary, currentTheme.secondary)),
-                RoundedCornerShape(18.dp)
+                width = 1.2.dp,
+                color = Color(0xFFE2E8F0),
+                shape = RoundedCornerShape(18.dp)
             )
             .clickable(onClick = onClick)
             .padding(16.dp)
@@ -357,12 +355,13 @@ private fun FeaturedPostCard(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(currentTheme.primary)
+                            .background(Color(0xFFFEF3C7))
+                            .border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(8.dp))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
                             text = "⭐ আজকের বিশেষ শিক্ষা",
-                            color = Color.Black,
+                            color = Color(0xFFB45309),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -371,7 +370,8 @@ private fun FeaturedPostCard(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(categoryColor.copy(alpha = 0.2f))
+                            .background(categoryColor.copy(alpha = 0.10f))
+                            .border(1.dp, categoryColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
@@ -385,16 +385,16 @@ private fun FeaturedPostCard(
 
                 Text(
                     text = post.dateBn,
-                    color = Color(0xFF9CA3AF),
+                    color = Color(0xFF64748B),
                     fontSize = 11.sp
                 )
             }
 
-            // Arabic text snippet if present
+            // Arabic text snippet if present (crisp black typography)
             if (post.arabicText.isNotBlank()) {
                 Text(
                     text = post.arabicText,
-                    color = currentTheme.primary,
+                    color = Color(0xFF000000),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -403,21 +403,21 @@ private fun FeaturedPostCard(
                 )
             }
 
-            // Post Title
+            // Post Title (Crisp Black)
             Text(
                 text = post.title,
-                color = Color.White,
-                fontSize = 16.sp,
+                color = Color(0xFF0F172A),
+                fontSize = 16.5.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            // Meaning Preview
+            // Meaning Preview (Crisp Charcoal)
             val preview = post.bengaliText.ifBlank { post.explanation }
             Text(
                 text = preview,
-                color = Color(0xFFD1D5DB),
-                fontSize = 13.sp,
-                lineHeight = 19.sp,
+                color = Color(0xFF334155),
+                fontSize = 13.5.sp,
+                lineHeight = 20.sp,
                 maxLines = 3
             )
 
@@ -429,13 +429,13 @@ private fun FeaturedPostCard(
             ) {
                 Text(
                     text = "লিখেছেন: ${post.authorName}",
-                    color = Color(0xFF9CA3AF),
+                    color = Color(0xFF64748B),
                     fontSize = 11.5.sp
                 )
 
                 Text(
                     text = "সম্পূর্ণ পড়ুন →",
-                    color = currentTheme.primary,
+                    color = Color(0xFF0F172A),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -452,7 +452,6 @@ private fun BlogPostCard(
     onClick: () -> Unit
 ) {
     val context = LocalContext.current
-    val currentTheme = ThemeManager.currentTheme
     val category = TeachingCategory.fromId(post.categoryId)
     val categoryColor = Color(category.badgeColorHex)
 
@@ -460,8 +459,8 @@ private fun BlogPostCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(CardBackground)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
+            .background(Color.White)
+            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {
@@ -475,7 +474,8 @@ private fun BlogPostCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(categoryColor.copy(alpha = 0.2f))
+                        .background(categoryColor.copy(alpha = 0.10f))
+                        .border(1.dp, categoryColor.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
@@ -488,38 +488,38 @@ private fun BlogPostCard(
 
                 Text(
                     text = post.dateBn,
-                    color = Color(0xFF6B7280),
+                    color = Color(0xFF64748B),
                     fontSize = 11.sp
                 )
             }
 
-            // Arabic text preview
+            // Arabic text preview (Crisp Black)
             if (post.arabicText.isNotBlank()) {
                 Text(
                     text = post.arabicText,
-                    color = currentTheme.primary.copy(alpha = 0.95f),
+                    color = Color(0xFF000000),
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1
                 )
             }
 
-            // Title
+            // Title (Crisp Bold Black)
             Text(
                 text = post.title,
-                color = Color.White,
-                fontSize = 15.sp,
+                color = Color(0xFF0F172A),
+                fontSize = 15.5.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            // Meaning / Preview
+            // Meaning / Preview (Crisp Charcoal)
             val preview = post.bengaliText.ifBlank { post.explanation }
             if (preview.isNotBlank()) {
                 Text(
                     text = preview,
-                    color = Color(0xFF9CA3AF),
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp,
+                    color = Color(0xFF334155),
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
                     maxLines = 2
                 )
             }
@@ -532,7 +532,7 @@ private fun BlogPostCard(
             ) {
                 Text(
                     text = "লেখক: ${post.authorName}",
-                    color = Color(0xFF6B7280),
+                    color = Color(0xFF64748B),
                     fontSize = 11.sp
                 )
 
@@ -548,7 +548,7 @@ private fun BlogPostCard(
                         Icon(
                             imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                             contentDescription = "বুকমার্ক",
-                            tint = if (isFavorite) currentTheme.primary else Color.Gray,
+                            tint = if (isFavorite) Color(0xFFD97706) else Color(0xFF94A3B8),
                             modifier = Modifier.size(17.dp)
                         )
                     }
@@ -569,7 +569,7 @@ private fun BlogPostCard(
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = "শেয়ার",
-                            tint = Color.Gray,
+                            tint = Color(0xFF2563EB),
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -578,8 +578,8 @@ private fun BlogPostCard(
 
                     Text(
                         text = "পড়ুন →",
-                        color = currentTheme.primary,
-                        fontSize = 12.sp,
+                        color = Color(0xFF0F172A),
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable(onClick = onClick)
                     )

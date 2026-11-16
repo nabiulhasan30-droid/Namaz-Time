@@ -37,9 +37,9 @@ fun CompactPrayerGridCard(
     modifier: Modifier = Modifier
 ) {
     val currentTheme = ThemeManager.currentTheme
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(10.dp)
     val borderModifier = if (prayer.isActive) {
-        Modifier.border(2.dp, currentTheme.secondary, shape)
+        Modifier.border(1.8.dp, currentTheme.secondary, shape)
     } else {
         Modifier.border(1.dp, CardBorder, shape)
     }
@@ -51,14 +51,14 @@ fun CompactPrayerGridCard(
             .then(borderModifier)
             .clip(shape)
             .background(cardBg)
-            .padding(horizontal = 8.dp, vertical = 7.dp)
+            .padding(horizontal = 6.dp, vertical = 4.dp)
     ) {
         // Color dot indicator at top-start
         Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(top = 2.dp, start = 2.dp)
-                .size(6.dp)
+                .padding(top = 1.dp, start = 1.dp)
+                .size(5.dp)
                 .clip(CircleShape)
                 .background(prayer.stripeColor)
         )
@@ -67,7 +67,7 @@ fun CompactPrayerGridCard(
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .size(20.dp)
+                .size(18.dp)
                 .clickable(enabled = !prayer.isProhibited) { onAlarmToggle() },
             contentAlignment = Alignment.Center
         ) {
@@ -76,7 +76,7 @@ fun CompactPrayerGridCard(
                     imageVector = Icons.Default.VolumeOff,
                     contentDescription = "Prohibited",
                     tint = ZawalColor,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(13.dp)
                 )
             } else {
                 val icon = when (prayer.alarmMode) {
@@ -92,7 +92,7 @@ fun CompactPrayerGridCard(
                     imageVector = icon,
                     contentDescription = "Sound",
                     tint = tint,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(13.5.dp)
                 )
             }
         }
@@ -101,7 +101,7 @@ fun CompactPrayerGridCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 1.dp),
+                .padding(horizontal = 8.dp, vertical = 0.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -109,20 +109,20 @@ fun CompactPrayerGridCard(
             Text(
                 text = "${prayer.indexBn}. ${prayer.nameBn}",
                 color = if (prayer.isActive) currentTheme.primary else Color.White,
-                fontSize = 13.sp,
+                fontSize = 12.sp,
                 fontWeight = if (prayer.isActive) FontWeight.Bold else FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(1.5.dp))
 
             // Line 2: [ ভোর ০৪:২১ ] - Centered
             Text(
                 text = prayer.timeFormattedBn,
                 color = if (prayer.isActive) currentTheme.primary else Color(0xFFF3F4F6),
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.SansSerif,
                 textAlign = TextAlign.Center

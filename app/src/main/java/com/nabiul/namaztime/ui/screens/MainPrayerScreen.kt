@@ -185,8 +185,8 @@ fun MainPrayerScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding),
-                        contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 12.dp, top = 2.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 4.dp, top = 0.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.5.dp)
                     ) {
                         // Upper Hero Section
                         item {
@@ -205,7 +205,7 @@ fun MainPrayerScreen(
                         item {
                             DailyLearningHeroBanner(
                                 onClick = onNavigateToDailyLearning,
-                                modifier = Modifier.padding(vertical = 4.dp)
+                                modifier = Modifier.padding(vertical = 1.dp)
                             )
                         }
 
@@ -214,7 +214,7 @@ fun MainPrayerScreen(
                             if (rowItems.size == 2) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     CompactPrayerGridCard(
                                         prayer = rowItems[0],
