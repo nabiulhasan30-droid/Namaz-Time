@@ -69,7 +69,7 @@ fun DailyLearningScreen(
     // Admin Login Dialog
     if (showAdminLoginDialog) {
         AdminLoginDialog(
-            initialEmail = viewModel.getAdminEmail(),
+            initialEmail = "",
             onDismiss = { showAdminLoginDialog = false },
             onLogin = { email, pass -> viewModel.loginAdmin(email, pass) },
             onLoginSuccess = {

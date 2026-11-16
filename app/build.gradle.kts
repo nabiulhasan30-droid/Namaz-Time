@@ -12,8 +12,8 @@ android {
         applicationId = "com.nabiul.namaztime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 114
-        versionName = "1.2.3"
+        versionCode = 115
+        versionName = "1.2.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

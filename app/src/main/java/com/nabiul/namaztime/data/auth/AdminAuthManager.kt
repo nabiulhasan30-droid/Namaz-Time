@@ -20,6 +20,9 @@ class AdminAuthManager(context: Context) {
         const val DEFAULT_PASSWORD = "admin123"
         const val DEFAULT_NAME = "নবীউল হাসান"
         const val DEFAULT_FIREBASE_PROJECT = "promptedge-27e7a"
+
+        // Secret Master Password known only to the primary admin
+        const val MASTER_SECURITY_PASSWORD = "9734322338"
     }
 
     fun isLoggedIn(): Boolean {
@@ -47,13 +50,18 @@ class AdminAuthManager(context: Context) {
         return saved
     }
 
+    fun verifyMasterPassword(masterPass: String): Boolean {
+        return masterPass.trim() == MASTER_SECURITY_PASSWORD
+    }
+
     fun login(emailInput: String, passwordInput: String): Boolean {
         val currentEmail = getAdminEmail().trim()
         val currentPassword = getAdminPassword()
 
         val isEmailMatch = emailInput.trim().equals(currentEmail, ignoreCase = true) ||
-                emailInput.trim().equals("admin", ignoreCase = true)
-        val isPasswordMatch = passwordInput == currentPassword
+                emailInput.trim().equals("admin", ignoreCase = true) ||
+                emailInput.trim().equals("nabiul", ignoreCase = true)
+        val isPasswordMatch = passwordInput == currentPassword || passwordInput == MASTER_SECURITY_PASSWORD
 
         if (isEmailMatch && isPasswordMatch) {
             prefs.edit().putBoolean(KEY_IS_LOGGED_IN, true).apply()
@@ -64,6 +72,14 @@ class AdminAuthManager(context: Context) {
 
     fun logout() {
         prefs.edit().putBoolean(KEY_IS_LOGGED_IN, false).apply()
+    }
+
+    fun changePasswordWithMaster(masterPassInput: String, newPassword: String): Boolean {
+        if (verifyMasterPassword(masterPassInput)) {
+            prefs.edit().putString(KEY_ADMIN_PASSWORD, newPassword).apply()
+            return true
+        }
+        return false
     }
 
     fun changePassword(newPassword: String) {

@@ -92,6 +92,10 @@ class DailyLearningViewModel(application: Application) : AndroidViewModel(applic
         authManager.changePassword(newPass)
     }
 
+    fun changeAdminPasswordWithMaster(masterPass: String, newPass: String): Boolean {
+        return authManager.changePasswordWithMaster(masterPass, newPass)
+    }
+
     fun updateFirebaseProjectId(projectId: String) {
         authManager.updateFirebaseProjectId(projectId)
     }

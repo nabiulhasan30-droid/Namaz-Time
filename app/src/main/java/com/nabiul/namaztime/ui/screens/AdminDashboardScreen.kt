@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -21,6 +22,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.calculation.HijriCalendarHelper
@@ -169,62 +173,167 @@ fun AdminDashboardScreen(
         )
     }
 
-    // Change Password Dialog
+    // Change Password Dialog with Master Password Verification
     if (showPasswordChangeDialog) {
+        var masterPass by remember { mutableStateOf("") }
+        var masterPassVisible by remember { mutableStateOf(false) }
         var newPass by remember { mutableStateOf("") }
         var confirmPass by remember { mutableStateOf("") }
+        var newPassVisible by remember { mutableStateOf(false) }
         var error by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
             onDismissRequest = { showPasswordChangeDialog = false },
-            title = { Text("অ্যাডমিন পাসওয়ার্ড পরিবর্তন", color = Color.White) },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = currentTheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("অ্যাডমিন পাসওয়ার্ড পরিবর্তন", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "পাসওয়ার্ড পরিবর্তনের জন্য গোপন মাস্টার পাসওয়ার্ড প্রদান করুন।",
+                        color = Color(0xFF9CA3AF),
+                        fontSize = 12.5.sp
+                    )
+
                     if (error != null) {
-                        Text(error ?: "", color = Color(0xFFEF4444), fontSize = 12.sp)
+                        Text(
+                            text = error ?: "",
+                            color = Color(0xFFEF4444),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
+
+                    // Master Password Field
+                    OutlinedTextField(
+                        value = masterPass,
+                        onValueChange = {
+                            masterPass = it
+                            error = null
+                        },
+                        label = { Text("মাস্টার পাসওয়ার্ড") },
+                        placeholder = { Text("গোপন মাস্টার পাসওয়ার্ড লিখুন...") },
+                        singleLine = true,
+                        visualTransformation = if (masterPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        trailingIcon = {
+                            IconButton(onClick = { masterPassVisible = !masterPassVisible }) {
+                                Icon(
+                                    imageVector = if (masterPassVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    contentDescription = "মাস্টার পাসওয়ার্ড দেখান/লুকান",
+                                    tint = Color.Gray
+                                )
+                            }
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = currentTheme.primary,
+                            unfocusedBorderColor = Color(0xFF374151),
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedLabelColor = currentTheme.primary,
+                            unfocusedLabelColor = Color.Gray
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    // New Password Field
                     OutlinedTextField(
                         value = newPass,
-                        onValueChange = { newPass = it },
+                        onValueChange = {
+                            newPass = it
+                            error = null
+                        },
                         label = { Text("নতুন পাসওয়ার্ড") },
+                        placeholder = { Text("নতুন পাসওয়ার্ড লিখুন...") },
                         singleLine = true,
+                        visualTransformation = if (newPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        trailingIcon = {
+                            IconButton(onClick = { newPassVisible = !newPassVisible }) {
+                                Icon(
+                                    imageVector = if (newPassVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    contentDescription = "পাসওয়ার্ড দেখান/লুকান",
+                                    tint = Color.Gray
+                                )
+                            }
+                        },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = currentTheme.primary,
                             unfocusedBorderColor = Color(0xFF374151),
                             focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            unfocusedTextColor = Color.White,
+                            focusedLabelColor = currentTheme.primary,
+                            unfocusedLabelColor = Color.Gray
                         ),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    // Confirm New Password Field
                     OutlinedTextField(
                         value = confirmPass,
-                        onValueChange = { confirmPass = it },
-                        label = { Text("পাসওয়ার্ড নিশ্চিত করুন") },
+                        onValueChange = {
+                            confirmPass = it
+                            error = null
+                        },
+                        label = { Text("নতুন পাসওয়ার্ড নিশ্চিত করুন") },
+                        placeholder = { Text("নতুন পাসওয়ার্ড পুনরায় লিখুন...") },
                         singleLine = true,
+                        visualTransformation = if (newPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = currentTheme.primary,
                             unfocusedBorderColor = Color(0xFF374151),
                             focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            unfocusedTextColor = Color.White,
+                            focusedLabelColor = currentTheme.primary,
+                            unfocusedLabelColor = Color.Gray
                         ),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
+                        val trimmedMaster = masterPass.trim()
+                        if (trimmedMaster.isEmpty()) {
+                            error = "অনুগ্রহ করে মাস্টার পাসওয়ার্ড লিখুন!"
+                            return@Button
+                        }
+                        if (trimmedMaster != "9734322338") {
+                            error = "মাস্টার পাসওয়ার্ড সঠিক নয়! অনুমতি অস্বীকৃত।"
+                            return@Button
+                        }
                         if (newPass.length < 4) {
-                            error = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে!"
+                            error = "নতুন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে!"
                             return@Button
                         }
                         if (newPass != confirmPass) {
                             error = "উভয় পাসওয়ার্ড মিলছে না!"
                             return@Button
                         }
-                        viewModel.changeAdminPassword(newPass)
-                        Toast.makeText(context, "পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে!", Toast.LENGTH_SHORT).show()
-                        showPasswordChangeDialog = false
+                        val success = viewModel.changeAdminPasswordWithMaster(trimmedMaster, newPass)
+                        if (success) {
+                            Toast.makeText(context, "অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে!", Toast.LENGTH_SHORT).show()
+                            showPasswordChangeDialog = false
+                        } else {
+                            error = "মাস্টার পাসওয়ার্ড ভুল বা পরিবর্তন ব্যর্থ হয়েছে!"
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary)
                 ) {
@@ -253,7 +362,7 @@ fun AdminDashboardScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "${viewModel.getAdminName()} (${viewModel.getAdminEmail()})",
+                            text = "সুপার অ্যাডমিন কন্ট্রোল সেন্টার",
                             color = currentTheme.primary,
                             fontSize = 11.5.sp
                         )

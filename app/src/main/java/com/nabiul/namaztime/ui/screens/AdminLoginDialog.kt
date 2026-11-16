@@ -33,7 +33,7 @@ import com.nabiul.namaztime.ui.theme.ThemeManager
 
 @Composable
 fun AdminLoginDialog(
-    initialEmail: String = "nabiulwap@gmail.com",
+    initialEmail: String = "",
     onDismiss: () -> Unit,
     onLogin: (email: String, password: String) -> Boolean,
     onLoginSuccess: () -> Unit
@@ -117,14 +117,15 @@ fun AdminLoginDialog(
                     }
                 }
 
-                // Email Field
+                // Email / Username Field
                 OutlinedTextField(
                     value = email,
                     onValueChange = {
                         email = it
                         errorMessage = null
                     },
-                    label = { Text("অ্যাডমিন ইমেল") },
+                    label = { Text("অ্যাডমিন ইউজারনেম বা ইমেল") },
+                    placeholder = { Text("ইউজারনেম বা ইমেল লিখুন...") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Email,
