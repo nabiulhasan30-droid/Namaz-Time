@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nabiul.namaztime.data.auth.AdminAuthManager
+import com.nabiul.namaztime.data.config.CalendarConfigManager
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.repository.DailyLearningRepository
 import kotlinx.coroutines.flow.*
@@ -13,10 +14,12 @@ class DailyLearningViewModel(application: Application) : AndroidViewModel(applic
 
     private val repository = DailyLearningRepository.getInstance(application)
     private val authManager = AdminAuthManager(application)
+    private val calendarConfigManager = CalendarConfigManager.getInstance(application)
 
     val posts = repository.postsState
     val favoriteIds = repository.favoriteIds
     val isSyncing = repository.isSyncing
+    val calendarConfig = calendarConfigManager.configState
 
     private val _selectedCategory = MutableStateFlow("all")
     val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
@@ -124,6 +127,35 @@ class DailyLearningViewModel(application: Application) : AndroidViewModel(applic
             val projectId = authManager.getFirebaseProjectId()
             val result = repository.deletePost(postId, projectId)
             onComplete(result.isSuccess)
+        }
+    }
+
+    fun updateHijriAdjustment(
+        adjustmentDays: Int,
+        dateFormattedBn: String = "",
+        onComplete: (Boolean) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            val projectId = authManager.getFirebaseProjectId()
+            val result = calendarConfigManager.updateHijriAdjustment(
+                adjustmentDays = adjustmentDays,
+                updatedBy = authManager.getAdminName(),
+                dateFormattedBn = dateFormattedBn,
+                projectId = projectId
+            )
+            onComplete(result.isSuccess)
+        }
+    }
+
+    fun syncCalendarConfig(onResult: (Boolean, String) -> Unit = { _, _ -> }) {
+        viewModelScope.launch {
+            val projectId = authManager.getFirebaseProjectId()
+            val result = calendarConfigManager.syncFromCloud(projectId)
+            if (result.isSuccess) {
+                onResult(true, "হিজরি ক্যালেন্ডার কনফিগ সিঙ্ক সম্পন্ন!")
+            } else {
+                onResult(false, result.exceptionOrNull()?.message ?: "সিঙ্ক ব্যর্থ হয়েছে")
+            }
         }
     }
 

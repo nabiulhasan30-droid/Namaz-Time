@@ -3,6 +3,8 @@ package com.nabiul.namaztime.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.nabiul.namaztime.data.auth.AdminAuthManager
+import com.nabiul.namaztime.data.config.CalendarConfigManager
 import com.nabiul.namaztime.data.model.AlarmMode
 import com.nabiul.namaztime.data.model.DayPrayerSchedule
 import com.nabiul.namaztime.data.repository.PrayerRepository
@@ -31,8 +33,23 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     private val _alarmModes = MutableStateFlow<Map<String, AlarmMode>>(emptyMap())
     val alarmModes: StateFlow<Map<String, AlarmMode>> = _alarmModes.asStateFlow()
 
+    private val calendarConfigManager = CalendarConfigManager.getInstance(application)
+    private val adminAuthManager = AdminAuthManager(application)
+
     init {
         startLiveTicker()
+        syncCalendarConfigFromCloud()
+    }
+
+    private fun syncCalendarConfigFromCloud() {
+        viewModelScope.launch {
+            try {
+                val projectId = adminAuthManager.getFirebaseProjectId()
+                calendarConfigManager.syncFromCloud(projectId)
+            } catch (e: Exception) {
+                // Silently fallback to cached local config
+            }
+        }
     }
 
     private fun startLiveTicker() {

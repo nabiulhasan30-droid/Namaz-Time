@@ -5,13 +5,13 @@ import kotlin.math.floor
 
 object HijriCalendarHelper {
 
-    private val HIJRI_MONTHS_EN = arrayOf(
+    val HIJRI_MONTHS_EN = arrayOf(
         "Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani",
         "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Sha'ban",
         "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"
     )
 
-    private val HIJRI_MONTHS_BN = arrayOf(
+    val HIJRI_MONTHS_BN = arrayOf(
         "মুহাররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি",
         "জুমাদাল উলা", "জুমাদাস সানি", "রজব", "শাবান",
         "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ্জ"
@@ -93,5 +93,34 @@ object HijriCalendarHelper {
             monthNameEn = HIJRI_MONTHS_EN[clampedMonth - 1],
             monthNameBn = HIJRI_MONTHS_BN[clampedMonth - 1]
         )
+    }
+
+    /**
+     * Finds the day adjustment offset needed to match the given target Hijri date on the provided calendar day.
+     */
+    fun findAdjustmentForTargetDate(
+        calendar: Calendar,
+        targetDay: Int,
+        targetMonth: Int,
+        targetYear: Int,
+        maghribDate: java.util.Date? = null
+    ): Int {
+        // Search in range -30..30
+        for (k in -30..30) {
+            val h = getHijriDate(calendar, maghribDate = maghribDate, adjustmentDays = k)
+            if (h.day == targetDay && h.month == targetMonth && h.year == targetYear) {
+                return k
+            }
+        }
+        // If year didn't match (e.g. edge cases), check day and month
+        for (k in -30..30) {
+            val h = getHijriDate(calendar, maghribDate = maghribDate, adjustmentDays = k)
+            if (h.day == targetDay && h.month == targetMonth) {
+                return k
+            }
+        }
+        // Fallback to day diff
+        val base = getHijriDate(calendar, maghribDate = maghribDate, adjustmentDays = 0)
+        return targetDay - base.day
     }
 }

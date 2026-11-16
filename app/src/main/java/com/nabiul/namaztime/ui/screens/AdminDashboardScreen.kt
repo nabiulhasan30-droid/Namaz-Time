@@ -22,12 +22,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nabiul.namaztime.calculation.HijriCalendarHelper
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
+import com.nabiul.namaztime.util.BengaliFormatter
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,12 +43,30 @@ fun AdminDashboardScreen(
 
     val posts by viewModel.posts.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
+    val calendarConfig by viewModel.calendarConfig.collectAsState()
 
     var showPostEditor by remember { mutableStateOf(false) }
     var editingPost by remember { mutableStateOf<DailyTeachingPost?>(null) }
     var postToDelete by remember { mutableStateOf<DailyTeachingPost?>(null) }
     var showFirebaseConfigDialog by remember { mutableStateOf(false) }
     var showPasswordChangeDialog by remember { mutableStateOf(false) }
+    var showHijriCustomizerDialog by remember { mutableStateOf(false) }
+
+    // Dialog for Hijri Date Customizer
+    if (showHijriCustomizerDialog) {
+        HijriDateCustomizerDialog(
+            initialAdjustmentDays = calendarConfig.adjustmentDays,
+            onDismiss = { showHijriCustomizerDialog = false },
+            onSaveAdjustment = { adjDays, dateBn ->
+                viewModel.updateHijriAdjustment(adjDays, dateBn) { success ->
+                    if (success) {
+                        Toast.makeText(context, "হিজরি তারিখ ক্লাউডে আপডেট হয়েছে!", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                showHijriCustomizerDialog = false
+            }
+        )
+    }
 
     // Dialog for creating or editing post
     if (showPostEditor) {
@@ -386,6 +407,158 @@ fun AdminDashboardScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+            // Hijri Date Management Card (হিজরি তারিখ নিয়ন্ত্রণ ও ক্লাউড সিঙ্ক)
+            item {
+                val currentCal = remember { Calendar.getInstance() }
+                val currentHijri = remember(calendarConfig.adjustmentDays) {
+                    HijriCalendarHelper.getHijriDate(currentCal, adjustmentDays = calendarConfig.adjustmentDays)
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardBackground)
+                        .border(1.dp, currentTheme.primary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                        .padding(14.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(currentTheme.primary.copy(alpha = 0.2f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CalendarMonth,
+                                        contentDescription = null,
+                                        tint = currentTheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Column {
+                                    Text(
+                                        text = "হিজরি (আরবি) তারিখ নিয়ন্ত্রণ",
+                                        color = Color.White,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "সমন্বয়: ${if (calendarConfig.adjustmentDays > 0) "+${BengaliFormatter.toBn(calendarConfig.adjustmentDays)}" else if (calendarConfig.adjustmentDays < 0) BengaliFormatter.toBn(calendarConfig.adjustmentDays) else "স্বাভাবিক (০)"} দিন",
+                                        color = currentTheme.primary,
+                                        fontSize = 11.5.sp
+                                    )
+                                }
+                            }
+
+                            // Button to open full date picker dialog
+                            OutlinedButton(
+                                onClick = { showHijriCustomizerDialog = true },
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.6f))
+                            ) {
+                                Text(
+                                    text = "পরিবর্তন করুন ✎",
+                                    color = currentTheme.primary,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        // Active Hijri Date Display
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color(0xFF131A26))
+                                .padding(vertical = 10.dp, horizontal = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = "বর্তমান সক্রিয় হিজরি তারিখ (অ্যাপে প্রদর্শিত):",
+                                    color = Color(0xFF9CA3AF),
+                                    fontSize = 11.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "${BengaliFormatter.toBn(currentHijri.day)} ${currentHijri.monthNameBn}, ${BengaliFormatter.toBn(currentHijri.year)} হিজরি",
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        // Quick 1-tap offset buttons
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val quickOffsets = listOf(-1, 0, 1, 2)
+                            quickOffsets.forEach { offset ->
+                                val isSelected = calendarConfig.adjustmentDays == offset
+                                val label = when (offset) {
+                                    -1 -> "-১ দিন"
+                                    0 -> "স্বাভাবিক"
+                                    1 -> "+১ দিন"
+                                    2 -> "+২ দিন"
+                                    else -> "$offset"
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(
+                                            if (isSelected) currentTheme.primary
+                                            else Color(0xFF1E2330)
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (isSelected) currentTheme.primary else Color.White.copy(alpha = 0.12f),
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                        .clickable {
+                                            viewModel.updateHijriAdjustment(offset) {
+                                                Toast.makeText(context, "তারিখ সমন্বয় সফলভাবে সংরক্ষিত ও ক্লাউডে প্রেরিত!", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                        .padding(vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = label,
+                                        color = if (isSelected) Color.Black else Color.White,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                        }
+
+                        // Info text
+                        Text(
+                            text = "💡 একবার পরিবর্তন করলে প্রতিদিন মাগরিবের পর স্বয়ংক্রিয়ভাবে পরবর্তী দিনগুলোতে তারিখ পরিবর্তিত হতে থাকবে এবং সমস্ত ব্যবহারকারীর অ্যাপে আপডেট হবে।",
+                            color = Color(0xFF9CA3AF),
+                            fontSize = 10.5.sp,
+                            lineHeight = 14.sp
+                        )
                     }
                 }
             }

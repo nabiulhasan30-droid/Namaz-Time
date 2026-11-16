@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.graphics.Color
 import com.nabiul.namaztime.calculation.BengaliCalendarHelper
 import com.nabiul.namaztime.calculation.HijriCalendarHelper
+import com.nabiul.namaztime.data.config.CalendarConfigManager
 import com.nabiul.namaztime.data.local.JsonPrayerDatabase
 import com.nabiul.namaztime.data.model.AlarmMode
 import com.nabiul.namaztime.data.model.DayPrayerSchedule
@@ -53,7 +54,12 @@ class PrayerRepository(private val context: Context) {
         // Islamic date transitions after Maghrib (sunset / সন্ধ্যার পর), NOT at midnight.
         // Before Maghrib: remains on the previous Islamic day.
         // After Maghrib: transitions to the new Islamic day.
-        val hijri = HijriCalendarHelper.getHijriDate(calendar, maghribDate = maghribEntry?.date)
+        val hijriAdjustment = CalendarConfigManager.getInstance(context).getHijriAdjustment()
+        val hijri = HijriCalendarHelper.getHijriDate(
+            calendar = calendar,
+            maghribDate = maghribEntry?.date,
+            adjustmentDays = hijriAdjustment
+        )
         val hijriDayBn = BengaliFormatter.toBn(hijri.day)
         val hijriYearBn = BengaliFormatter.toBn(hijri.year)
         val hijriDateBn = "$hijriDayBn ${hijri.monthNameBn}, $hijriYearBn হিজরি"

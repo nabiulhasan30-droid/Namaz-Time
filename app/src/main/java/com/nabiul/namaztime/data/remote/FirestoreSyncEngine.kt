@@ -5,6 +5,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.nabiul.namaztime.data.config.HijriConfig
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -156,6 +157,100 @@ class FirestoreSyncEngine(
             }
         } catch (e: Exception) {
             Log.e(TAG, "Exception deleting post from Firestore", e)
+            Result.failure(e)
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    suspend fun fetchCalendarConfig(projectId: String): Result<HijriConfig> =
+        withContext(Dispatchers.IO) {
+            var connection: HttpURLConnection? = null
+            try {
+                val pid = projectId.ifBlank { defaultProjectId }
+                val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_config/calendar_settings")
+                connection = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    setRequestProperty("Accept", "application/json")
+                }
+
+                val responseCode = connection.responseCode
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                    val responseText = reader.use { it.readText() }
+                    val jsonRoot = JsonParser.parseString(responseText).asJsonObject
+                    val fields = jsonRoot.getAsJsonObject("fields") ?: return@withContext Result.failure(Exception("নো ডাটা"))
+
+                    val adjustment = fields.getAsJsonObject("adjustmentDays")?.get("integerValue")?.asInt ?: 0
+                    val lastUpdated = fields.getAsJsonObject("lastUpdated")?.get("integerValue")?.asLong ?: 0L
+                    val updatedBy = fields.getAsJsonObject("updatedBy")?.get("stringValue")?.asString ?: "নবীউল হাসান"
+                    val dateBn = fields.getAsJsonObject("dateFormattedBn")?.get("stringValue")?.asString ?: ""
+
+                    Result.success(
+                        HijriConfig(
+                            adjustmentDays = adjustment,
+                            lastUpdated = lastUpdated,
+                            updatedBy = updatedBy,
+                            dateFormattedBn = dateBn
+                        )
+                    )
+                } else {
+                    Result.failure(Exception("Calendar config HTTP $responseCode: ${connection.responseMessage}"))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Exception fetching calendar config from Firestore", e)
+                Result.failure(e)
+            } finally {
+                connection?.disconnect()
+            }
+        }
+
+    suspend fun publishCalendarConfig(
+        config: HijriConfig,
+        projectId: String
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+        try {
+            val pid = projectId.ifBlank { defaultProjectId }
+            val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_config/calendar_settings")
+
+            connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "PATCH"
+                connectTimeout = 8000
+                readTimeout = 8000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                setRequestProperty("Accept", "application/json")
+            }
+
+            val docJson = JsonObject()
+            val fields = JsonObject()
+
+            fields.add("adjustmentDays", createIntegerField(config.adjustmentDays.toLong()))
+            fields.add("lastUpdated", createIntegerField(config.lastUpdated))
+            fields.add("updatedBy", createStringField(config.updatedBy))
+            fields.add("dateFormattedBn", createStringField(config.dateFormattedBn))
+
+            docJson.add("fields", fields)
+
+            val payload = gson.toJson(docJson)
+            OutputStreamWriter(connection.outputStream, "UTF-8").use { writer ->
+                writer.write(payload)
+                writer.flush()
+            }
+
+            val responseCode = connection.responseCode
+            if (responseCode in 200..299) {
+                Result.success(true)
+            } else {
+                val error = "Calendar write HTTP $responseCode: ${connection.responseMessage}"
+                Log.e(TAG, error)
+                Result.failure(Exception(error))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Exception publishing calendar config to Firestore", e)
             Result.failure(e)
         } finally {
             connection?.disconnect()

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.nabiul.namaztime.data.config.CalendarConfigManager
 import com.nabiul.namaztime.calculation.BengaliCalendarHelper
 import com.nabiul.namaztime.calculation.HijriCalendarHelper
 import com.nabiul.namaztime.data.local.JsonPrayerDatabase
@@ -65,7 +66,8 @@ fun AnnualCalendarDialog(
 
     val hijriDateStr = remember(selectedCal, scheduleEntries) {
         val maghrib = scheduleEntries.find { it.id == "maghrib_start" }?.date
-        val h = HijriCalendarHelper.getHijriDate(selectedCal, maghribDate = maghrib)
+        val adjustment = CalendarConfigManager.getInstance(context).getHijriAdjustment()
+        val h = HijriCalendarHelper.getHijriDate(selectedCal, maghribDate = maghrib, adjustmentDays = adjustment)
         "${BengaliFormatter.toBn(h.day)} ${h.monthNameBn}, ${BengaliFormatter.toBn(h.year)} হিজরি"
     }
 
