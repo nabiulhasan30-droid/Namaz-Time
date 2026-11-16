@@ -39,6 +39,7 @@ fun AppDrawerContent(
     onNavigateToTasbeeh: () -> Unit,
     onOpenThemes: () -> Unit,
     onNavigateToSettings: () -> Unit,
+    onOpenAboutAdmins: () -> Unit = {},
     onOpenAboutDeveloper: () -> Unit,
     onCheckForUpdates: () -> Unit = {},
     versionName: String = "v56",
@@ -190,11 +191,23 @@ fun AppDrawerContent(
                 )
 
                 DrawerMenuItem(
+                    icon = Icons.Default.SupervisorAccount,
+                    title = "About Admins",
+                    subtitle = "Monoar Rahaman & Nabiul Hasan",
+                    tint = currentTheme.primary,
+                    avatarRes = R.drawable.admin_monoar,
+                    onClick = {
+                        onCloseDrawer()
+                        onOpenAboutAdmins()
+                    }
+                )
+
+                DrawerMenuItem(
                     icon = Icons.Default.Verified,
                     title = "About Developer",
                     subtitle = "Nabiul Hasan",
                     tint = currentTheme.primary,
-                    avatarRes = R.drawable.profile_user,
+                    avatarRes = R.drawable.admin_nabiul,
                     onClick = {
                         onCloseDrawer()
                         onOpenAboutDeveloper()

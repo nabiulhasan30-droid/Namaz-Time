@@ -45,10 +45,14 @@ fun MainPrayerScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
 
+    var showAboutAdmins by remember { mutableStateOf(false) }
     var showAboutDeveloper by remember { mutableStateOf(false) }
     var showThemeChooser by remember { mutableStateOf(false) }
     var showAnnualCalendar by remember { mutableStateOf(false) }
 
+    if (showAboutAdmins) {
+        AboutAdminsDialog(onDismiss = { showAboutAdmins = false })
+    }
     if (showAboutDeveloper) {
         AboutDeveloperDialog(onDismiss = { showAboutDeveloper = false })
     }
@@ -76,6 +80,9 @@ fun MainPrayerScreen(
                     showThemeChooser = true
                 },
                 onNavigateToSettings = onNavigateToSettings,
+                onOpenAboutAdmins = {
+                    showAboutAdmins = true
+                },
                 onOpenAboutDeveloper = {
                     showAboutDeveloper = true
                 },
@@ -124,7 +131,7 @@ fun MainPrayerScreen(
                             showThemeChooser = true
                         },
                         onInfoClick = {
-                            showAboutDeveloper = true
+                            showAboutAdmins = true
                         }
                     )
                 },

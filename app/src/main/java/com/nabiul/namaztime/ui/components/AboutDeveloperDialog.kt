@@ -131,7 +131,7 @@ fun AboutDeveloperDialog(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.profile_user),
+                                painter = painterResource(id = R.drawable.admin_nabiul),
                                 contentDescription = "Nabiul Hasan",
                                 modifier = Modifier
                                     .size(80.dp)

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.R
+import com.nabiul.namaztime.ui.components.AboutAdminsDialog
 import com.nabiul.namaztime.ui.components.AboutDeveloperDialog
 import com.nabiul.namaztime.ui.components.AnnualCalendarDialog
 import com.nabiul.namaztime.ui.components.ThemeChooserDialog
@@ -61,11 +62,15 @@ fun SettingsScreen(
     var soundMode by remember { mutableStateOf(prefs.getString("pref_sound_mode", "আজান (Adhan)") ?: "আজান (Adhan)") }
 
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showAdminsDialog by remember { mutableStateOf(false) }
     var showDeveloperDialog by remember { mutableStateOf(false) }
     var showAnnualCalendar by remember { mutableStateOf(false) }
 
     if (showThemeDialog) {
         ThemeChooserDialog(onDismiss = { showThemeDialog = false })
+    }
+    if (showAdminsDialog) {
+        AboutAdminsDialog(onDismiss = { showAdminsDialog = false })
     }
     if (showDeveloperDialog) {
         AboutDeveloperDialog(onDismiss = { showDeveloperDialog = false })
@@ -281,7 +286,61 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. About Developer
+            // 5. About Admins
+            SectionTitle(title = "About Admins", icon = Icons.Default.SupervisorAccount, tint = currentTheme.primary)
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CardBackground),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.5f))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.admin_monoar),
+                                contentDescription = "Monoar Rahaman",
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .border(1.5.dp, currentTheme.primary, CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                            Column {
+                                Text(
+                                    text = "Hefez Mau. Monoar Rahaman",
+                                    color = currentTheme.primary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Admin • 7872115887",
+                                    color = Color.White,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+
+                        Button(
+                            onClick = { showAdminsDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text("Details", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // 6. About Developer
             SectionTitle(title = "About Developer", icon = Icons.Default.Verified, tint = currentTheme.primary)
 
             Card(
@@ -300,7 +359,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.profile_user),
+                                painter = painterResource(id = R.drawable.admin_nabiul),
                                 contentDescription = "Nabiul Hasan",
                                 modifier = Modifier
                                     .size(46.dp)
