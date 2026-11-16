@@ -40,6 +40,8 @@ fun AppDrawerContent(
     onOpenThemes: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onOpenAboutDeveloper: () -> Unit,
+    onCheckForUpdates: () -> Unit = {},
+    versionName: String = "1.2.6",
     onCloseDrawer: () -> Unit
 ) {
     val context = LocalContext.current
@@ -197,6 +199,17 @@ fun AppDrawerContent(
                         onOpenAboutDeveloper()
                     }
                 )
+
+                DrawerMenuItem(
+                    icon = Icons.Default.RocketLaunch,
+                    title = "অ্যাপ আপডেট যাচাই",
+                    subtitle = "নতুন সংস্করণ আছে কিনা দেখুন",
+                    tint = currentTheme.secondary,
+                    onClick = {
+                        onCloseDrawer()
+                        onCheckForUpdates()
+                    }
+                )
             }
 
             // Bottom Footer
@@ -215,7 +228,7 @@ fun AppDrawerContent(
                 )
 
                 Text(
-                    text = "ভার্সন ১.০.৫ • নেটিভ অ্যান্ড্রয়েড",
+                    text = "সংস্করণ v$versionName • নেটিভ অ্যান্ড্রয়েড",
                     color = Color(0xFF6B7280),
                     fontSize = 11.sp,
                     modifier = Modifier.padding(horizontal = 12.dp)

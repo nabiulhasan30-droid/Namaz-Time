@@ -1,16 +1,23 @@
 package com.nabiul.namaztime
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.nabiul.namaztime.data.updater.AppUpdateManager
+import com.nabiul.namaztime.data.updater.UpdateInfo
+import com.nabiul.namaztime.ui.components.AppUpdateDialog
 import com.nabiul.namaztime.ui.screens.AdminDashboardScreen
 import com.nabiul.namaztime.ui.screens.DailyLearningScreen
 import com.nabiul.namaztime.ui.screens.MainPrayerScreen
@@ -22,6 +29,7 @@ import com.nabiul.namaztime.ui.theme.NamazTimeTheme
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
 import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -38,7 +46,54 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = DarkBackground
                 ) {
+                    val context = LocalContext.current
                     val navController = rememberNavController()
+
+                    // In-App Update states (same architecture as PromptEdge)
+                    val updateManager = remember { AppUpdateManager(context) }
+                    var availableUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
+                    var isCheckingUpdate by remember { mutableStateOf(false) }
+                    var showUpdateDialog by remember { mutableStateOf(false) }
+
+                    fun checkUpdates(silent: Boolean = false) {
+                        if (isCheckingUpdate) return
+                        lifecycleScope.launch {
+                            isCheckingUpdate = true
+                            if (!silent) {
+                                Toast.makeText(context, "আপডেট খোঁজা হচ্ছে...", Toast.LENGTH_SHORT).show()
+                            }
+                            val result = updateManager.checkForUpdates()
+                            isCheckingUpdate = false
+                            val info = result.getOrNull()
+                            if (info != null && info.hasUpdate) {
+                                availableUpdate = info
+                                showUpdateDialog = true
+                            } else if (info != null && !silent) {
+                                Toast.makeText(
+                                    context,
+                                    "আপনার অ্যাপটি সর্বাধুনিক সংস্করণে রয়েছে! (${info.currentVersion})",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else if (!silent) {
+                                val err = result.exceptionOrNull()?.localizedMessage ?: "ইন্টারনেট কানেকশন চেক করুন"
+                                Toast.makeText(context, "আপডেট যাচাই ব্যর্থ: $err", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+
+                    // Automatic background check on launch
+                    LaunchedEffect(Unit) {
+                        checkUpdates(silent = true)
+                    }
+
+                    // In-App Update Dialog
+                    if (showUpdateDialog && availableUpdate != null) {
+                        AppUpdateDialog(
+                            updateInfo = availableUpdate!!,
+                            updateManager = updateManager,
+                            onDismiss = { showUpdateDialog = false }
+                        )
+                    }
 
                     NavHost(
                         navController = navController,
@@ -50,7 +105,9 @@ class MainActivity : ComponentActivity() {
                                 onNavigateToDailyLearning = { navController.navigate("daily_learning") },
                                 onNavigateToQibla = { navController.navigate("qibla") },
                                 onNavigateToTasbeeh = { navController.navigate("tasbeeh") },
-                                onNavigateToSettings = { navController.navigate("settings") }
+                                onNavigateToSettings = { navController.navigate("settings") },
+                                onCheckForUpdates = { checkUpdates(silent = false) },
+                                versionName = updateManager.getCurrentVersionName()
                             )
                         }
                         composable("daily_learning") {
@@ -77,7 +134,9 @@ class MainActivity : ComponentActivity() {
                                 viewModel = viewModel,
                                 onBack = { navController.popBackStack() },
                                 onNavigateToQibla = { navController.navigate("qibla") },
-                                onNavigateToTasbeeh = { navController.navigate("tasbeeh") }
+                                onNavigateToTasbeeh = { navController.navigate("tasbeeh") },
+                                onCheckForUpdates = { checkUpdates(silent = false) },
+                                versionName = updateManager.getCurrentVersionName()
                             )
                         }
                     }

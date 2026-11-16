@@ -44,6 +44,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onNavigateToQibla: () -> Unit,
     onNavigateToTasbeeh: () -> Unit,
+    onCheckForUpdates: () -> Unit = {},
+    versionName: String = "1.2.6",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -367,6 +369,54 @@ fun SettingsScreen(
                             Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFF90CAF9), modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("ইমেইল", color = Color(0xFFBBDEFB), fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // App Update & Version Section
+            SectionTitle(title = "অ্যাপ তথ্য ও আপডেট", icon = Icons.Default.RocketLaunch, tint = currentTheme.primary)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = CardBackground)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = "Namaz Time",
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "বর্তমান সংস্করণ: v$versionName",
+                                color = Color(0xFF9CA3AF),
+                                fontSize = 12.sp
+                            )
+                        }
+
+                        Button(
+                            onClick = onCheckForUpdates,
+                            colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("আপডেট চেক করুন", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

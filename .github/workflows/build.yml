@@ -58,3 +58,30 @@ jobs:
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish APK Release to Public Namaz-Time-Releases Repo
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::RELEASE_TOKEN secret is not configured. Skipping automatic public release."
+            exit 0
+          fi
+
+          TAG="v${{ github.run_number }}"
+          TITLE="NamazTime Native v${{ github.run_number }}"
+
+          {
+            echo "### NamazTime Native $TAG — What's New"
+            echo ""
+            COMMIT_NOTES=$(git log -n 1 --no-merges --pretty=format:"- %s" 2>/dev/null || true)
+            echo "$COMMIT_NOTES"
+          } > release_notes.md
+
+          gh release delete "$TAG" --repo nabiulhasan30-droid/Namaz-Time-Releases --cleanup-tag -y 2>/dev/null || true
+          gh release create "$TAG" release-output/NamazTime-Native-v${{ github.run_number }}.apk \
+            --repo nabiulhasan30-droid/Namaz-Time-Releases \
+            --title "$TITLE" \
+            --notes-file release_notes.md \
+            --latest

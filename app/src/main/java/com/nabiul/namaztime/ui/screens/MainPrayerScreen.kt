@@ -33,6 +33,8 @@ fun MainPrayerScreen(
     onNavigateToQibla: () -> Unit = {},
     onNavigateToTasbeeh: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    onCheckForUpdates: () -> Unit = {},
+    versionName: String = "1.2.6",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -77,6 +79,8 @@ fun MainPrayerScreen(
                 onOpenAboutDeveloper = {
                     showAboutDeveloper = true
                 },
+                onCheckForUpdates = onCheckForUpdates,
+                versionName = versionName,
                 onCloseDrawer = {
                     coroutineScope.launch { drawerState.close() }
                 }
