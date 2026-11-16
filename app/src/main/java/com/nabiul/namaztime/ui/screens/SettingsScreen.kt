@@ -45,11 +45,12 @@ fun SettingsScreen(
     onNavigateToQibla: () -> Unit,
     onNavigateToTasbeeh: () -> Unit,
     onCheckForUpdates: () -> Unit = {},
-    versionName: String = "1.2.7",
+    versionName: String = "v56",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val currentTheme = ThemeManager.currentTheme
+    val displayVersion = if (versionName.startsWith("v", ignoreCase = true)) versionName else "v$versionName"
     val scrollState = rememberScrollState()
 
     // Persistent Settings Preferences
@@ -402,7 +403,7 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Installed Version: v$versionName",
+                                text = "Installed Version: $displayVersion",
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 12.sp
                             )

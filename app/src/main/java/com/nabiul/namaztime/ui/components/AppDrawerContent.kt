@@ -41,11 +41,12 @@ fun AppDrawerContent(
     onNavigateToSettings: () -> Unit,
     onOpenAboutDeveloper: () -> Unit,
     onCheckForUpdates: () -> Unit = {},
-    versionName: String = "1.2.6",
+    versionName: String = "v56",
     onCloseDrawer: () -> Unit
 ) {
     val context = LocalContext.current
     val currentTheme = ThemeManager.currentTheme
+    val displayVersion = if (versionName.startsWith("v", ignoreCase = true)) versionName else "v$versionName"
 
     ModalDrawerSheet(
         drawerContainerColor = DarkBackground,
@@ -228,7 +229,7 @@ fun AppDrawerContent(
                 )
 
                 Text(
-                    text = "Version v$versionName • Native Android",
+                    text = "Version $displayVersion • Native Android",
                     color = Color(0xFF6B7280),
                     fontSize = 11.sp,
                     modifier = Modifier.padding(horizontal = 12.dp)

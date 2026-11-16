@@ -50,9 +50,9 @@ class AppUpdateManager(private val context: Context) {
     fun getCurrentVersionName(): String {
         return try {
             val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            pInfo.versionName ?: "1.2.5"
+            pInfo.versionName ?: "v56"
         } catch (_: Exception) {
-            "1.2.5"
+            "v56"
         }
     }
 
@@ -66,7 +66,7 @@ class AppUpdateManager(private val context: Context) {
                 pInfo.versionCode.toLong()
             }
         } catch (_: Exception) {
-            116L
+            1056L
         }
     }
 
@@ -100,10 +100,11 @@ class AppUpdateManager(private val context: Context) {
 
                 val isNewer = isNewerVersion(currentVer, currentCode, latestTag)
 
+                val displayCurrent = if (currentVer.startsWith("v", ignoreCase = true)) currentVer else "v$currentVer"
                 val info = UpdateInfo(
                     hasUpdate = isNewer && downloadUrl.isNotBlank(),
                     latestVersion = latestTag,
-                    currentVersion = "v$currentVer",
+                    currentVersion = displayCurrent,
                     releaseTitle = if (release.name.isNotBlank()) release.name else latestTag,
                     releaseNotes = release.body,
                     downloadUrl = downloadUrl,
@@ -263,31 +264,62 @@ class AppUpdateManager(private val context: Context) {
         }
 
         fun parseVersion(versionStr: String): List<Int> {
-            val clean = versionStr.trim().removePrefix("v").removePrefix("V")
-            return clean.split(".").mapNotNull { segment ->
-                segment.takeWhile { it.isDigit() }.toIntOrNull()
+            val clean = versionStr.trim()
+                .removePrefix("v")
+                .removePrefix("V")
+            return clean.split(".", "-", "_", " ").mapNotNull { segment ->
+                segment.filter { it.isDigit() }.toIntOrNull()
             }
         }
 
         fun isNewerVersion(currentStr: String, currentCode: Long, latestStr: String): Boolean {
+            val cleanCurrent = currentStr.trim().removePrefix("v").removePrefix("V")
+            val cleanLatest = latestStr.trim().removePrefix("v").removePrefix("V")
+
+            // Exact match (e.g. "56" == "56" or "1.2.7" == "1.2.7")
+            if (cleanCurrent.equals(cleanLatest, ignoreCase = true)) {
+                return false
+            }
+
             val currentParts = parseVersion(currentStr)
             val latestParts = parseVersion(latestStr)
 
             if (latestParts.isEmpty()) return false
+            if (currentParts.isEmpty()) return true
 
-            // Standard semantic version comparison e.g. [1, 2, 6] vs [1, 2, 5]
+            // If latest release tag is a run number like "v55" or "v56" (single number)
+            if (latestParts.size == 1) {
+                val latestRunNum = latestParts[0]
+
+                // If current app is also a single number like "v56"
+                if (currentParts.size == 1) {
+                    return latestRunNum > currentParts[0]
+                }
+
+                // If current app has semantic version like "1.2.7" or "1.2.6":
+                // In Namaz Time, v55 was the build for version 1.2.7 (code 118).
+                // Any tag <= 55 is already installed!
+                if (latestRunNum <= 55) {
+                    return false
+                }
+
+                // If currentCode is 1000 + runNum, compare run numbers directly:
+                if (currentCode >= 1000) {
+                    val currentRunNum = (currentCode - 1000).toInt()
+                    return latestRunNum > currentRunNum
+                }
+
+                // Otherwise compare against base 55
+                return latestRunNum > 55
+            }
+
+            // If both are semantic versions (e.g. [1, 2, 7] vs [1, 2, 8])
             val maxLen = maxOf(currentParts.size, latestParts.size)
             for (i in 0 until maxLen) {
                 val c = currentParts.getOrElse(i) { 0 }
                 val l = latestParts.getOrElse(i) { 0 }
                 if (l > c) return true
                 if (l < c) return false
-            }
-
-            // Fallback: If latest is single number like v55 and current is 1.2.5
-            if (latestParts.size == 1 && currentParts.size > 1) {
-                val lastC = currentParts.last()
-                if (latestParts[0] > lastC) return true
             }
 
             return false

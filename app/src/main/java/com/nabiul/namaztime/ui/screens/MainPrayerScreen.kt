@@ -34,7 +34,7 @@ fun MainPrayerScreen(
     onNavigateToTasbeeh: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onCheckForUpdates: () -> Unit = {},
-    versionName: String = "1.2.6",
+    versionName: String = "v56",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current

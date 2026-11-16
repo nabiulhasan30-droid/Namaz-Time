@@ -12,8 +12,9 @@ android {
         applicationId = "com.nabiul.namaztime"
         minSdk = 26
         targetSdk = 35
-        versionCode = 118
-        versionName = "1.2.7"
+        val runNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 56
+        versionCode = 1000 + runNum
+        versionName = "v$runNum"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
