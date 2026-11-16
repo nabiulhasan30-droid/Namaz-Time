@@ -16,7 +16,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class FirestoreSyncEngine(
-    private val defaultProjectId: String = "namaz-time-app"
+    private val defaultProjectId: String = "promptedge-27e7a"
 ) {
 
     private val gson = Gson()
@@ -26,8 +26,16 @@ class FirestoreSyncEngine(
         private const val COLLECTION_NAME = "daily_teachings"
     }
 
+    private fun resolveProjectId(projectId: String): String {
+        val pid = projectId.trim()
+        if (pid.isBlank() || pid.equals("namaz-time-app", ignoreCase = true)) {
+            return defaultProjectId
+        }
+        return pid
+    }
+
     private fun getBaseUrl(projectId: String): String {
-        val pid = projectId.ifBlank { defaultProjectId }
+        val pid = resolveProjectId(projectId)
         return "https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/$COLLECTION_NAME"
     }
 
@@ -167,7 +175,7 @@ class FirestoreSyncEngine(
         withContext(Dispatchers.IO) {
             var connection: HttpURLConnection? = null
             try {
-                val pid = projectId.ifBlank { defaultProjectId }
+                val pid = resolveProjectId(projectId)
                 val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_config/calendar_settings")
                 connection = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
@@ -213,7 +221,7 @@ class FirestoreSyncEngine(
     ): Result<Boolean> = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
         try {
-            val pid = projectId.ifBlank { defaultProjectId }
+            val pid = resolveProjectId(projectId)
             val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_config/calendar_settings")
 
             connection = (url.openConnection() as HttpURLConnection).apply {

@@ -19,7 +19,7 @@ class AdminAuthManager(context: Context) {
         const val DEFAULT_EMAIL = "nabiulwap@gmail.com"
         const val DEFAULT_PASSWORD = "admin123"
         const val DEFAULT_NAME = "নবীউল হাসান"
-        const val DEFAULT_FIREBASE_PROJECT = "namaz-time-app"
+        const val DEFAULT_FIREBASE_PROJECT = "promptedge-27e7a"
     }
 
     fun isLoggedIn(): Boolean {
@@ -39,7 +39,12 @@ class AdminAuthManager(context: Context) {
     }
 
     fun getFirebaseProjectId(): String {
-        return prefs.getString(KEY_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_PROJECT) ?: DEFAULT_FIREBASE_PROJECT
+        val saved = prefs.getString(KEY_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_PROJECT) ?: DEFAULT_FIREBASE_PROJECT
+        if (saved.isBlank() || saved.equals("namaz-time-app", ignoreCase = true)) {
+            prefs.edit().putString(KEY_FIREBASE_PROJECT_ID, DEFAULT_FIREBASE_PROJECT).apply()
+            return DEFAULT_FIREBASE_PROJECT
+        }
+        return saved
     }
 
     fun login(emailInput: String, passwordInput: String): Boolean {
