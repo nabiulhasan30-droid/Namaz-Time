@@ -58,6 +58,29 @@ class CalendarConfigManager private constructor(private val context: Context) {
         return _configState.value.adjustmentDays
     }
 
+    fun getLastUpdated(): Long {
+        return _configState.value.lastUpdated
+    }
+
+    /**
+     * Applies cloud adjustment immediately to local state so UI updates within 1 second.
+     */
+    fun applyCloudAdjustment(adjustmentDays: Int, lastUpdated: Long = System.currentTimeMillis()) {
+        if (_configState.value.adjustmentDays == adjustmentDays && _configState.value.lastUpdated >= lastUpdated) {
+            return
+        }
+        val updatedConfig = _configState.value.copy(
+            adjustmentDays = adjustmentDays,
+            lastUpdated = lastUpdated
+        )
+        prefs.edit()
+            .putInt(KEY_HIJRI_ADJUSTMENT, adjustmentDays)
+            .putLong(KEY_LAST_UPDATED, lastUpdated)
+            .apply()
+
+        _configState.value = updatedConfig
+    }
+
     suspend fun updateHijriAdjustment(
         adjustmentDays: Int,
         updatedBy: String = "নবীউল হাসান",
@@ -97,7 +120,7 @@ class CalendarConfigManager private constructor(private val context: Context) {
 
     suspend fun syncFromCloud(projectId: String): Result<HijriConfig> = withContext(Dispatchers.IO) {
         if (projectId.isBlank()) {
-            return@withContext Result.failure(Exception("Firebase Project ID নির্ধারিত নয়"))
+            return@withContext Result.failure(Exception("Firebase Project ID not set"))
         }
 
         try {
@@ -117,7 +140,7 @@ class CalendarConfigManager private constructor(private val context: Context) {
                     return@withContext Result.success(cloudConfig)
                 }
             }
-            Result.failure(result.exceptionOrNull() ?: Exception("ক্লাউড থেকে কনফিগ পাওয়া যায়নি"))
+            Result.failure(result.exceptionOrNull() ?: Exception("Config not found in cloud"))
         } catch (e: Exception) {
             Log.e(TAG, "Error syncing calendar config from Firestore", e)
             Result.failure(e)

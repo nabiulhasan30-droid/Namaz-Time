@@ -71,7 +71,7 @@ fun DailyLearningScreen(
         AdminLoginDialog(
             initialEmail = "",
             onDismiss = { showAdminLoginDialog = false },
-            onLogin = { email, pass -> viewModel.loginAdmin(email, pass) },
+            onLogin = { email, pass -> viewModel.loginAdminSuspend(email, pass) },
             onLoginSuccess = {
                 showAdminLoginDialog = false
                 onNavigateToAdminDashboard()

@@ -45,6 +45,7 @@ fun AdminDashboardScreen(
 ) {
     val context = LocalContext.current
     val currentTheme = ThemeManager.currentTheme
+    val coroutineScope = rememberCoroutineScope()
 
     val posts by viewModel.posts.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
@@ -327,12 +328,14 @@ fun AdminDashboardScreen(
                             error = "Passwords do not match!"
                             return@Button
                         }
-                        val success = viewModel.changeAdminPasswordWithMaster(trimmedMaster, newPass)
-                        if (success) {
-                            Toast.makeText(context, "Admin password changed successfully!", Toast.LENGTH_SHORT).show()
-                            showPasswordChangeDialog = false
-                        } else {
-                            error = "Master password incorrect or change failed!"
+                        coroutineScope.launch {
+                            val success = viewModel.changeAdminPasswordWithMaster(trimmedMaster, newPass)
+                            if (success) {
+                                Toast.makeText(context, "Admin password updated & synced to cloud!", Toast.LENGTH_SHORT).show()
+                                showPasswordChangeDialog = false
+                            } else {
+                                error = "Master password incorrect or change failed!"
+                            }
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary)

@@ -83,6 +83,21 @@ class DailyLearningViewModel(application: Application) : AndroidViewModel(applic
         return success
     }
 
+    suspend fun loginAdminSuspend(email: String, pass: String): Boolean {
+        val projectId = authManager.getFirebaseProjectId()
+        val success = authManager.verifyAndLoginOnline(email, pass, projectId)
+        _isAdminLoggedIn.value = success
+        return success
+    }
+
+    fun syncAdminCredentials(onComplete: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val projectId = authManager.getFirebaseProjectId()
+            val result = authManager.syncFromCloud(projectId)
+            onComplete(result.isSuccess)
+        }
+    }
+
     fun logoutAdmin() {
         authManager.logout()
         _isAdminLoggedIn.value = false
@@ -92,8 +107,9 @@ class DailyLearningViewModel(application: Application) : AndroidViewModel(applic
         authManager.changePassword(newPass)
     }
 
-    fun changeAdminPasswordWithMaster(masterPass: String, newPass: String): Boolean {
-        return authManager.changePasswordWithMaster(masterPass, newPass)
+    suspend fun changeAdminPasswordWithMaster(masterPass: String, newPass: String): Boolean {
+        val projectId = authManager.getFirebaseProjectId()
+        return authManager.changePasswordWithMasterAsync(masterPass, newPass, projectId)
     }
 
     fun updateFirebaseProjectId(projectId: String) {

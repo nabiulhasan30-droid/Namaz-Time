@@ -7,8 +7,11 @@ import com.nabiul.namaztime.data.auth.AdminAuthManager
 import com.nabiul.namaztime.data.config.CalendarConfigManager
 import com.nabiul.namaztime.data.model.AlarmMode
 import com.nabiul.namaztime.data.model.DayPrayerSchedule
+import com.nabiul.namaztime.data.remote.FirestoreSyncEngine
+import com.nabiul.namaztime.data.repository.DailyLearningRepository
 import com.nabiul.namaztime.data.repository.PrayerRepository
 import com.nabiul.namaztime.util.BengaliFormatter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,20 +37,69 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     val alarmModes: StateFlow<Map<String, AlarmMode>> = _alarmModes.asStateFlow()
 
     private val calendarConfigManager = CalendarConfigManager.getInstance(application)
+    private val dailyLearningRepository = DailyLearningRepository.getInstance(application)
     private val adminAuthManager = AdminAuthManager(application)
+    private val firestoreEngine = FirestoreSyncEngine()
 
     init {
         startLiveTicker()
-        syncCalendarConfigFromCloud()
+        startRealtimeCloudSync()
     }
 
-    private fun syncCalendarConfigFromCloud() {
-        viewModelScope.launch {
+    /**
+     * Continuous 1-second background sync loop:
+     * Listens to Firestore sync_state heartbeat every 1 second.
+     * When any other phone adjusts the date or publishes/edits a post,
+     * this phone automatically updates its local state and UI within 1 second.
+     */
+    private fun startRealtimeCloudSync() {
+        viewModelScope.launch(Dispatchers.IO) {
+            var lastSyncedCalendarTime = calendarConfigManager.getLastUpdated()
+            var lastSyncedPostsTime = dailyLearningRepository.getLastSyncedPostsTimestamp()
+            var lastSyncedAdminTime = adminAuthManager.getLastUpdated()
+
+            // Initial immediate cloud synchronization on launch
             try {
                 val projectId = adminAuthManager.getFirebaseProjectId()
                 calendarConfigManager.syncFromCloud(projectId)
-            } catch (e: Exception) {
-                // Silently fallback to cached local config
+                dailyLearningRepository.syncFromCloud(projectId)
+                adminAuthManager.syncFromCloud(projectId)
+            } catch (_: Exception) {}
+
+            while (isActive) {
+                try {
+                    val projectId = adminAuthManager.getFirebaseProjectId()
+                    val result = firestoreEngine.fetchSyncState(projectId)
+                    if (result.isSuccess) {
+                        val state = result.getOrNull()
+                        if (state != null) {
+                            // 1. Instant Hijri Date Adjustment (within 1 second)
+                            if (state.calendarLastUpdated > lastSyncedCalendarTime ||
+                                state.calendarAdjustment != calendarConfigManager.getHijriAdjustment()) {
+                                lastSyncedCalendarTime = state.calendarLastUpdated
+                                calendarConfigManager.applyCloudAdjustment(
+                                    adjustmentDays = state.calendarAdjustment,
+                                    lastUpdated = state.calendarLastUpdated
+                                )
+                            }
+
+                            // 2. Instant Daily Learning Posts Sync (within 1 second)
+                            if (state.postsLastUpdated > lastSyncedPostsTime) {
+                                lastSyncedPostsTime = state.postsLastUpdated
+                                dailyLearningRepository.syncFromCloud(projectId)
+                            }
+
+                            // 3. Instant Universal Admin Auth Sync (within 1 second)
+                            if (state.adminLastUpdated > lastSyncedAdminTime) {
+                                lastSyncedAdminTime = state.adminLastUpdated
+                                adminAuthManager.syncFromCloud(projectId)
+                            }
+                        }
+                    }
+                } catch (_: Exception) {
+                    // Ignore transient network dips and continue real-time heartbeat
+                }
+                delay(1000) // 1-second interval
             }
         }
     }

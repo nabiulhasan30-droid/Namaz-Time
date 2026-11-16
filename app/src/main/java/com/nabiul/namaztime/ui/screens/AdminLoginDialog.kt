@@ -27,27 +27,57 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
+import kotlinx.coroutines.launch
 
 @Composable
 fun AdminLoginDialog(
     initialEmail: String = "",
     onDismiss: () -> Unit,
-    onLogin: (email: String, password: String) -> Boolean,
+    onLogin: suspend (emailOrUsername: String, password: String) -> Boolean,
     onLoginSuccess: () -> Unit
 ) {
     val context = LocalContext.current
     val currentTheme = ThemeManager.currentTheme
+    val coroutineScope = rememberCoroutineScope()
 
     var email by remember { mutableStateOf(initialEmail) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isLoggingIn by remember { mutableStateOf(false) }
+
+    fun performLogin() {
+        if (isLoggingIn) return
+        val cleanEmail = email.trim()
+        val cleanPass = password.trim()
+        if (cleanEmail.isBlank() || cleanPass.isBlank()) {
+            errorMessage = "Both username/email and password are required!"
+            return
+        }
+
+        coroutineScope.launch {
+            isLoggingIn = true
+            errorMessage = null
+            try {
+                val success = onLogin(cleanEmail, cleanPass)
+                if (success) {
+                    Toast.makeText(context, "Admin login successful!", Toast.LENGTH_SHORT).show()
+                    onLoginSuccess()
+                } else {
+                    errorMessage = "Invalid username or password! Please check and try again."
+                }
+            } catch (e: Exception) {
+                errorMessage = "Login failed: ${e.localizedMessage ?: "Network error"}"
+            } finally {
+                isLoggingIn = false
+            }
+        }
+    }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isLoggingIn) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
@@ -92,7 +122,7 @@ fun AdminLoginDialog(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Secure access for post & content management",
+                        text = "Universal access across any phone",
                         color = Color(0xFF9CA3AF),
                         fontSize = 12.sp
                     )
@@ -124,8 +154,8 @@ fun AdminLoginDialog(
                         email = it
                         errorMessage = null
                     },
-                    label = { Text("Admin Username or Email") },
-                    placeholder = { Text("Enter username or email...") },
+                    label = { Text("Admin Username / Email / Phone") },
+                    placeholder = { Text("e.g. admin, nabiul, email or phone...") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Email,
@@ -134,6 +164,7 @@ fun AdminLoginDialog(
                         )
                     },
                     singleLine = true,
+                    enabled = !isLoggingIn,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
@@ -176,19 +207,13 @@ fun AdminLoginDialog(
                     },
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     singleLine = true,
+                    enabled = !isLoggingIn,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
-                        onDone = {
-                            val success = onLogin(email, password)
-                            if (success) {
-                                onLoginSuccess()
-                            } else {
-                                errorMessage = "Invalid username or password! Please check and try again."
-                            }
-                        }
+                        onDone = { performLogin() }
                     ),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -204,19 +229,8 @@ fun AdminLoginDialog(
 
                 // Login Button
                 Button(
-                    onClick = {
-                        if (email.isBlank() || password.isBlank()) {
-                            errorMessage = "Both username/email and password are required!"
-                            return@Button
-                        }
-                        val success = onLogin(email, password)
-                        if (success) {
-                            Toast.makeText(context, "Admin login successful!", Toast.LENGTH_SHORT).show()
-                            onLoginSuccess()
-                        } else {
-                            errorMessage = "Invalid username or password! Please check and try again."
-                        }
-                    },
+                    onClick = { performLogin() },
+                    enabled = !isLoggingIn,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -226,22 +240,37 @@ fun AdminLoginDialog(
                         contentColor = Color.Black
                     )
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Login,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Login",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    if (isLoggingIn) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = Color.Black,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Verifying...",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Login,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Login",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 // Close Button
                 TextButton(
                     onClick = onDismiss,
+                    enabled = !isLoggingIn,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(

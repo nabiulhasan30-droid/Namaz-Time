@@ -33,6 +33,15 @@ class DailyLearningRepository private constructor(private val context: Context) 
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
 
+    @Volatile
+    private var lastSyncedPostsTimestamp: Long = 0L
+
+    fun getLastSyncedPostsTimestamp(): Long = lastSyncedPostsTimestamp
+
+    fun setLastSyncedPostsTimestamp(ts: Long) {
+        lastSyncedPostsTimestamp = ts
+    }
+
     init {
         loadFavorites()
         loadLocalPosts()
@@ -199,16 +208,13 @@ class DailyLearningRepository private constructor(private val context: Context) 
             if (result.isSuccess) {
                 val cloudPosts = result.getOrNull() ?: emptyList()
                 if (cloudPosts.isNotEmpty()) {
-                    // Merge cloud posts with local posts
-                    val mergedMap = _postsState.value.associateBy { it.id }.toMutableMap()
-                    for (cp in cloudPosts) {
-                        mergedMap[cp.id] = cp
-                    }
-                    val mergedList = mergedMap.values.sortedByDescending { it.timestamp }
-                    _postsState.value = mergedList
-                    persistPostsLocally(mergedList)
+                    val sortedList = cloudPosts.sortedByDescending { it.timestamp }
+                    _postsState.value = sortedList
+                    persistPostsLocally(sortedList)
+                    lastSyncedPostsTimestamp = System.currentTimeMillis()
                     Result.success(cloudPosts.size)
                 } else {
+                    lastSyncedPostsTimestamp = System.currentTimeMillis()
                     Result.success(0)
                 }
             } else {
