@@ -33,6 +33,7 @@ import com.nabiul.namaztime.ui.theme.ThemeManager
 @Composable
 fun AppDrawerContent(
     onNavigateToHome: () -> Unit,
+    onNavigateToDailyLearning: () -> Unit = {},
     onOpenAnnualCalendar: () -> Unit,
     onNavigateToQibla: () -> Unit,
     onNavigateToTasbeeh: () -> Unit,
@@ -116,6 +117,17 @@ fun AppDrawerContent(
                     onClick = {
                         onCloseDrawer()
                         onNavigateToHome()
+                    }
+                )
+
+                DrawerMenuItem(
+                    icon = Icons.Default.AutoStories,
+                    title = "প্রতিদিনের শিক্ষা",
+                    subtitle = "কুরআন, হাদিস ও ইসলামী ব্লগ",
+                    tint = currentTheme.primary,
+                    onClick = {
+                        onCloseDrawer()
+                        onNavigateToDailyLearning()
                     }
                 )
 

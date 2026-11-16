@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun MainPrayerScreen(
     viewModel: PrayerViewModel,
+    onNavigateToDailyLearning: () -> Unit = {},
     onNavigateToQibla: () -> Unit = {},
     onNavigateToTasbeeh: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
@@ -63,6 +64,7 @@ fun MainPrayerScreen(
                 onNavigateToHome = {
                     coroutineScope.launch { drawerState.close() }
                 },
+                onNavigateToDailyLearning = onNavigateToDailyLearning,
                 onOpenAnnualCalendar = {
                     showAnnualCalendar = true
                 },
@@ -196,6 +198,14 @@ fun MainPrayerScreen(
                                 nextPrayerName = curSchedule.nextPrayer?.nameBn ?: "পরবর্তী",
                                 remainingMillis = curSchedule.remainingMillisToNext,
                                 progressFraction = curSchedule.elapsedFractionOfActive
+                            )
+                        }
+
+                        // "প্রতিদিনের শিক্ষা" Daily Learning Feature Banner Button
+                        item {
+                            DailyLearningHeroBanner(
+                                onClick = onNavigateToDailyLearning,
+                                modifier = Modifier.padding(vertical = 4.dp)
                             )
                         }
 
