@@ -35,7 +35,7 @@ import java.util.UUID
 @Composable
 fun AdminPostEditorDialog(
     initialPost: DailyTeachingPost? = null,
-    defaultAuthorName: String = "নবীউল হাসান",
+    defaultAuthorName: String = "Admin",
     onDismiss: () -> Unit,
     onSavePost: (DailyTeachingPost) -> Unit
 ) {

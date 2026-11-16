@@ -48,6 +48,16 @@ fun TeachingDetailDialog(
     val categoryColor = Color(category.badgeColorHex)
 
     var isLargeText by remember { mutableStateOf(false) }
+    var showFullScreenReader by remember { mutableStateOf(false) }
+
+    if (showFullScreenReader) {
+        FullScreenReaderDialog(
+            post = post,
+            isFavorite = isFavorite,
+            onToggleFavorite = onToggleFavorite,
+            onDismiss = { showFullScreenReader = false }
+        )
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -92,6 +102,15 @@ fun TeachingDetailDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        // Full Screen Reading Button (Adobe Reader style)
+                        IconButton(onClick = { showFullScreenReader = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Fullscreen,
+                                contentDescription = "Full Screen Reader",
+                                tint = Color(0xFF2563EB)
+                            )
+                        }
+
                         // Text Size Toggle
                         IconButton(onClick = { isLargeText = !isLargeText }) {
                             Icon(
@@ -148,15 +167,16 @@ fun TeachingDetailDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Person,
+                            imageVector = Icons.Default.AdminPanelSettings,
                             contentDescription = null,
                             tint = Color(0xFF2563EB),
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "${post.authorName} (${post.authorRole})",
+                            text = "Posted by: Admin",
                             color = Color(0xFF475569),
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = "•",
@@ -361,7 +381,7 @@ private fun buildPostShareText(post: DailyTeachingPost): String {
     if (post.reference.isNotBlank()) {
         sb.append("Reference: ${post.reference}\n")
     }
-    sb.append("— Author: ${post.authorName}\n")
+    sb.append("— Posted by: Admin\n")
     sb.append("\n(Namaz Time - Daily Islamic Learning)")
     return sb.toString()
 }

@@ -549,7 +549,7 @@ class FirestoreSyncEngine(
             bengaliText = getString("bengaliText"),
             explanation = getString("explanation"),
             reference = getString("reference"),
-            authorName = getString("authorName", "নবীউল হাসান"),
+            authorName = getString("authorName", "Admin"),
             authorRole = getString("authorRole", "অ্যাডমিন"),
             dateBn = getString("dateBn"),
             timestamp = getLong("timestamp", System.currentTimeMillis()),

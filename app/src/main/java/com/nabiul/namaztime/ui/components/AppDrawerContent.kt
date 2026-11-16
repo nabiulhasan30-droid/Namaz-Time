@@ -193,9 +193,9 @@ fun AppDrawerContent(
                 DrawerMenuItem(
                     icon = Icons.Default.SupervisorAccount,
                     title = "About Admins",
-                    subtitle = "Monoar Rahaman & Nabiul Hasan",
+                    subtitle = "Nabiul Hasan & Monoar Rahaman",
                     tint = currentTheme.primary,
-                    avatarRes = R.drawable.admin_monoar,
+                    avatarRes = R.drawable.admin_nabiul,
                     onClick = {
                         onCloseDrawer()
                         onOpenAboutAdmins()

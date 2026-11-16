@@ -305,8 +305,8 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.admin_monoar),
-                                contentDescription = "Monoar Rahaman",
+                                painter = painterResource(id = R.drawable.admin_nabiul),
+                                contentDescription = "Nabiul Hasan",
                                 modifier = Modifier
                                     .size(46.dp)
                                     .clip(CircleShape)
@@ -315,13 +315,13 @@ fun SettingsScreen(
                             )
                             Column {
                                 Text(
-                                    text = "Hefez Mau. Monoar Rahaman",
+                                    text = "Hafez Mau. Nabiul Hasan",
                                     color = currentTheme.primary,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Admin • 7872115887",
+                                    text = "(App Developer & Admin)",
                                     color = Color.White,
                                     fontSize = 12.sp
                                 )

@@ -53,7 +53,19 @@ fun DailyLearningScreen(
 
     var showSearchField by remember { mutableStateOf(false) }
     var selectedPostForDetail by remember { mutableStateOf<DailyTeachingPost?>(null) }
+    var fullScreenPost by remember { mutableStateOf<DailyTeachingPost?>(null) }
     var showAdminLoginDialog by remember { mutableStateOf(false) }
+
+    // Full Screen Adobe Reader Dialog
+    if (fullScreenPost != null) {
+        val activePost = fullScreenPost!!
+        FullScreenReaderDialog(
+            post = activePost,
+            isFavorite = favoriteIds.contains(activePost.id),
+            onToggleFavorite = { viewModel.toggleFavorite(activePost.id) },
+            onDismiss = { fullScreenPost = null }
+        )
+    }
 
     // Detail Dialog
     if (selectedPostForDetail != null) {
@@ -272,7 +284,8 @@ fun DailyLearningScreen(
                     item {
                         FeaturedPostCard(
                             post = featuredPost!!,
-                            onClick = { selectedPostForDetail = featuredPost }
+                            onClick = { selectedPostForDetail = featuredPost },
+                            onOpenFullScreen = { fullScreenPost = featuredPost }
                         )
                     }
                 }
@@ -311,7 +324,8 @@ fun DailyLearningScreen(
                             post = post,
                             isFavorite = favoriteIds.contains(post.id),
                             onToggleFavorite = { viewModel.toggleFavorite(post.id) },
-                            onClick = { selectedPostForDetail = post }
+                            onClick = { selectedPostForDetail = post },
+                            onOpenFullScreen = { fullScreenPost = post }
                         )
                     }
                 }
@@ -323,7 +337,8 @@ fun DailyLearningScreen(
 @Composable
 private fun FeaturedPostCard(
     post: DailyTeachingPost,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onOpenFullScreen: () -> Unit = {}
 ) {
     val category = TeachingCategory.fromId(post.categoryId)
     val categoryColor = Color(category.badgeColorHex)
@@ -428,17 +443,35 @@ private fun FeaturedPostCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Author: ${post.authorName}",
+                    text = "Posted by: Admin",
                     color = Color(0xFF64748B),
-                    fontSize = 11.5.sp
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
 
-                Text(
-                    text = "Read More →",
-                    color = Color(0xFF0F172A),
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    IconButton(
+                        onClick = onOpenFullScreen,
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Fullscreen,
+                            contentDescription = "Full Screen Reader",
+                            tint = Color(0xFF2563EB),
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+
+                    Text(
+                        text = "Read More →",
+                        color = Color(0xFF0F172A),
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
@@ -449,7 +482,8 @@ private fun BlogPostCard(
     post: DailyTeachingPost,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onOpenFullScreen: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val category = TeachingCategory.fromId(post.categoryId)
@@ -531,15 +565,29 @@ private fun BlogPostCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Author: ${post.authorName}",
+                    text = "Posted by: Admin",
                     color = Color(0xFF64748B),
-                    fontSize = 11.sp
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
+                    // Full Screen Reader Button (Adobe Reader style)
+                    IconButton(
+                        onClick = onOpenFullScreen,
+                        modifier = Modifier.size(30.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Fullscreen,
+                            contentDescription = "Full Screen Reader",
+                            tint = Color(0xFF2563EB),
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+
                     // Bookmark
                     IconButton(
                         onClick = onToggleFavorite,
@@ -559,7 +607,7 @@ private fun BlogPostCard(
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_SUBJECT, post.title)
-                                val text = "✨ ${post.title} ✨\n\n${post.bengaliText}\n\n— ${post.authorName}"
+                                val text = "✨ ${post.title} ✨\n\n${post.bengaliText}\n\n— Posted by: Admin"
                                 putExtra(Intent.EXTRA_TEXT, text)
                             }
                             context.startActivity(Intent.createChooser(shareIntent, "Share Post"))

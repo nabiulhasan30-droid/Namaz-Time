@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -125,13 +123,13 @@ fun AboutAdminsDialog(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // ==========================================
-                    // 1. Admin: Hefez Mau. Monoar Rahaman
+                    // 1. First Profile: Hafez Mau. Nabiul Hasan (App Developer & Admin)
                     // ==========================================
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = CardBackground),
                         shape = RoundedCornerShape(18.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.2.dp, currentTheme.primary.copy(alpha = 0.5f))
+                        border = androidx.compose.foundation.BorderStroke(1.2.dp, currentTheme.primary.copy(alpha = 0.6f))
                     ) {
                         Column(
                             modifier = Modifier
@@ -148,8 +146,8 @@ fun AboutAdminsDialog(
                                     .border(3.dp, currentTheme.primary, CircleShape)
                             ) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.admin_monoar),
-                                    contentDescription = "Hefez Mau. Monoar Rahaman",
+                                    painter = painterResource(id = R.drawable.admin_nabiul),
+                                    contentDescription = "Hafez Mau. Nabiul Hasan",
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
@@ -157,7 +155,90 @@ fun AboutAdminsDialog(
 
                             // Name
                             Text(
-                                text = "Hefez Mau. Monoar Rahaman",
+                                text = "Hafez Mau. Nabiul Hasan",
+                                color = Color.White,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+
+                            // Subtitle: (App Developer & Admin)
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = currentTheme.primary.copy(alpha = 0.18f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.6f))
+                            ) {
+                                Text(
+                                    text = "(App Developer & Admin)",
+                                    color = currentTheme.primary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                                )
+                            }
+
+                            // Email Only (Phone number removed as requested)
+                            Button(
+                                onClick = {
+                                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:nabiulwap@gmail.com"))
+                                    context.startActivity(intent)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(vertical = 10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Email,
+                                    contentDescription = null,
+                                    tint = Color.Black,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "nabiulwap@gmail.com",
+                                    color = Color.Black,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+
+                    // ==========================================
+                    // 2. Second Profile: Hefez Monoar Rahaman (Admin)
+                    // ==========================================
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = CardBackground),
+                        shape = RoundedCornerShape(18.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.2.dp, currentTheme.secondary.copy(alpha = 0.5f))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            // Photo
+                            Box(
+                                modifier = Modifier
+                                    .size(105.dp)
+                                    .clip(CircleShape)
+                                    .border(3.dp, currentTheme.secondary, CircleShape)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.admin_monoar),
+                                    contentDescription = "Hefez Monoar Rahaman",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+
+                            // Name
+                            Text(
+                                text = "Hefez Monoar Rahaman",
                                 color = Color.White,
                                 fontSize = 19.sp,
                                 fontWeight = FontWeight.Bold,
@@ -167,19 +248,19 @@ fun AboutAdminsDialog(
                             // Role Badge
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = currentTheme.primary.copy(alpha = 0.2f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.6f))
+                                color = currentTheme.secondary.copy(alpha = 0.2f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.secondary.copy(alpha = 0.6f))
                             ) {
                                 Text(
                                     text = "Admin",
-                                    color = currentTheme.primary,
+                                    color = currentTheme.secondary,
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
                                 )
                             }
 
-                            // Phone & Contact Actions
+                            // Phone & WhatsApp Actions
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -191,7 +272,7 @@ fun AboutAdminsDialog(
                                         context.startActivity(intent)
                                     },
                                     modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
+                                    colors = ButtonDefaults.buttonColors(containerColor = currentTheme.secondary),
                                     shape = RoundedCornerShape(10.dp),
                                     contentPadding = PaddingValues(vertical = 8.dp)
                                 ) {
@@ -237,121 +318,32 @@ fun AboutAdminsDialog(
                                     )
                                 }
                             }
-                        }
-                    }
 
-                    // ==========================================
-                    // 2. Admin & Developer: Hafez Mau. Nabiul Hasan
-                    // ==========================================
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = CardBackground),
-                        shape = RoundedCornerShape(18.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.2.dp, currentTheme.secondary.copy(alpha = 0.5f))
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            // Photo
-                            Box(
-                                modifier = Modifier
-                                    .size(105.dp)
-                                    .clip(CircleShape)
-                                    .border(3.dp, currentTheme.secondary, CircleShape)
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.admin_nabiul),
-                                    contentDescription = "Hafez Mau. Nabiul Hasan",
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-
-                            // Name & Title
-                            Text(
-                                text = "Hafez Mau. Nabiul Hasan",
-                                color = Color.White,
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-
-                            // Role Badge
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = currentTheme.secondary.copy(alpha = 0.2f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.secondary.copy(alpha = 0.6f))
-                            ) {
-                                Text(
-                                    text = "Admin & Developer",
-                                    color = currentTheme.secondary,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                                )
-                            }
-
-                            // Contact Actions
-                            Row(
+                            // Email Button for Hefez Monoar Rahaman
+                            OutlinedButton(
+                                onClick = {
+                                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:monoarrahaman7872@gmail.com"))
+                                    context.startActivity(intent)
+                                },
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                shape = RoundedCornerShape(10.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF60A5FA)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF60A5FA)),
+                                contentPadding = PaddingValues(vertical = 8.dp)
                             ) {
-                                // Call Button
-                                Button(
-                                    onClick = {
-                                        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:9874818757"))
-                                        context.startActivity(intent)
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(containerColor = currentTheme.secondary),
-                                    shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(vertical = 8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Phone,
-                                        contentDescription = null,
-                                        tint = Color.Black,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "9874818757",
-                                        color = Color.Black,
-                                        fontSize = 13.5.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-
-                                // Email Button
-                                OutlinedButton(
-                                    onClick = {
-                                        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:nabiulwap@gmail.com"))
-                                        context.startActivity(intent)
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF60A5FA)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF60A5FA)),
-                                    contentPadding = PaddingValues(vertical = 8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Email,
-                                        contentDescription = null,
-                                        tint = Color(0xFF60A5FA),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "Email",
-                                        color = Color(0xFF60A5FA),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Default.Email,
+                                    contentDescription = null,
+                                    tint = Color(0xFF60A5FA),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "monoarrahaman7872@gmail.com",
+                                    color = Color(0xFF60A5FA),
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
                             }
                         }
                     }
@@ -425,7 +417,7 @@ fun AboutAdminsDialog(
                                         )
                                     }
                                     Text(
-                                        text = "অ্যাপ সংক্রান্ত যেকোনো তথ্য, সংশোধন, পরামর্শ বা বিস্তারিত আলোচনার জন্য আমাদের অ্যাডমিন হাফেজ মাওলানা মনোয়ার রহমান সাহেবের সাথে সরাসরি যোগাযোগ করুন।",
+                                        text = "অ্যাপ সংক্রান্ত যেকোনো তথ্য, সংশোধন, পরামর্শ বা বিস্তারিত আলোচনার জন্য আমাদের শ্রদ্ধেয় অ্যাডমিন হাফেজ মনোয়ার রহমান সাহেবের সাথে সরাসরি যোগাযোগ করুন।",
                                         color = Color(0xFFD1D5DB),
                                         fontSize = 12.5.sp,
                                         lineHeight = 18.sp
