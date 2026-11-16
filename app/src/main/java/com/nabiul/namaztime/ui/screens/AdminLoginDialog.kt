@@ -86,13 +86,13 @@ fun AdminLoginDialog(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "অ্যাডমিন প্যানেল লগইন",
+                        text = "Admin Panel Login",
                         color = Color.White,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "পোস্ট ও ক্যাটাগরি পরিচালনার সিকিউর অ্যাক্সেস",
+                        text = "Secure access for post & content management",
                         color = Color(0xFF9CA3AF),
                         fontSize = 12.sp
                     )
@@ -124,8 +124,8 @@ fun AdminLoginDialog(
                         email = it
                         errorMessage = null
                     },
-                    label = { Text("অ্যাডমিন ইউজারনেম বা ইমেল") },
-                    placeholder = { Text("ইউজারনেম বা ইমেল লিখুন...") },
+                    label = { Text("Admin Username or Email") },
+                    placeholder = { Text("Enter username or email...") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Email,
@@ -157,7 +157,7 @@ fun AdminLoginDialog(
                         password = it
                         errorMessage = null
                     },
-                    label = { Text("সিকিউরিটি পাসওয়ার্ড / পিন") },
+                    label = { Text("Security Password / PIN") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Lock,
@@ -169,7 +169,7 @@ fun AdminLoginDialog(
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
                                 imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                                contentDescription = if (passwordVisible) "পাসওয়ার্ড লুকান" else "পাসওয়ার্ড দেখুন",
+                                contentDescription = if (passwordVisible) "Hide password" else "Show password",
                                 tint = Color.Gray
                             )
                         }
@@ -186,7 +186,7 @@ fun AdminLoginDialog(
                             if (success) {
                                 onLoginSuccess()
                             } else {
-                                errorMessage = "ভুল ইমেল বা পাসওয়ার্ড! অনুগ্রহ করে সঠিক তথ্য দিন।"
+                                errorMessage = "Invalid username or password! Please check and try again."
                             }
                         }
                     ),
@@ -206,15 +206,15 @@ fun AdminLoginDialog(
                 Button(
                     onClick = {
                         if (email.isBlank() || password.isBlank()) {
-                            errorMessage = "ইমেল এবং পাসওয়ার্ড উভয়ই দেওয়া বাধ্যতামূলক!"
+                            errorMessage = "Both username/email and password are required!"
                             return@Button
                         }
                         val success = onLogin(email, password)
                         if (success) {
-                            Toast.makeText(context, "অ্যাডমিন লগইন সফল হয়েছে!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Admin login successful!", Toast.LENGTH_SHORT).show()
                             onLoginSuccess()
                         } else {
-                            errorMessage = "ভুল ইমেল বা পাসওয়ার্ড! অনুগ্রহ করে সঠিক তথ্য দিন।"
+                            errorMessage = "Invalid username or password! Please check and try again."
                         }
                     },
                     modifier = Modifier
@@ -233,7 +233,7 @@ fun AdminLoginDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "লগইন করুন",
+                        text = "Login",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -245,7 +245,7 @@ fun AdminLoginDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "বাতিল",
+                        text = "Cancel",
                         color = Color(0xFF9CA3AF),
                         fontSize = 14.sp
                     )

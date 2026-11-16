@@ -63,11 +63,11 @@ fun AppUpdateDialog(
             isDownloading = false
             result.onSuccess { file ->
                 downloadedFile = file
-                Toast.makeText(context, "✅ ডাউনলোড সম্পন্ন! ইনস্টলেশন শুরু হচ্ছে...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "✅ Download complete! Starting installation...", Toast.LENGTH_SHORT).show()
                 updateManager.installApk(file)
             }.onFailure { err ->
-                downloadError = err.localizedMessage ?: "ডাউনলোড ব্যর্থ হয়েছে"
-                Toast.makeText(context, "❌ ত্রুটি: ${err.message}", Toast.LENGTH_LONG).show()
+                downloadError = err.localizedMessage ?: "Download failed"
+                Toast.makeText(context, "❌ Error: ${err.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -115,7 +115,7 @@ fun AppUpdateDialog(
 
                     Column {
                         Text(
-                            "নতুন আপডেট উপলব্ধ! 🎉",
+                            "New Update Available! 🎉",
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp,
                             color = Color.White
@@ -145,7 +145,7 @@ fun AppUpdateDialog(
                 ) {
                     SuggestionChip(
                         onClick = {},
-                        label = { Text("সাইজ: ${AppUpdateManager.formatFileSize(updateInfo.fileSize)}", fontSize = 11.sp, color = Color(0xFFE5E7EB)) },
+                        label = { Text("Size: ${AppUpdateManager.formatFileSize(updateInfo.fileSize)}", fontSize = 11.sp, color = Color(0xFFE5E7EB)) },
                         icon = { Icon(Icons.Default.SdCard, null, tint = currentTheme.primary, modifier = Modifier.size(14.dp)) },
                         shape = RoundedCornerShape(8.dp),
                         colors = SuggestionChipDefaults.suggestionChipColors(
@@ -167,7 +167,7 @@ fun AppUpdateDialog(
 
                 // Release Notes Header
                 Text(
-                    "নতুন সংস্করণের পরিবর্তন (${updateInfo.latestVersion}):",
+                    "What's New in v${updateInfo.latestVersion}:",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = currentTheme.primary
@@ -192,7 +192,7 @@ fun AppUpdateDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         val rawNotes = updateInfo.releaseNotes.ifBlank {
-                            "• নামাজের সময়সূচি অপ্টিমাইজেশন ও বাগ ফিক্সিং।"
+                            "• Prayer time schedule optimization and bug fixes."
                         }
                         val lines = rawNotes.lines()
                         lines.forEach { rawLine ->
@@ -270,7 +270,7 @@ fun AppUpdateDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("আপডেট ডাউনলোড হচ্ছে...", fontSize = 11.5.sp, color = currentTheme.primary)
+                            Text("Downloading update...", fontSize = 11.5.sp, color = currentTheme.primary)
                             Text("$pct%", fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = currentTheme.primary)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
@@ -289,7 +289,7 @@ fun AppUpdateDialog(
 
                 if (downloadError != null) {
                     Text(
-                        "ত্রুটি: $downloadError",
+                        "Error: $downloadError",
                         fontSize = 11.sp,
                         color = Color(0xFFEF4444),
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -304,7 +304,7 @@ fun AppUpdateDialog(
                 ) {
                     if (!isDownloading) {
                         TextButton(onClick = onDismiss) {
-                            Text("পরে", color = Color(0xFF9CA3AF))
+                            Text("Later", color = Color(0xFF9CA3AF))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                     }
@@ -324,9 +324,9 @@ fun AppUpdateDialog(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             when {
-                                isDownloading -> "ডাউনলোড হচ্ছে..."
-                                downloadedFile != null -> "এখনই ইনস্টল করুন"
-                                else -> "আপডেট দিন"
+                                isDownloading -> "Downloading..."
+                                downloadedFile != null -> "Install Now"
+                                else -> "Update Now"
                             },
                             color = Color.Black,
                             fontWeight = FontWeight.Bold

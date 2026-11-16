@@ -80,7 +80,7 @@ fun DailyLearningHeroBanner(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoStories,
-                        contentDescription = "প্রতিদিনের শিক্ষা",
+                        contentDescription = "Daily Learning",
                         tint = Color.Black,
                         modifier = Modifier.size(16.dp)
                     )
@@ -92,7 +92,7 @@ fun DailyLearningHeroBanner(
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
-                            text = "প্রতিদিনের শিক্ষা",
+                            text = "Daily Learning",
                             color = currentTheme.primary,
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold
@@ -104,7 +104,7 @@ fun DailyLearningHeroBanner(
                                 .padding(horizontal = 5.dp, vertical = 1.dp)
                         ) {
                             Text(
-                                text = "নতুন",
+                                text = "NEW",
                                 color = currentTheme.primary,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold
@@ -113,7 +113,7 @@ fun DailyLearningHeroBanner(
                     }
 
                     Text(
-                        text = "কুরআন, হাদিস ও দৈনন্দিন মাসআলা-মাসায়েল",
+                        text = "Quran, Hadith & Daily Islamic Guidance",
                         color = Color(0xFFD1D5DB),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Normal,
@@ -132,7 +132,7 @@ fun DailyLearningHeroBanner(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "প্রবেশ করুন",
+                    contentDescription = "Open",
                     tint = currentTheme.primary,
                     modifier = Modifier.size(14.dp)
                 )

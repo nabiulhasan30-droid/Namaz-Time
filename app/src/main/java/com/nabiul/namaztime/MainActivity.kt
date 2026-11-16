@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                         lifecycleScope.launch {
                             isCheckingUpdate = true
                             if (!silent) {
-                                Toast.makeText(context, "আপডেট খোঁজা হচ্ছে...", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Checking for updates...", Toast.LENGTH_SHORT).show()
                             }
                             val result = updateManager.checkForUpdates()
                             isCheckingUpdate = false
@@ -71,12 +71,12 @@ class MainActivity : ComponentActivity() {
                             } else if (info != null && !silent) {
                                 Toast.makeText(
                                     context,
-                                    "আপনার অ্যাপটি সর্বাধুনিক সংস্করণে রয়েছে! (${info.currentVersion})",
+                                    "You are using the latest version! (${info.currentVersion})",
                                     Toast.LENGTH_SHORT
                                 ).show()
                             } else if (!silent) {
-                                val err = result.exceptionOrNull()?.localizedMessage ?: "ইন্টারনেট কানেকশন চেক করুন"
-                                Toast.makeText(context, "আপডেট যাচাই ব্যর্থ: $err", Toast.LENGTH_SHORT).show()
+                                val err = result.exceptionOrNull()?.localizedMessage ?: "Please check internet connection"
+                                Toast.makeText(context, "Update check failed: $err", Toast.LENGTH_SHORT).show()
                             }
                         }
                     }

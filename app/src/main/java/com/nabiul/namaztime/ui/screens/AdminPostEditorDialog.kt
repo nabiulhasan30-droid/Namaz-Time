@@ -92,7 +92,7 @@ fun AdminPostEditorDialog(
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
-                            text = if (isEditMode) "পোস্ট এডিট করুন" else "নতুন ইসলামিক শিক্ষা পোস্ট",
+                            text = if (isEditMode) "Edit Post" else "Create New Islamic Post",
                             color = Color.White,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
@@ -102,7 +102,7 @@ fun AdminPostEditorDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "বন্ধ করুন",
+                            contentDescription = "Close",
                             tint = Color.White
                         )
                     }
@@ -141,7 +141,7 @@ fun AdminPostEditorDialog(
                     // Category Selector Chips
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "ক্যাটাগরি নির্বাচন করুন:",
+                            text = "Select Category:",
                             color = currentTheme.primary,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.SemiBold
@@ -168,7 +168,7 @@ fun AdminPostEditorDialog(
                                         .padding(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
                                     Text(
-                                        text = cat.titleBn,
+                                        text = cat.titleEn,
                                         color = if (isSelected) Color.Black else Color.White,
                                         fontSize = 12.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -185,8 +185,8 @@ fun AdminPostEditorDialog(
                             title = it
                             errorMessage = null
                         },
-                        label = { Text("পোস্টের শিরোনাম *") },
-                        placeholder = { Text("যেমন: পাঁচ ওয়াক্ত নামাজের ফজিলত") },
+                        label = { Text("Post Title *") },
+                        placeholder = { Text("e.g. Virtues of Daily Five Prayers") },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = currentTheme.primary,
@@ -203,8 +203,8 @@ fun AdminPostEditorDialog(
                     OutlinedTextField(
                         value = arabicText,
                         onValueChange = { arabicText = it },
-                        label = { Text("আরবি পাঠ / আয়াত / হাদিস (ঐচ্ছিক)") },
-                        placeholder = { Text("মূল আরবি পাঠ এখানে লিখুন...") },
+                        label = { Text("Arabic Text / Ayah / Hadith (Optional)") },
+                        placeholder = { Text("Type original Arabic text here...") },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 2,
                         maxLines = 4,
@@ -226,8 +226,8 @@ fun AdminPostEditorDialog(
                             bengaliText = it
                             errorMessage = null
                         },
-                        label = { Text("বাংলা অনুবাদ ও মূল বাণী *") },
-                        placeholder = { Text("সহজ বাংলায় অনুবাদ লিখুন...") },
+                        label = { Text("Translation & Core Message *") },
+                        placeholder = { Text("Enter clear translation here...") },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 2,
                         maxLines = 5,
@@ -246,8 +246,8 @@ fun AdminPostEditorDialog(
                     OutlinedTextField(
                         value = explanation,
                         onValueChange = { explanation = it },
-                        label = { Text("শিক্ষা ও বিস্তারিত ব্যাখ্যা (ঐচ্ছিক)") },
-                        placeholder = { Text("বাস্তব জীবনের শিক্ষা ও তাৎপর্য...") },
+                        label = { Text("Key Lessons & Explanation (Optional)") },
+                        placeholder = { Text("Practical lessons and insights...") },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 3,
                         maxLines = 7,
@@ -266,7 +266,7 @@ fun AdminPostEditorDialog(
                     OutlinedTextField(
                         value = reference,
                         onValueChange = { reference = it },
-                        label = { Text("রেফারেন্স / উৎস (যেমন: বুখারী: ৫০২৭)") },
+                        label = { Text("Reference / Source (e.g. Bukhari: 5027)") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -284,7 +284,7 @@ fun AdminPostEditorDialog(
                     OutlinedTextField(
                         value = authorName,
                         onValueChange = { authorName = it },
-                        label = { Text("লেখকের নাম") },
+                        label = { Text("Author Name") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -319,13 +319,13 @@ fun AdminPostEditorDialog(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "আজকের বিশেষ শিক্ষা (Featured)",
+                                text = "Featured Teaching (Pin to Top)",
                                 color = Color.White,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "স্ক্রিনের সবার উপরে বড় করে প্রদর্শিত হবে",
+                                text = "Highlighted prominently at the top of the feed",
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 11.5.sp
                             )
@@ -352,17 +352,17 @@ fun AdminPostEditorDialog(
                         ),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
                     ) {
-                        Text("বাতিল")
+                        Text("Cancel")
                     }
 
                     Button(
                         onClick = {
                             if (title.isBlank()) {
-                                errorMessage = "শিরোনাম দেওয়া আবশ্যক!"
+                                errorMessage = "Post title is required!"
                                 return@Button
                             }
                             if (bengaliText.isBlank() && explanation.isBlank()) {
-                                errorMessage = "বাংলা অনুবাদ বা বিস্তারিত ব্যাখ্যা অন্তত একটি দেওয়া আবশ্যক!"
+                                errorMessage = "Translation or explanation is required!"
                                 return@Button
                             }
 
@@ -376,7 +376,7 @@ fun AdminPostEditorDialog(
                                 explanation = explanation.trim(),
                                 reference = reference.trim(),
                                 authorName = if (authorName.isBlank()) defaultAuthorName else authorName.trim(),
-                                authorRole = "অ্যাডমিন",
+                                authorRole = "Admin",
                                 timestamp = initialPost?.timestamp ?: now,
                                 dateBn = initialPost?.dateBn ?: DailyLearningRepository.formatTimestampToBn(now),
                                 isFeatured = isFeatured,
@@ -386,7 +386,7 @@ fun AdminPostEditorDialog(
                             onSavePost(postToSave)
                             Toast.makeText(
                                 context,
-                                if (isEditMode) "পোস্ট আপডেট হয়েছে!" else "পোস্ট সফলভাবে প্রকাশিত হয়েছে!",
+                                if (isEditMode) "Post updated successfully!" else "Post published successfully!",
                                 Toast.LENGTH_SHORT
                             ).show()
                             onDismiss()
@@ -405,7 +405,7 @@ fun AdminPostEditorDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isEditMode) "আপডেট করুন" else "প্রকাশ করুন",
+                            text = if (isEditMode) "Update Post" else "Publish Post",
                             fontWeight = FontWeight.Bold
                         )
                     }

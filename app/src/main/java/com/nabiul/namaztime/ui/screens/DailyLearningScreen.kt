@@ -87,13 +87,13 @@ fun DailyLearningScreen(
                     title = {
                         Column {
                             Text(
-                                text = "প্রতিদিনের শিক্ষা",
+                                text = "Daily Learning",
                                 color = Color(0xFF0F172A),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "কুরআন, হাদিস ও ইসলামী জ্ঞান ভাণ্ডার",
+                                text = "Quran, Hadith & Islamic Knowledge Base",
                                 color = Color(0xFF059669),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -104,7 +104,7 @@ fun DailyLearningScreen(
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "ফিরে যান",
+                                contentDescription = "Back",
                                 tint = Color(0xFF1E293B)
                             )
                         }
@@ -117,7 +117,7 @@ fun DailyLearningScreen(
                         }) {
                             Icon(
                                 imageVector = if (showSearchField) Icons.Default.Close else Icons.Default.Search,
-                                contentDescription = "অনুসন্ধান",
+                                contentDescription = "Search",
                                 tint = if (showSearchField) Color(0xFF2563EB) else Color(0xFF475569)
                             )
                         }
@@ -126,7 +126,7 @@ fun DailyLearningScreen(
                         IconButton(onClick = { viewModel.toggleFavoritesOnly() }) {
                             Icon(
                                 imageVector = if (isFavoritesOnly) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                contentDescription = "পছন্দের তালিকা",
+                                contentDescription = "Favorites",
                                 tint = if (isFavoritesOnly) Color(0xFFD97706) else Color(0xFF475569)
                             )
                         }
@@ -158,7 +158,7 @@ fun DailyLearningScreen(
                             ) {
                                 Icon(
                                     imageVector = if (isAdminLoggedIn) Icons.Default.Shield else Icons.Default.Lock,
-                                    contentDescription = "অ্যাডমিন প্যানেল",
+                                    contentDescription = "Admin Panel",
                                     tint = if (isAdminLoggedIn) Color(0xFF7C3AED) else Color(0xFF475569),
                                     modifier = Modifier.size(17.dp)
                                 )
@@ -188,7 +188,7 @@ fun DailyLearningScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { viewModel.setSearchQuery(it) },
-                        placeholder = { Text("হাদিস, আয়াত বা বিষয় লিখে খুঁজুন...", fontSize = 13.sp, color = Color(0xFF94A3B8)) },
+                        placeholder = { Text("Search Hadith, Ayah or topic...", fontSize = 13.sp, color = Color(0xFF94A3B8)) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
@@ -202,7 +202,7 @@ fun DailyLearningScreen(
                                 IconButton(onClick = { viewModel.setSearchQuery("") }) {
                                     Icon(
                                         imageVector = Icons.Default.Clear,
-                                        contentDescription = "মুছুন",
+                                        contentDescription = "Clear",
                                         tint = Color(0xFF64748B),
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -252,7 +252,7 @@ fun DailyLearningScreen(
                             .padding(horizontal = 14.dp, vertical = 7.dp)
                     ) {
                         Text(
-                            text = category.titleBn,
+                            text = category.titleEn,
                             color = if (isSelected) Color.White else catColor,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold
@@ -297,7 +297,7 @@ fun DailyLearningScreen(
                                     modifier = Modifier.size(48.dp)
                                 )
                                 Text(
-                                    text = if (isFavoritesOnly) "কোনো সংরক্ষিত পোস্ট নেই" else "কোনো পোস্ট খুঁজে পাওয়া যায়নি",
+                                    text = if (isFavoritesOnly) "No bookmarked posts found" else "No posts found",
                                     color = Color(0xFF64748B),
                                     fontSize = 14.sp
                                 )
@@ -360,7 +360,7 @@ private fun FeaturedPostCard(
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = "⭐ আজকের বিশেষ শিক্ষা",
+                            text = "⭐ Featured Teaching",
                             color = Color(0xFFB45309),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -375,7 +375,7 @@ private fun FeaturedPostCard(
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = category.titleBn,
+                            text = category.titleEn,
                             color = categoryColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -428,13 +428,13 @@ private fun FeaturedPostCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "লিখেছেন: ${post.authorName}",
+                    text = "Author: ${post.authorName}",
                     color = Color(0xFF64748B),
                     fontSize = 11.5.sp
                 )
 
                 Text(
-                    text = "সম্পূর্ণ পড়ুন →",
+                    text = "Read More →",
                     color = Color(0xFF0F172A),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold
@@ -479,7 +479,7 @@ private fun BlogPostCard(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = category.titleBn,
+                        text = category.titleEn,
                         color = categoryColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -531,7 +531,7 @@ private fun BlogPostCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "লেখক: ${post.authorName}",
+                    text = "Author: ${post.authorName}",
                     color = Color(0xFF64748B),
                     fontSize = 11.sp
                 )
@@ -547,7 +547,7 @@ private fun BlogPostCard(
                     ) {
                         Icon(
                             imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "বুকমার্ক",
+                            contentDescription = "Bookmark",
                             tint = if (isFavorite) Color(0xFFD97706) else Color(0xFF94A3B8),
                             modifier = Modifier.size(17.dp)
                         )
@@ -562,13 +562,13 @@ private fun BlogPostCard(
                                 val text = "✨ ${post.title} ✨\n\n${post.bengaliText}\n\n— ${post.authorName}"
                                 putExtra(Intent.EXTRA_TEXT, text)
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "শেয়ার করুন"))
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Post"))
                         },
                         modifier = Modifier.size(30.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
-                            contentDescription = "শেয়ার",
+                            contentDescription = "Share",
                             tint = Color(0xFF2563EB),
                             modifier = Modifier.size(16.dp)
                         )
@@ -577,7 +577,7 @@ private fun BlogPostCard(
                     Spacer(modifier = Modifier.width(4.dp))
 
                     Text(
-                        text = "পড়ুন →",
+                        text = "Read More →",
                         color = Color(0xFF0F172A),
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold,

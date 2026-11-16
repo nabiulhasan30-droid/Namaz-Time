@@ -98,7 +98,7 @@ fun HijriDateCustomizerDialog(
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
-                            text = "হিজরি (আরবি) তারিখ সমন্বয়",
+                            text = "Hijri Date Adjustment",
                             color = Color.White,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
@@ -108,7 +108,7 @@ fun HijriDateCustomizerDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "বন্ধ করুন",
+                            contentDescription = "Close",
                             tint = Color.White
                         )
                     }
@@ -145,16 +145,16 @@ fun HijriDateCustomizerDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "প্রদর্শিত হিজরি তারিখ (লাইভ প্রিভিউ):",
+                                    text = "Displayed Hijri Date (Live Preview):",
                                     color = currentTheme.primary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
 
                                 val offsetStr = when {
-                                    selectedAdjustment > 0 -> "+${BengaliFormatter.toBn(selectedAdjustment)} দিন"
-                                    selectedAdjustment < 0 -> "${BengaliFormatter.toBn(selectedAdjustment)} দিন"
-                                    else -> "স্বাভাবিক"
+                                    selectedAdjustment > 0 -> "+$selectedAdjustment days"
+                                    selectedAdjustment < 0 -> "$selectedAdjustment days"
+                                    else -> "Default"
                                 }
                                 Box(
                                     modifier = Modifier
@@ -181,7 +181,7 @@ fun HijriDateCustomizerDialog(
                             )
 
                             Text(
-                                text = "স্বাভাবিক গণনা: ${BengaliFormatter.toBn(baseHijri.day)} ${baseHijri.monthNameBn}, ${BengaliFormatter.toBn(baseHijri.year)} হিজরি",
+                                text = "Default Calculation: ${BengaliFormatter.toBn(baseHijri.day)} ${baseHijri.monthNameBn}, ${BengaliFormatter.toBn(baseHijri.year)} হিজরি",
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 11.5.sp,
                                 textAlign = TextAlign.Center,
@@ -193,7 +193,7 @@ fun HijriDateCustomizerDialog(
                     // Section: Quick 1-tap Adjustment Offset
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "দ্রুত দিন সমন্বয় (Quick Offset):",
+                            text = "Quick Offset Adjustment:",
                             color = currentTheme.primary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -207,11 +207,11 @@ fun HijriDateCustomizerDialog(
                             options.forEach { opt ->
                                 val isSelected = selectedAdjustment == opt
                                 val label = when (opt) {
-                                    -2 -> "-২ দিন"
-                                    -1 -> "-১ দিন"
-                                    0 -> "স্বাভাবিক (০)"
-                                    1 -> "+১ দিন"
-                                    2 -> "+২ দিন"
+                                    -2 -> "-2 Days"
+                                    -1 -> "-1 Day"
+                                    0 -> "Default"
+                                    1 -> "+1 Day"
+                                    2 -> "+2 Days"
                                     else -> "$opt"
                                 }
                                 Box(
@@ -247,7 +247,7 @@ fun HijriDateCustomizerDialog(
                     // Section: Direct Day Selection (1 to 30)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "হিজরি দিন নির্বাচন করুন (১ - ৩০):",
+                            text = "Select Hijri Day (1 - 30):",
                             color = currentTheme.primary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -284,7 +284,7 @@ fun HijriDateCustomizerDialog(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = BengaliFormatter.toBn(day),
+                                        text = "$day",
                                         color = if (isSelected) Color.Black else Color.White,
                                         fontSize = 13.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
@@ -297,7 +297,7 @@ fun HijriDateCustomizerDialog(
                     // Section: Month Selection (1 to 12)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "হিজরি মাস নির্বাচন করুন:",
+                            text = "Select Hijri Month:",
                             color = currentTheme.primary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -307,7 +307,7 @@ fun HijriDateCustomizerDialog(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             contentPadding = PaddingValues(vertical = 2.dp)
                         ) {
-                            items(HijriCalendarHelper.HIJRI_MONTHS_BN.mapIndexed { idx, name -> Pair(idx + 1, name) }) { (monthNum, monthName) ->
+                            items(HijriCalendarHelper.HIJRI_MONTHS_EN.mapIndexed { idx, name -> Pair(idx + 1, name) }) { (monthNum, monthName) ->
                                 val isSelected = previewHijri.month == monthNum
                                 Box(
                                     modifier = Modifier
@@ -354,19 +354,19 @@ fun HijriDateCustomizerDialog(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "💡 স্বয়ংক্রিয় ধারাবাহিকতা ও ক্লাউড সিঙ্ক:",
+                                text = "💡 Automatic Progression & Cloud Sync:",
                                 color = Color(0xFF38BDF8),
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "• একবার পরিবর্তন করে সেভ করলে প্রতিদিন মাগরিবের পর থেকে হিজরি তারিখটি স্বয়ংক্রিয়ভাবে নিজে নিজে পরবর্তী দিনগুলোতে বাড়তে থাকবে (অ্যাডমিনকে প্রতিদিন পরিবর্তন করতে হবে না)।",
+                                text = "• Once adjusted, the date automatically advances each day after Maghrib (no need to change it daily).",
                                 color = Color(0xFFD1D5DB),
                                 fontSize = 11.5.sp,
                                 lineHeight = 16.sp
                             )
                             Text(
-                                text = "• এই পরিবর্তনটি Firebase ক্লাউডের মাধ্যমে সমস্ত ব্যবহারকারীর অ্যাপে লাইভ আপডেট হয়ে যাবে।",
+                                text = "• This change broadcasts via Firebase Cloud to all users' devices instantly.",
                                 color = Color(0xFFD1D5DB),
                                 fontSize = 11.5.sp,
                                 lineHeight = 16.sp
@@ -392,14 +392,14 @@ fun HijriDateCustomizerDialog(
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
                     ) {
-                        Text("বাতিল")
+                        Text("Cancel")
                     }
 
                     Button(
                         onClick = {
                             val formattedDateBn = "${BengaliFormatter.toBn(previewHijri.day)} ${previewHijri.monthNameBn}, ${BengaliFormatter.toBn(previewHijri.year)} হিজরি"
                             onSaveAdjustment(selectedAdjustment, formattedDateBn)
-                            Toast.makeText(context, "হিজরি তারিখ সফলভাবে আপডেট হয়েছে!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Hijri date adjustment updated successfully!", Toast.LENGTH_SHORT).show()
                             onDismiss()
                         },
                         modifier = Modifier.weight(1.6f),
@@ -416,7 +416,7 @@ fun HijriDateCustomizerDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "সংরক্ষণ ও আপডেট",
+                            text = "Save & Sync",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.5.sp
                         )

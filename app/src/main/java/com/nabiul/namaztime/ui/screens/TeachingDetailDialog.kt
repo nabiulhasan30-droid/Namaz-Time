@@ -81,7 +81,7 @@ fun TeachingDetailDialog(
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = category.titleBn,
+                            text = category.titleEn,
                             color = categoryColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
@@ -96,7 +96,7 @@ fun TeachingDetailDialog(
                         IconButton(onClick = { isLargeText = !isLargeText }) {
                             Icon(
                                 imageVector = Icons.Default.FormatSize,
-                                contentDescription = "ফন্ট সাইজ",
+                                contentDescription = "Font Size",
                                 tint = if (isLargeText) Color(0xFF2563EB) else Color(0xFF64748B)
                             )
                         }
@@ -105,7 +105,7 @@ fun TeachingDetailDialog(
                         IconButton(onClick = onToggleFavorite) {
                             Icon(
                                 imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                contentDescription = "বুকমার্ক",
+                                contentDescription = "Bookmark",
                                 tint = if (isFavorite) Color(0xFFD97706) else Color(0xFF64748B)
                             )
                         }
@@ -114,7 +114,7 @@ fun TeachingDetailDialog(
                         IconButton(onClick = onDismiss) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "বন্ধ করুন",
+                                contentDescription = "Close",
                                 tint = Color(0xFF1E293B)
                             )
                         }
@@ -214,7 +214,7 @@ fun TeachingDetailDialog(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "অনুবাদ ও তাৎপর্য:",
+                                    text = "Translation & Meaning:",
                                     color = Color(0xFF0F172A),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
@@ -235,7 +235,7 @@ fun TeachingDetailDialog(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "শিক্ষা ও বিস্তারিত ব্যাখ্যা:",
+                                text = "Explanation & Key Lessons:",
                                 color = Color(0xFF0F172A),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
@@ -270,7 +270,7 @@ fun TeachingDetailDialog(
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
-                                    text = "উৎস / রেফারেন্স: ${post.reference}",
+                                    text = "Source / Reference: ${post.reference}",
                                     color = Color(0xFF92400E),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium
@@ -297,7 +297,7 @@ fun TeachingDetailDialog(
                             val shareContent = buildPostShareText(post)
                             val clip = ClipData.newPlainText("Islamic Teaching", shareContent)
                             clipboard.setPrimaryClip(clip)
-                            Toast.makeText(context, "পোস্টটি ক্লিপবোর্ডে কপি হয়েছে!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Copied to clipboard!", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
@@ -308,11 +308,11 @@ fun TeachingDetailDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = "কপি",
+                            contentDescription = "Copy",
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("কপি করুন", fontSize = 13.sp)
+                        Text("Copy Text", fontSize = 13.sp)
                     }
 
                     // Share Button
@@ -323,7 +323,7 @@ fun TeachingDetailDialog(
                                 putExtra(Intent.EXTRA_SUBJECT, post.title)
                                 putExtra(Intent.EXTRA_TEXT, buildPostShareText(post))
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "শেয়ার করুন"))
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Post"))
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
@@ -334,11 +334,11 @@ fun TeachingDetailDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
-                            contentDescription = "শেয়ার",
+                            contentDescription = "Share",
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("শেয়ার করুন", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Share", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -353,15 +353,15 @@ private fun buildPostShareText(post: DailyTeachingPost): String {
         sb.append("${post.arabicText}\n\n")
     }
     if (post.bengaliText.isNotBlank()) {
-        sb.append("অর্থ: ${post.bengaliText}\n\n")
+        sb.append("Translation: ${post.bengaliText}\n\n")
     }
     if (post.explanation.isNotBlank()) {
-        sb.append("শিক্ষা: ${post.explanation}\n\n")
+        sb.append("Lessons: ${post.explanation}\n\n")
     }
     if (post.reference.isNotBlank()) {
-        sb.append("রেফারেন্স: ${post.reference}\n")
+        sb.append("Reference: ${post.reference}\n")
     }
-    sb.append("— লিখেছেন: ${post.authorName}\n")
-    sb.append("\n(নামাজের সময় ও প্রতিদিনের শিক্ষা অ্যাপ)")
+    sb.append("— Author: ${post.authorName}\n")
+    sb.append("\n(Namaz Time - Daily Islamic Learning)")
     return sb.toString()
 }

@@ -68,13 +68,13 @@ fun ThemeChooserDialog(
                     }
                     Column {
                         Text(
-                            text = "ইসলামিক কালার থিম",
+                            text = "Islamic Color Themes",
                             color = Color.White,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "অ্যাপের নান্দনিক কালার স্কিম নির্বাচন করুন",
+                            text = "Select your preferred app theme scheme",
                             color = Color(0xFF9CA3AF),
                             fontSize = 12.sp
                         )
@@ -128,13 +128,13 @@ fun ThemeChooserDialog(
 
                             Column {
                                 Text(
-                                    text = theme.nameBn,
+                                    text = theme.nameEn,
                                     color = if (isSelected) theme.primary else Color.White,
                                     fontSize = 14.5.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                 )
                                 Text(
-                                    text = theme.descriptionBn,
+                                    text = theme.descriptionEn,
                                     color = Color(0xFF9CA3AF),
                                     fontSize = 11.5.sp
                                 )
@@ -157,7 +157,7 @@ fun ThemeChooserDialog(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("বন্ধ করুন", color = currentTheme.primary, fontSize = 14.sp)
+                    Text("Close", color = currentTheme.primary, fontSize = 14.sp)
                 }
             }
         }

@@ -107,13 +107,13 @@ fun AnnualCalendarDialog(
                         )
                         Column {
                             Text(
-                                text = "বাৎসরিক নামাজের সময়সূচী",
+                                text = "Annual Prayer Schedule",
                                 color = Color.White,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "৩৬৫ দিনের অফলাইন ক্যালেন্ডার",
+                                text = "365-Day Offline Calendar",
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 11.5.sp
                             )
@@ -174,19 +174,19 @@ fun AnnualCalendarDialog(
                 ) {
                     Column {
                         Text(
-                            text = "হিজরি: $hijriDateStr",
+                            text = "Hijri: $hijriDateStr",
                             color = currentTheme.primary,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "বাংলা: $wbBengaliDate",
+                            text = "Bengali: $wbBengaliDate",
                             color = currentTheme.secondary,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "ইংরেজি: ${BengaliFormatter.toBn(selectedDay)} ${BengaliFormatter.BN_MONTHS[selectedMonthIndex]}",
+                            text = "Gregorian: ${BengaliFormatter.toBn(selectedDay)} ${BengaliFormatter.BN_MONTHS[selectedMonthIndex]}",
                             color = Color(0xFFD1D5DB),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Normal
@@ -201,7 +201,7 @@ fun AnnualCalendarDialog(
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0x33FFFFFF)),
                             modifier = Modifier.height(30.dp)
                         ) {
-                            Text("পূর্বের", fontSize = 11.5.sp, color = Color.White)
+                            Text("Prev", fontSize = 11.5.sp, color = Color.White)
                         }
                         Button(
                             onClick = { if (selectedDay < 31) selectedDay++ },
@@ -210,7 +210,7 @@ fun AnnualCalendarDialog(
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0x33FFFFFF)),
                             modifier = Modifier.height(30.dp)
                         ) {
-                            Text("পরের", fontSize = 11.5.sp, color = Color.White)
+                            Text("Next", fontSize = 11.5.sp, color = Color.White)
                         }
                     }
                 }

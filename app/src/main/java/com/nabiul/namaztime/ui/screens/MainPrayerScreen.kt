@@ -137,8 +137,8 @@ fun MainPrayerScreen(
                         NavigationBarItem(
                             selected = true,
                             onClick = { },
-                            icon = { Icon(Icons.Default.Mosque, contentDescription = "নামাজ") },
-                            label = { Text("নামাজ") },
+                            icon = { Icon(Icons.Default.Mosque, contentDescription = "Prayers") },
+                            label = { Text("Prayers") },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = currentTheme.primary,
                                 selectedTextColor = currentTheme.primary,
@@ -148,8 +148,8 @@ fun MainPrayerScreen(
                         NavigationBarItem(
                             selected = false,
                             onClick = onNavigateToQibla,
-                            icon = { Icon(Icons.Default.CompassCalibration, contentDescription = "কিবলা") },
-                            label = { Text("কিবলা") },
+                            icon = { Icon(Icons.Default.CompassCalibration, contentDescription = "Qibla") },
+                            label = { Text("Qibla") },
                             colors = NavigationBarItemDefaults.colors(
                                 unselectedIconColor = Color(0xFF9CA3AF),
                                 unselectedTextColor = Color(0xFF9CA3AF)
@@ -158,8 +158,8 @@ fun MainPrayerScreen(
                         NavigationBarItem(
                             selected = false,
                             onClick = onNavigateToTasbeeh,
-                            icon = { Icon(Icons.Default.Schedule, contentDescription = "তসবিহ") },
-                            label = { Text("তসবিহ") },
+                            icon = { Icon(Icons.Default.Schedule, contentDescription = "Tasbeeh") },
+                            label = { Text("Tasbeeh") },
                             colors = NavigationBarItemDefaults.colors(
                                 unselectedIconColor = Color(0xFF9CA3AF),
                                 unselectedTextColor = Color(0xFF9CA3AF)
@@ -168,8 +168,8 @@ fun MainPrayerScreen(
                         NavigationBarItem(
                             selected = false,
                             onClick = onNavigateToSettings,
-                            icon = { Icon(Icons.Default.Settings, contentDescription = "সেটিংস") },
-                            label = { Text("সেটিংস") },
+                            icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
+                            label = { Text("Settings") },
                             colors = NavigationBarItemDefaults.colors(
                                 unselectedIconColor = Color(0xFF9CA3AF),
                                 unselectedTextColor = Color(0xFF9CA3AF)

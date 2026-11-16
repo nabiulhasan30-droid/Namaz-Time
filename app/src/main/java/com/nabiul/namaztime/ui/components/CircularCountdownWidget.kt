@@ -114,7 +114,7 @@ fun CircularCountdownWidget(
             )
             Spacer(modifier = Modifier.height(1.dp))
             Text(
-                text = "পরবর্তী: $nextPrayerName",
+                text = "Next: $nextPrayerName",
                 color = Color(0xFFD1D5DB),
                 fontSize = 8.5.sp,
                 fontWeight = FontWeight.Medium,

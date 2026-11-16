@@ -45,7 +45,7 @@ fun SettingsScreen(
     onNavigateToQibla: () -> Unit,
     onNavigateToTasbeeh: () -> Unit,
     onCheckForUpdates: () -> Unit = {},
-    versionName: String = "1.2.6",
+    versionName: String = "1.2.7",
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -77,7 +77,7 @@ fun SettingsScreen(
         containerColor = DarkBackground,
         topBar = {
             TopAppBar(
-                title = { Text("সেটিংস ও পছন্দসমূহ", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+                title = { Text("Settings & Preferences", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -96,7 +96,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. আজান ও নোটিফিকেশন সেটিংস
-            SectionTitle(title = "আজান ও নোটিফিকেশন সতর্কতা", icon = Icons.Default.NotificationsActive, tint = currentTheme.primary)
+            SectionTitle(title = "Adhan & Notification Alerts", icon = Icons.Default.NotificationsActive, tint = currentTheme.primary)
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardBackground),
@@ -105,8 +105,8 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SettingToggleRow(
-                        title = "ওয়াক্ত শুরু হলে আজান সতর্কতা",
-                        subtitle = "প্রতিটি ওয়াক্ত শুরু হওয়ামাত্রই সতর্কবার্তা দিবে",
+                        title = "Adhan Alert at Prayer Start",
+                        subtitle = "Plays alert notification when prayer time begins",
                         checked = azanAlertEnabled,
                         onCheckedChange = {
                             azanAlertEnabled = it
@@ -118,8 +118,8 @@ fun SettingsScreen(
                     HorizontalDivider(color = Color(0x22FFFFFF))
 
                     SettingToggleRow(
-                        title = "১০ মিনিট পূর্বে সতর্কবার্তা",
-                        subtitle = "ওয়াক্ত শুরু বা শেষের ১০ মিনিট আগে স্মরণ করিয়ে দিবে",
+                        title = "10-Minute Advance Reminder",
+                        subtitle = "Reminds you 10 minutes before prayer starts or ends",
                         checked = preReminderEnabled,
                         onCheckedChange = {
                             preReminderEnabled = it
@@ -131,8 +131,8 @@ fun SettingsScreen(
                     HorizontalDivider(color = Color(0x22FFFFFF))
 
                     SettingToggleRow(
-                        title = "জোয়াল (নিষিদ্ধ সময়) ভাইব্রেশন",
-                        subtitle = "নামাজের নিষিদ্ধ ওয়াক্তে স্বয়ংক্রিয়ভাবে সতর্ক করবে",
+                        title = "Zawal (Prohibited Time) Vibration",
+                        subtitle = "Alerts automatically during prohibited prayer times",
                         checked = zawalVibrationEnabled,
                         onCheckedChange = {
                             zawalVibrationEnabled = it
@@ -144,7 +144,7 @@ fun SettingsScreen(
             }
 
             // 2. ডিসপ্লে ও থিম সেটিংস
-            SectionTitle(title = "ডিসপ্লে ও কালার থিম", icon = Icons.Default.Palette, tint = currentTheme.primary)
+            SectionTitle(title = "Display & Color Themes", icon = Icons.Default.Palette, tint = currentTheme.primary)
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardBackground),
@@ -161,8 +161,8 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("অ্যাপের কালার থিম", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
-                            Text("বর্তমান: ${currentTheme.nameBn}", color = currentTheme.primary, fontSize = 12.5.sp)
+                            Text("App Color Theme", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                            Text("Current: ${currentTheme.nameEn}", color = currentTheme.primary, fontSize = 12.5.sp)
                         }
                         Button(
                             onClick = { showThemeDialog = true },
@@ -171,7 +171,7 @@ fun SettingsScreen(
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
-                            Text("পরিবর্তন", color = currentTheme.primary, fontSize = 12.sp)
+                            Text("Change", color = currentTheme.primary, fontSize = 12.sp)
                         }
                     }
 
@@ -183,10 +183,10 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("সময় ফরম্যাট", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
-                            Text("১২ ঘন্টা ফরম্যাট (ঘন্টা ও মিনিট)", color = Color(0xFF9CA3AF), fontSize = 12.5.sp)
+                            Text("Time Format", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                            Text("12-Hour Format (Hours & Minutes)", color = Color(0xFF9CA3AF), fontSize = 12.5.sp)
                         }
-                        Text("১২ ঘন্টা", color = currentTheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("12-Hour", color = currentTheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
 
                     HorizontalDivider(color = Color(0x22FFFFFF))
@@ -197,16 +197,16 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("সংখ্যা ও তারিখের ভাষা", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
-                            Text("বাংলা সংখ্যা (০, ১, ২, ৩...)", color = Color(0xFF9CA3AF), fontSize = 12.5.sp)
+                            Text("Number & Date Language", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                            Text("Bengali Numerals (০, ১, ২, ৩...)", color = Color(0xFF9CA3AF), fontSize = 12.5.sp)
                         }
-                        Text("বাংলা (BN)", color = currentTheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Bengali (BN)", color = currentTheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
             // 3. অফলাইন ডাটাবেস ও লোকেশন তথ্য
-            SectionTitle(title = "ডাটাবেস ও অবস্থান", icon = Icons.Default.LocationOn, tint = currentTheme.primary)
+            SectionTitle(title = "Database & Location", icon = Icons.Default.LocationOn, tint = currentTheme.primary)
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = CardBackground),
@@ -215,13 +215,13 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "অফলাইন বাৎসরিক ডাটাবেস",
+                        text = "365-Day Offline Database",
                         color = Color.White,
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "ডাটাবেস স্ট্যাটাস: ৩৬৫ দিনের সম্পূর্ণ অফলাইন ডাটাবেস লোড রয়েছে। ওয়াক্ত দেখার জন্য কোনো প্রকার ইন্টারনেট সংযোগের প্রয়োজন নেই।",
+                        text = "Database Status: Full 365-day offline prayer schedule loaded. No internet connection required to view prayer timings.",
                         color = Color(0xFF9CA3AF),
                         fontSize = 12.sp,
                         lineHeight = 18.sp
@@ -238,13 +238,13 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = currentTheme.primary, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("বাৎসরিক সময়সূচী ব্রাউজ করুন", color = currentTheme.primary, fontSize = 13.sp)
+                        Text("Browse Annual Schedule", color = currentTheme.primary, fontSize = 13.sp)
                     }
                 }
             }
 
             // 4. ইসলামিক টুলস শর্টকাট
-            SectionTitle(title = "ইসলামিক ইউটিলিটি", icon = Icons.Default.Mosque, tint = currentTheme.primary)
+            SectionTitle(title = "Islamic Utilities", icon = Icons.Default.Mosque, tint = currentTheme.primary)
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Card(
@@ -259,7 +259,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(Icons.Default.CompassCalibration, contentDescription = null, tint = currentTheme.primary, modifier = Modifier.size(24.dp))
-                        Text("কিবলা কম্পাস", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Qibla Compass", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -275,7 +275,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(Icons.Default.Schedule, contentDescription = null, tint = currentTheme.primary, modifier = Modifier.size(24.dp))
-                        Text("ডিজিটাল তসবিহ", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Digital Tasbeeh", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -352,7 +352,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.Call, contentDescription = null, tint = Color(0xFF81C784), modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("কল করুন", color = Color(0xFFA5D6A7), fontSize = 12.sp)
+                            Text("Call", color = Color(0xFFA5D6A7), fontSize = 12.sp)
                         }
 
                         Button(
@@ -368,7 +368,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFF90CAF9), modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("ইমেইল", color = Color(0xFFBBDEFB), fontSize = 12.sp)
+                            Text("Email", color = Color(0xFFBBDEFB), fontSize = 12.sp)
                         }
                     }
                 }
@@ -377,7 +377,7 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             // App Update & Version Section
-            SectionTitle(title = "অ্যাপ তথ্য ও আপডেট", icon = Icons.Default.RocketLaunch, tint = currentTheme.primary)
+            SectionTitle(title = "App Info & Updates", icon = Icons.Default.RocketLaunch, tint = currentTheme.primary)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -402,7 +402,7 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "বর্তমান সংস্করণ: v$versionName",
+                                text = "Installed Version: v$versionName",
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 12.sp
                             )
@@ -416,7 +416,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("আপডেট চেক করুন", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Check for Updates", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

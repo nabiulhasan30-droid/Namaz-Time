@@ -65,7 +65,7 @@ fun AdminDashboardScreen(
             onSaveAdjustment = { adjDays, dateBn ->
                 viewModel.updateHijriAdjustment(adjDays, dateBn) { success ->
                     if (success) {
-                        Toast.makeText(context, "হিজরি তারিখ ক্লাউডে আপডেট হয়েছে!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Hijri date adjustment synced to cloud!", Toast.LENGTH_SHORT).show()
                     }
                 }
                 showHijriCustomizerDialog = false
@@ -94,10 +94,10 @@ fun AdminDashboardScreen(
     if (postToDelete != null) {
         AlertDialog(
             onDismissRequest = { postToDelete = null },
-            title = { Text("পোস্টটি মুছে ফেলতে চান?", color = Color.White) },
+            title = { Text("Delete this post?", color = Color.White) },
             text = {
                 Text(
-                    "\"${postToDelete?.title}\" পোস্টটি স্থায়ীভাবে মুছে ফেলা হবে।",
+                    "\"${postToDelete?.title}\" will be permanently deleted.",
                     color = Color(0xFFD1D5DB)
                 )
             },
@@ -106,18 +106,18 @@ fun AdminDashboardScreen(
                     onClick = {
                         val id = postToDelete?.id ?: return@Button
                         viewModel.deletePost(id) {
-                            Toast.makeText(context, "পোস্টটি মুছে ফেলা হয়েছে", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Post deleted successfully", Toast.LENGTH_SHORT).show()
                         }
                         postToDelete = null
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
                 ) {
-                    Text("মুছে ফেলুন", color = Color.White)
+                    Text("Delete", color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { postToDelete = null }) {
-                    Text("বাতিল", color = Color(0xFF9CA3AF))
+                    Text("Cancel", color = Color(0xFF9CA3AF))
                 }
             },
             containerColor = DarkBackground
@@ -129,11 +129,11 @@ fun AdminDashboardScreen(
         var projectIdInput by remember { mutableStateOf(viewModel.getFirebaseProjectId()) }
         AlertDialog(
             onDismissRequest = { showFirebaseConfigDialog = false },
-            title = { Text("Firebase ক্লাউড সেটিংস", color = Color.White) },
+            title = { Text("Firebase Cloud Settings", color = Color.White) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Firebase Project ID দিন (যেখানে Firestore ডাটাবেজ তৈরি করা আছে):",
+                        "Enter Firebase Project ID (where Firestore database is configured):",
                         color = Color(0xFFD1D5DB),
                         fontSize = 13.sp
                     )
@@ -156,17 +156,17 @@ fun AdminDashboardScreen(
                 Button(
                     onClick = {
                         viewModel.updateFirebaseProjectId(projectIdInput.trim())
-                        Toast.makeText(context, "Firebase Project ID সংরক্ষিত হয়েছে", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Firebase Project ID saved", Toast.LENGTH_SHORT).show()
                         showFirebaseConfigDialog = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary)
                 ) {
-                    Text("সংরক্ষণ", color = Color.Black, fontWeight = FontWeight.Bold)
+                    Text("Save", color = Color.Black, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showFirebaseConfigDialog = false }) {
-                    Text("বাতিল", color = Color(0xFF9CA3AF))
+                    Text("Cancel", color = Color(0xFF9CA3AF))
                 }
             },
             containerColor = DarkBackground
@@ -193,7 +193,7 @@ fun AdminDashboardScreen(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("অ্যাডমিন পাসওয়ার্ড পরিবর্তন", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("Change Admin Password", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
@@ -202,7 +202,7 @@ fun AdminDashboardScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "পাসওয়ার্ড পরিবর্তনের জন্য গোপন মাস্টার পাসওয়ার্ড প্রদান করুন।",
+                        text = "Provide secret master password to update admin credentials.",
                         color = Color(0xFF9CA3AF),
                         fontSize = 12.5.sp
                     )
@@ -223,8 +223,8 @@ fun AdminDashboardScreen(
                             masterPass = it
                             error = null
                         },
-                        label = { Text("মাস্টার পাসওয়ার্ড") },
-                        placeholder = { Text("গোপন মাস্টার পাসওয়ার্ড লিখুন...") },
+                        label = { Text("Master Password") },
+                        placeholder = { Text("Enter master password...") },
                         singleLine = true,
                         visualTransformation = if (masterPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -232,7 +232,7 @@ fun AdminDashboardScreen(
                             IconButton(onClick = { masterPassVisible = !masterPassVisible }) {
                                 Icon(
                                     imageVector = if (masterPassVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                                    contentDescription = "মাস্টার পাসওয়ার্ড দেখান/লুকান",
+                                    contentDescription = "Toggle visibility",
                                     tint = Color.Gray
                                 )
                             }
@@ -256,8 +256,8 @@ fun AdminDashboardScreen(
                             newPass = it
                             error = null
                         },
-                        label = { Text("নতুন পাসওয়ার্ড") },
-                        placeholder = { Text("নতুন পাসওয়ার্ড লিখুন...") },
+                        label = { Text("New Password") },
+                        placeholder = { Text("Enter new password...") },
                         singleLine = true,
                         visualTransformation = if (newPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -265,7 +265,7 @@ fun AdminDashboardScreen(
                             IconButton(onClick = { newPassVisible = !newPassVisible }) {
                                 Icon(
                                     imageVector = if (newPassVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                                    contentDescription = "পাসওয়ার্ড দেখান/লুকান",
+                                    contentDescription = "Toggle visibility",
                                     tint = Color.Gray
                                 )
                             }
@@ -289,8 +289,8 @@ fun AdminDashboardScreen(
                             confirmPass = it
                             error = null
                         },
-                        label = { Text("নতুন পাসওয়ার্ড নিশ্চিত করুন") },
-                        placeholder = { Text("নতুন পাসওয়ার্ড পুনরায় লিখুন...") },
+                        label = { Text("Confirm New Password") },
+                        placeholder = { Text("Re-enter new password...") },
                         singleLine = true,
                         visualTransformation = if (newPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -312,37 +312,37 @@ fun AdminDashboardScreen(
                     onClick = {
                         val trimmedMaster = masterPass.trim()
                         if (trimmedMaster.isEmpty()) {
-                            error = "অনুগ্রহ করে মাস্টার পাসওয়ার্ড লিখুন!"
+                            error = "Please enter master password!"
                             return@Button
                         }
                         if (trimmedMaster != "9734322338") {
-                            error = "মাস্টার পাসওয়ার্ড সঠিক নয়! অনুমতি অস্বীকৃত।"
+                            error = "Master password is incorrect! Permission denied."
                             return@Button
                         }
                         if (newPass.length < 4) {
-                            error = "নতুন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে!"
+                            error = "New password must be at least 4 characters!"
                             return@Button
                         }
                         if (newPass != confirmPass) {
-                            error = "উভয় পাসওয়ার্ড মিলছে না!"
+                            error = "Passwords do not match!"
                             return@Button
                         }
                         val success = viewModel.changeAdminPasswordWithMaster(trimmedMaster, newPass)
                         if (success) {
-                            Toast.makeText(context, "অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Admin password changed successfully!", Toast.LENGTH_SHORT).show()
                             showPasswordChangeDialog = false
                         } else {
-                            error = "মাস্টার পাসওয়ার্ড ভুল বা পরিবর্তন ব্যর্থ হয়েছে!"
+                            error = "Master password incorrect or change failed!"
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary)
                 ) {
-                    Text("পরিবর্তন করুন", color = Color.Black, fontWeight = FontWeight.Bold)
+                    Text("Change Password", color = Color.Black, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showPasswordChangeDialog = false }) {
-                    Text("বাতিল", color = Color(0xFF9CA3AF))
+                    Text("Cancel", color = Color(0xFF9CA3AF))
                 }
             },
             containerColor = DarkBackground
@@ -356,13 +356,13 @@ fun AdminDashboardScreen(
                 title = {
                     Column {
                         Text(
-                            text = "অ্যাডমিন প্যানেল",
+                            text = "Admin Dashboard",
                             color = Color.White,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "সুপার অ্যাডমিন কন্ট্রোল সেন্টার",
+                            text = "Super Admin Control Center",
                             color = currentTheme.primary,
                             fontSize = 11.5.sp
                         )
@@ -372,7 +372,7 @@ fun AdminDashboardScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "ফিরে যান",
+                            contentDescription = "Back",
                             tint = Color.White
                         )
                     }
@@ -395,7 +395,7 @@ fun AdminDashboardScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Default.CloudSync,
-                                contentDescription = "ক্লাউড সিঙ্ক",
+                                contentDescription = "Cloud Sync",
                                 tint = currentTheme.primary
                             )
                         }
@@ -405,7 +405,7 @@ fun AdminDashboardScreen(
                     IconButton(onClick = { showPasswordChangeDialog = true }) {
                         Icon(
                             imageVector = Icons.Default.LockReset,
-                            contentDescription = "পাসওয়ার্ড পরিবর্তন",
+                            contentDescription = "Change Password",
                             tint = Color.White
                         )
                     }
@@ -414,13 +414,13 @@ fun AdminDashboardScreen(
                     IconButton(
                         onClick = {
                             viewModel.logoutAdmin()
-                            Toast.makeText(context, "অ্যাডমিন লগআউট সম্পন্ন", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Admin logged out successfully", Toast.LENGTH_SHORT).show()
                             onBack()
                         }
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                            contentDescription = "লগআউট",
+                            contentDescription = "Logout",
                             tint = Color(0xFFEF4444)
                         )
                     }
@@ -439,7 +439,7 @@ fun AdminDashboardScreen(
                 containerColor = currentTheme.primary,
                 contentColor = Color.Black,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("নতুন পোস্ট লিখুন", fontWeight = FontWeight.Bold) }
+                text = { Text("Create New Post", fontWeight = FontWeight.Bold) }
             )
         }
     ) { innerPadding ->
@@ -467,7 +467,7 @@ fun AdminDashboardScreen(
                     ) {
                         Column {
                             Text(
-                                text = "মোট প্রকাশিত পোস্ট",
+                                text = "Total Published Posts",
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 12.sp
                             )
@@ -511,7 +511,7 @@ fun AdminDashboardScreen(
                                 modifier = Modifier.height(24.dp)
                             ) {
                                 Text(
-                                    text = "কনফিগার করুন →",
+                                    text = "Configure →",
                                     color = currentTheme.primary,
                                     fontSize = 11.sp
                                 )
@@ -562,13 +562,13 @@ fun AdminDashboardScreen(
                                 }
                                 Column {
                                     Text(
-                                        text = "হিজরি (আরবি) তারিখ নিয়ন্ত্রণ",
+                                        text = "Hijri Calendar Adjustment",
                                         color = Color.White,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "সমন্বয়: ${if (calendarConfig.adjustmentDays > 0) "+${BengaliFormatter.toBn(calendarConfig.adjustmentDays)}" else if (calendarConfig.adjustmentDays < 0) BengaliFormatter.toBn(calendarConfig.adjustmentDays) else "স্বাভাবিক (০)"} দিন",
+                                        text = "Offset: ${if (calendarConfig.adjustmentDays > 0) "+${calendarConfig.adjustmentDays}" else if (calendarConfig.adjustmentDays < 0) "${calendarConfig.adjustmentDays}" else "Default (0)"} days",
                                         color = currentTheme.primary,
                                         fontSize = 11.5.sp
                                     )
@@ -583,7 +583,7 @@ fun AdminDashboardScreen(
                                 border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.6f))
                             ) {
                                 Text(
-                                    text = "পরিবর্তন করুন ✎",
+                                    text = "Adjust Date ✎",
                                     color = currentTheme.primary,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold
@@ -602,7 +602,7 @@ fun AdminDashboardScreen(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = "বর্তমান সক্রিয় হিজরি তারিখ (অ্যাপে প্রদর্শিত):",
+                                    text = "Currently Active Hijri Date (Displayed in App):",
                                     color = Color(0xFF9CA3AF),
                                     fontSize = 11.sp
                                 )
@@ -625,10 +625,10 @@ fun AdminDashboardScreen(
                             quickOffsets.forEach { offset ->
                                 val isSelected = calendarConfig.adjustmentDays == offset
                                 val label = when (offset) {
-                                    -1 -> "-১ দিন"
-                                    0 -> "স্বাভাবিক"
-                                    1 -> "+১ দিন"
-                                    2 -> "+২ দিন"
+                                    -1 -> "-1 Day"
+                                    0 -> "Default"
+                                    1 -> "+1 Day"
+                                    2 -> "+2 Days"
                                     else -> "$offset"
                                 }
                                 Box(
@@ -637,7 +637,7 @@ fun AdminDashboardScreen(
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(
                                             if (isSelected) currentTheme.primary
-                                            else Color(0xFF1E2330)
+                                             else Color(0xFF1E2330)
                                         )
                                         .border(
                                             1.dp,
@@ -646,7 +646,7 @@ fun AdminDashboardScreen(
                                         )
                                         .clickable {
                                             viewModel.updateHijriAdjustment(offset) {
-                                                Toast.makeText(context, "তারিখ সমন্বয় সফলভাবে সংরক্ষিত ও ক্লাউডে প্রেরিত!", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, "Adjustment saved and synced to cloud!", Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                         .padding(vertical = 6.dp),
@@ -664,7 +664,7 @@ fun AdminDashboardScreen(
 
                         // Info text
                         Text(
-                            text = "💡 একবার পরিবর্তন করলে প্রতিদিন মাগরিবের পর স্বয়ংক্রিয়ভাবে পরবর্তী দিনগুলোতে তারিখ পরিবর্তিত হতে থাকবে এবং সমস্ত ব্যবহারকারীর অ্যাপে আপডেট হবে।",
+                            text = "💡 Once adjusted, the date advances automatically every day after Maghrib and syncs to all users' devices.",
                             color = Color(0xFF9CA3AF),
                             fontSize = 10.5.sp,
                             lineHeight = 14.sp
@@ -681,7 +681,7 @@ fun AdminDashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "প্রকাশিত পোস্টসমূহ (${posts.size}টি)",
+                        text = "Published Posts (${posts.size})",
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -720,7 +720,7 @@ fun AdminDashboardScreen(
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = category.titleBn,
+                                        text = category.titleEn,
                                         color = categoryColor,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
@@ -801,7 +801,7 @@ fun AdminDashboardScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Edit,
-                                    contentDescription = "এডিট",
+                                    contentDescription = "Edit",
                                     tint = currentTheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -811,7 +811,7 @@ fun AdminDashboardScreen(
                             IconButton(onClick = { postToDelete = post }) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = "মুছে ফেলুন",
+                                    contentDescription = "Delete",
                                     tint = Color(0xFFEF4444),
                                     modifier = Modifier.size(20.dp)
                                 )

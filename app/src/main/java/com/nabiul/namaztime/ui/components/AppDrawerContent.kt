@@ -93,7 +93,7 @@ fun AppDrawerContent(
                         }
                         Column {
                             Text(
-                                text = "নামাজের সময়",
+                                text = "Namaz Time",
                                 color = Color.White,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold
@@ -113,8 +113,8 @@ fun AppDrawerContent(
                 // Navigation Items
                 DrawerMenuItem(
                     icon = Icons.Default.Mosque,
-                    title = "আজকের নামাজের ওয়াক্ত",
-                    subtitle = "দৈনিক ১১টি সময়সূচী",
+                    title = "Prayer Times",
+                    subtitle = "Daily 11 prayer times schedule",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()
@@ -124,8 +124,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.AutoStories,
-                    title = "প্রতিদিনের শিক্ষা",
-                    subtitle = "কুরআন, হাদিস ও ইসলামী ব্লগ",
+                    title = "Daily Learning",
+                    subtitle = "Quran, Hadith & Islamic articles",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()
@@ -135,8 +135,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.CalendarMonth,
-                    title = "বাৎসরিক সময়সূচী",
-                    subtitle = "৩৬৫ দিনের অফলাইন ক্যালেন্ডার",
+                    title = "Annual Calendar",
+                    subtitle = "365-day offline prayer schedule",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()
@@ -146,8 +146,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.CompassCalibration,
-                    title = "কিবলা কম্পাস",
-                    subtitle = "কাবা শরীফের দিকদর্শন",
+                    title = "Qibla Compass",
+                    subtitle = "Kaaba direction locator",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()
@@ -157,8 +157,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.Schedule,
-                    title = "ডিজিটাল তসবিহ",
-                    subtitle = "ভাইব্রেশন সহ জিকির কাউন্টার",
+                    title = "Digital Tasbeeh",
+                    subtitle = "Zikr counter with vibration",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()
@@ -168,8 +168,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.Palette,
-                    title = "থিম পরিবর্তন",
-                    subtitle = "৫টি ইসলামিক কালার থিম",
+                    title = "Theme Customizer",
+                    subtitle = "Islamic color palettes",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()
@@ -179,8 +179,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.Settings,
-                    title = "সেটিংস ও অপশন",
-                    subtitle = "আজান, নোটিফিকেশন ও পছন্দ",
+                    title = "Settings",
+                    subtitle = "Calculation, notifications & preferences",
                     tint = currentTheme.primary,
                     onClick = {
                         onCloseDrawer()
@@ -202,8 +202,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.RocketLaunch,
-                    title = "অ্যাপ আপডেট যাচাই",
-                    subtitle = "নতুন সংস্করণ আছে কিনা দেখুন",
+                    title = "Check for Updates",
+                    subtitle = "Check for latest version",
                     tint = currentTheme.secondary,
                     onClick = {
                         onCloseDrawer()
@@ -218,8 +218,8 @@ fun AppDrawerContent(
 
                 DrawerMenuItem(
                     icon = Icons.Default.Share,
-                    title = "অ্যাপটি শেয়ার করুন",
-                    subtitle = "সদকায়ে জারিয়া হিসেবে প্রচার করুন",
+                    title = "Share App",
+                    subtitle = "Spread as Sadaqah Jariyah",
                     tint = Color(0xFF64B5F6),
                     onClick = {
                         onCloseDrawer()
@@ -228,7 +228,7 @@ fun AppDrawerContent(
                 )
 
                 Text(
-                    text = "সংস্করণ v$versionName • নেটিভ অ্যান্ড্রয়েড",
+                    text = "Version v$versionName • Native Android",
                     color = Color(0xFF6B7280),
                     fontSize = 11.sp,
                     modifier = Modifier.padding(horizontal = 12.dp)
