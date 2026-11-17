@@ -33,6 +33,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
+import com.nabiul.namaztime.ui.components.RichTextFormatter
 
 enum class ReaderTheme(
     val title: String,
@@ -245,10 +246,13 @@ fun FullScreenReaderDialog(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
-                            Text(
+                            val annotatedBengali = RichTextFormatter.parseRichText(
                                 text = post.bengaliText,
-                                color = activeTheme.primaryTextColor,
-                                fontSize = (16f * fontScale).sp,
+                                defaultColor = activeTheme.primaryTextColor,
+                                defaultFontSize = (16f * fontScale).sp
+                            )
+                            Text(
+                                text = annotatedBengali,
                                 lineHeight = (25f * fontScale).sp
                             )
                         }
@@ -284,10 +288,13 @@ fun FullScreenReaderDialog(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
-                            Text(
+                            val annotatedExplanation = RichTextFormatter.parseRichText(
                                 text = post.explanation,
-                                color = activeTheme.primaryTextColor,
-                                fontSize = (15f * fontScale).sp,
+                                defaultColor = activeTheme.primaryTextColor,
+                                defaultFontSize = (15f * fontScale).sp
+                            )
+                            Text(
+                                text = annotatedExplanation,
                                 lineHeight = (24f * fontScale).sp
                             )
                         }
@@ -413,10 +420,12 @@ fun FullScreenReaderDialog(
                         // Share
                         IconButton(
                             onClick = {
+                                val cleanBengali = RichTextFormatter.stripTags(post.bengaliText)
+                                val cleanExplanation = RichTextFormatter.stripTags(post.explanation)
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_SUBJECT, post.title)
-                                    val text = "✨ ${post.title} ✨\n\n${post.arabicText}\n\n${post.bengaliText}\n\n${post.explanation}\n\nরেফারেন্স: ${post.reference}\n— Posted by: Admin"
+                                    val text = "✨ ${post.title} ✨\n\n${post.arabicText}\n\n$cleanBengali\n\n$cleanExplanation\n\nরেফারেন্স: ${post.reference}\n— Posted by: Admin"
                                     putExtra(Intent.EXTRA_TEXT, text)
                                 }
                                 context.startActivity(Intent.createChooser(shareIntent, "Share Post"))
@@ -510,7 +519,9 @@ fun FullScreenReaderDialog(
                         IconButton(
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                val clip = ClipData.newPlainText("Teaching", "${post.title}\n\n${post.arabicText}\n\n${post.bengaliText}\n\n${post.explanation}\n\n— Posted by: Admin")
+                                val cleanBengali = RichTextFormatter.stripTags(post.bengaliText)
+                                val cleanExplanation = RichTextFormatter.stripTags(post.explanation)
+                                val clip = ClipData.newPlainText("Teaching", "${post.title}\n\n${post.arabicText}\n\n$cleanBengali\n\n$cleanExplanation\n\n— Posted by: Admin")
                                 clipboard.setPrimaryClip(clip)
                                 Toast.makeText(context, "Full article copied to clipboard!", Toast.LENGTH_SHORT).show()
                             },

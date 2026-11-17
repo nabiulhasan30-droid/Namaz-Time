@@ -375,6 +375,7 @@ class FirestoreSyncEngine(
             fields.add("timestamp", createIntegerField(post.timestamp))
             fields.add("isFeatured", createBooleanField(post.isFeatured))
             fields.add("isPublished", createBooleanField(post.isPublished))
+            fields.add("backgroundStyle", createStringField(post.backgroundStyle))
 
             docJson.add("fields", fields)
 
@@ -554,7 +555,8 @@ class FirestoreSyncEngine(
             dateBn = getString("dateBn"),
             timestamp = getLong("timestamp", System.currentTimeMillis()),
             isFeatured = getBoolean("isFeatured"),
-            isPublished = getBoolean("isPublished", true)
+            isPublished = getBoolean("isPublished", true),
+            backgroundStyle = getString("backgroundStyle", "none")
         )
     }
 

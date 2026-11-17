@@ -1,6 +1,8 @@
 package com.nabiul.namaztime.ui.screens
 
 import android.widget.Toast
+import androidx.compose.animation.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,7 +10,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -17,16 +21,25 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.nabiul.namaztime.R
 import com.nabiul.namaztime.data.model.DailyTeachingPost
-import com.nabiul.namaztime.data.model.TeachingCategory
 import com.nabiul.namaztime.data.repository.DailyLearningRepository
+import com.nabiul.namaztime.ui.components.FacebookBackgroundTheme
+import com.nabiul.namaztime.ui.components.PRESET_FORMATTER_COLORS
+import com.nabiul.namaztime.ui.components.RichTextFormatter
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import java.util.UUID
@@ -43,20 +56,29 @@ fun AdminPostEditorDialog(
     val currentTheme = ThemeManager.currentTheme
     val isEditMode = initialPost != null
 
+    // Post content states
     var title by remember { mutableStateOf(initialPost?.title ?: "") }
-    var selectedCategoryId by remember { mutableStateOf(initialPost?.categoryId ?: "hadith") }
-    var arabicText by remember { mutableStateOf(initialPost?.arabicText ?: "") }
-    var bengaliText by remember { mutableStateOf(initialPost?.bengaliText ?: "") }
-    var explanation by remember { mutableStateOf(initialPost?.explanation ?: "") }
-    var reference by remember { mutableStateOf(initialPost?.reference ?: "") }
-    var authorName by remember { mutableStateOf(initialPost?.authorName ?: defaultAuthorName) }
-    var isFeatured by remember { mutableStateOf(initialPost?.isFeatured ?: false) }
-
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    val categories = remember {
-        TeachingCategory.entries.filter { it != TeachingCategory.ALL }
+    var contentValue by remember {
+        mutableStateOf(
+            TextFieldValue(
+                text = initialPost?.bengaliText?.ifBlank { initialPost.explanation } ?: ""
+            )
+        )
     }
+    var arabicText by remember { mutableStateOf(initialPost?.arabicText ?: "") }
+    var reference by remember { mutableStateOf(initialPost?.reference ?: "") }
+    var isFeatured by remember { mutableStateOf(initialPost?.isFeatured ?: false) }
+    var selectedTheme by remember {
+        mutableStateOf(FacebookBackgroundTheme.fromId(initialPost?.backgroundStyle))
+    }
+
+    // UI state
+    var isPreviewMode by remember { mutableStateOf(false) }
+    var showColorPalette by remember { mutableStateOf(false) }
+    var showAdditionalFields by remember {
+        mutableStateOf(arabicText.isNotBlank() || reference.isNotBlank())
+    }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -64,18 +86,20 @@ fun AdminPostEditorDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
+                .fillMaxWidth(0.96f)
+                .fillMaxHeight(0.94f)
                 .clip(RoundedCornerShape(24.dp))
-                .border(1.dp, currentTheme.primary.copy(alpha = 0.5f), RoundedCornerShape(24.dp)),
-            color = DarkBackground
+                .border(1.2.dp, Color(0xFF3B82F6).copy(alpha = 0.5f), RoundedCornerShape(24.dp)),
+            color = Color(0xFF0F172A)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(18.dp)
+                    .padding(16.dp)
             ) {
-                // Header
+                // ==========================================
+                // 1. Facebook Dialog Header
+                // ==========================================
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -85,32 +109,82 @@ fun AdminPostEditorDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = if (isEditMode) Icons.Default.EditNote else Icons.Default.PostAdd,
-                            contentDescription = null,
-                            tint = currentTheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Text(
-                            text = if (isEditMode) "Edit Post" else "Create New Islamic Post",
-                            color = Color.White,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF1E293B)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isEditMode) Icons.Default.EditNote else Icons.Default.PostAdd,
+                                contentDescription = null,
+                                tint = Color(0xFF60A5FA),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = if (isEditMode) "Edit Post" else "Create Post",
+                                color = Color.White,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Facebook Style Post Creator",
+                                color = Color(0xFF94A3B8),
+                                fontSize = 11.sp
+                            )
+                        }
                     }
 
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
-                            tint = Color.White
-                        )
+                    // Mode Switcher (Compose vs Preview) & Close Button
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        // Live Preview Toggle Pill
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isPreviewMode) Color(0xFF2563EB) else Color(0xFF1E293B),
+                            modifier = Modifier.clickable { isPreviewMode = !isPreviewMode }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isPreviewMode) Icons.Default.Edit else Icons.Default.Visibility,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (isPreviewMode) "Edit" else "Preview",
+                                    color = Color.White,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        IconButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Close",
+                                tint = Color(0xFF94A3B8)
+                            )
+                        }
                     }
                 }
 
                 HorizontalDivider(
                     color = Color.White.copy(alpha = 0.12f),
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(vertical = 10.dp)
                 )
 
                 if (errorMessage != null) {
@@ -131,214 +205,643 @@ fun AdminPostEditorDialog(
                     Spacer(modifier = Modifier.height(6.dp))
                 }
 
-                // Scrollable Form Fields
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                // ==========================================
+                // 2. Author Profile Header (Facebook Style)
+                // ==========================================
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // Category Selector Chips
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = "Select Category:",
-                            color = currentTheme.primary,
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        androidx.compose.foundation.lazy.LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(vertical = 2.dp)
+                    Image(
+                        painter = painterResource(id = R.drawable.admin_nabiul),
+                        contentDescription = "Admin Avatar",
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .border(2.dp, Color(0xFF3B82F6), CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                    Column {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            items(categories) { cat ->
-                                val isSelected = selectedCategoryId.equals(cat.id, ignoreCase = true)
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(
-                                            if (isSelected) currentTheme.primary
-                                            else Color(0xFF1E2330)
-                                        )
-                                        .border(
-                                            1.dp,
-                                            if (isSelected) currentTheme.primary else Color.White.copy(alpha = 0.15f),
-                                            RoundedCornerShape(16.dp)
-                                        )
-                                        .clickable { selectedCategoryId = cat.id }
-                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                            Text(
+                                text = "Admin",
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Icon(
+                                imageVector = Icons.Default.Verified,
+                                contentDescription = null,
+                                tint = Color(0xFF60A5FA),
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(0xFF1E293B)
+                            ) {
+                                Text(
+                                    text = "🌐 Public",
+                                    color = Color(0xFF94A3B8),
+                                    fontSize = 10.5.sp,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                            if (selectedTheme != FacebookBackgroundTheme.NONE) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = Color(0xFF2563EB).copy(alpha = 0.25f)
                                 ) {
                                     Text(
-                                        text = cat.titleEn,
-                                        color = if (isSelected) Color.Black else Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                        text = selectedTheme.title,
+                                        color = Color(0xFF93C5FD),
+                                        fontSize = 10.5.sp,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
                             }
                         }
                     }
+                }
 
-                    // Title
-                    OutlinedTextField(
-                        value = title,
-                        onValueChange = {
-                            title = it
-                            errorMessage = null
-                        },
-                        label = { Text("Post Title *") },
-                        placeholder = { Text("e.g. Virtues of Daily Five Prayers") },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = currentTheme.primary,
-                            unfocusedBorderColor = Color(0xFF374151),
-                            focusedLabelColor = currentTheme.primary,
-                            unfocusedLabelColor = Color(0xFF9CA3AF),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
+                Spacer(modifier = Modifier.height(10.dp))
 
-                    // Arabic Text
-                    OutlinedTextField(
-                        value = arabicText,
-                        onValueChange = { arabicText = it },
-                        label = { Text("Arabic Text / Ayah / Hadith (Optional)") },
-                        placeholder = { Text("Type original Arabic text here...") },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 2,
-                        maxLines = 4,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = currentTheme.primary,
-                            unfocusedBorderColor = Color(0xFF374151),
-                            focusedLabelColor = currentTheme.primary,
-                            unfocusedLabelColor = Color(0xFF9CA3AF),
-                            focusedTextColor = currentTheme.primary,
-                            unfocusedTextColor = currentTheme.primary
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    // Bengali Meaning / Translation
-                    OutlinedTextField(
-                        value = bengaliText,
-                        onValueChange = {
-                            bengaliText = it
-                            errorMessage = null
-                        },
-                        label = { Text("Translation & Core Message *") },
-                        placeholder = { Text("Enter clear translation here...") },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 2,
-                        maxLines = 5,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = currentTheme.primary,
-                            unfocusedBorderColor = Color(0xFF374151),
-                            focusedLabelColor = currentTheme.primary,
-                            unfocusedLabelColor = Color(0xFF9CA3AF),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    // Detailed Explanation
-                    OutlinedTextField(
-                        value = explanation,
-                        onValueChange = { explanation = it },
-                        label = { Text("Key Lessons & Explanation (Optional)") },
-                        placeholder = { Text("Practical lessons and insights...") },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 3,
-                        maxLines = 7,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = currentTheme.primary,
-                            unfocusedBorderColor = Color(0xFF374151),
-                            focusedLabelColor = currentTheme.primary,
-                            unfocusedLabelColor = Color(0xFF9CA3AF),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    // Reference
-                    OutlinedTextField(
-                        value = reference,
-                        onValueChange = { reference = it },
-                        label = { Text("Reference / Source (e.g. Bukhari: 5027)") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = currentTheme.primary,
-                            unfocusedBorderColor = Color(0xFF374151),
-                            focusedLabelColor = currentTheme.primary,
-                            unfocusedLabelColor = Color(0xFF9CA3AF),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    // Author Name
-                    OutlinedTextField(
-                        value = authorName,
-                        onValueChange = { authorName = it },
-                        label = { Text("Author Name") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = currentTheme.primary,
-                            unfocusedBorderColor = Color(0xFF374151),
-                            focusedLabelColor = currentTheme.primary,
-                            unfocusedLabelColor = Color(0xFF9CA3AF),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    // Featured Post Checkbox
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF1E2330))
-                            .clickable { isFeatured = !isFeatured }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = isFeatured,
-                            onCheckedChange = { isFeatured = it },
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = currentTheme.primary,
-                                checkmarkColor = Color.Black
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column {
+                // ==========================================
+                // 3. Main Body: Compose or Live Preview
+                // ==========================================
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    if (isPreviewMode) {
+                        // LIVE FACEBOOK CARD PREVIEW
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             Text(
-                                text = "Featured Teaching (Pin to Top)",
-                                color = Color.White,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Bold
+                                text = "Live Facebook Feed Preview:",
+                                color = Color(0xFF94A3B8),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
                             )
-                            Text(
-                                text = "Highlighted prominently at the top of the feed",
-                                color = Color(0xFF9CA3AF),
-                                fontSize = 11.5.sp
+
+                            // Preview Card
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (selectedTheme == FacebookBackgroundTheme.NONE) Color(0xFF1E293B)
+                                    else Color.Transparent
+                                )
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .then(
+                                            if (selectedTheme != FacebookBackgroundTheme.NONE) {
+                                                Modifier.background(Brush.linearGradient(selectedTheme.gradientColors))
+                                            } else Modifier
+                                        )
+                                        .padding(16.dp)
+                                ) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        // Header
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            Image(
+                                                painter = painterResource(id = R.drawable.admin_nabiul),
+                                                contentDescription = null,
+                                                modifier = Modifier
+                                                    .size(38.dp)
+                                                    .clip(CircleShape),
+                                                contentScale = ContentScale.Crop
+                                            )
+                                            Column {
+                                                Text(
+                                                    text = "Admin",
+                                                    color = Color.White,
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    text = "Just now • 🌐",
+                                                    color = Color.White.copy(alpha = 0.7f),
+                                                    fontSize = 11.sp
+                                                )
+                                            }
+                                        }
+
+                                        // Title
+                                        if (title.isNotBlank()) {
+                                            Text(
+                                                text = title,
+                                                color = Color.White,
+                                                fontSize = 17.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+
+                                        // Arabic text (if any)
+                                        if (arabicText.isNotBlank()) {
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = Color.Black.copy(alpha = 0.25f),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Text(
+                                                    text = arabicText,
+                                                    color = Color.White,
+                                                    fontSize = 18.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    textAlign = TextAlign.Center,
+                                                    modifier = Modifier.padding(12.dp)
+                                                )
+                                            }
+                                        }
+
+                                        // Formatted Rich Bengali Body
+                                        val annotatedBody = RichTextFormatter.parseRichText(
+                                            text = contentValue.text.ifBlank { "আপনার পোস্টের প্রিভিউ এখানে দেখা যাবে..." },
+                                            defaultColor = Color.White,
+                                            defaultFontSize = if (selectedTheme != FacebookBackgroundTheme.NONE) 17.sp else 15.sp
+                                        )
+                                        Text(
+                                            text = annotatedBody,
+                                            lineHeight = 24.sp,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+
+                                        // Reference (if any)
+                                        if (reference.isNotBlank()) {
+                                            Text(
+                                                text = "উৎস: $reference",
+                                                color = Color.White.copy(alpha = 0.8f),
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        // COMPOSE MODE
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            // 1. Post Title (Optional)
+                            OutlinedTextField(
+                                value = title,
+                                onValueChange = {
+                                    title = it
+                                    errorMessage = null
+                                },
+                                label = { Text("Post Title (Optional) / শিরোনাম (ঐচ্ছিক)") },
+                                placeholder = { Text("যেমন: পাঁচ ওয়াক্ত নামাজের ফজিলত") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = Color(0xFF3B82F6),
+                                    unfocusedBorderColor = Color(0xFF334155),
+                                    focusedLabelColor = Color(0xFF60A5FA),
+                                    unfocusedLabelColor = Color(0xFF94A3B8),
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedContainerColor = Color(0xFF1E293B),
+                                    unfocusedContainerColor = Color(0xFF1E293B)
+                                ),
+                                shape = RoundedCornerShape(12.dp)
                             )
+
+                            // 2. Facebook Status Background Theme Selector
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "থিম / BG:",
+                                    color = Color(0xFF94A3B8),
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    contentPadding = PaddingValues(horizontal = 2.dp)
+                                ) {
+                                    items(FacebookBackgroundTheme.entries) { theme ->
+                                        val isSelected = selectedTheme == theme
+                                        Box(
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .clip(CircleShape)
+                                                .then(
+                                                    if (theme == FacebookBackgroundTheme.NONE) {
+                                                        Modifier.background(Color(0xFF334155))
+                                                    } else {
+                                                        Modifier.background(Brush.linearGradient(theme.gradientColors))
+                                                    }
+                                                )
+                                                .border(
+                                                    width = if (isSelected) 2.5.dp else 1.dp,
+                                                    color = if (isSelected) Color.White else Color.Transparent,
+                                                    shape = CircleShape
+                                                )
+                                                .clickable { selectedTheme = theme },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (theme == FacebookBackgroundTheme.NONE) {
+                                                Text("Aa", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 3. Rich Text Editing Area (Facebook post style)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .then(
+                                        if (selectedTheme != FacebookBackgroundTheme.NONE) {
+                                            Modifier.background(Brush.linearGradient(selectedTheme.gradientColors))
+                                        } else {
+                                            Modifier.background(Color(0xFF1E293B))
+                                        }
+                                    )
+                                    .border(1.dp, Color(0xFF334155), RoundedCornerShape(14.dp))
+                                    .padding(8.dp)
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = contentValue,
+                                        onValueChange = {
+                                            contentValue = it
+                                            errorMessage = null
+                                        },
+                                        placeholder = {
+                                            Text(
+                                                "কী চিন্তা করছেন? / একটি সুন্দর দ্বীনি পোস্ট লিখুন...",
+                                                color = if (selectedTheme != FacebookBackgroundTheme.NONE) Color.White.copy(alpha = 0.7f)
+                                                else Color(0xFF94A3B8),
+                                                fontSize = 14.sp
+                                            )
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 140.dp, max = 260.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = Color.Transparent,
+                                            unfocusedBorderColor = Color.Transparent,
+                                            focusedTextColor = if (selectedTheme != FacebookBackgroundTheme.NONE) Color.White else Color.White,
+                                            unfocusedTextColor = if (selectedTheme != FacebookBackgroundTheme.NONE) Color.White else Color.White,
+                                            focusedContainerColor = Color.Transparent,
+                                            unfocusedContainerColor = Color.Transparent
+                                        ),
+                                        keyboardOptions = KeyboardOptions(
+                                            capitalization = KeyboardCapitalization.Sentences
+                                        )
+                                    )
+
+                                    // Selection Hint or Help
+                                    if (!contentValue.selection.collapsed) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = Color.Black.copy(alpha = 0.35f),
+                                            modifier = Modifier.padding(horizontal = 6.dp)
+                                        ) {
+                                            Text(
+                                                text = "✨ টেক্সট সিলেক্ট করা আছে! নিচের টুলবার থেকে বোল্ড, কালার বা সাইজ দিন।",
+                                                color = Color(0xFFFDE047),
+                                                fontSize = 11.sp,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 4. Color Palette (shown when Color button is active)
+                            AnimatedVisibility(
+                                visible = showColorPalette,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut()
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color(0xFF1E293B),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155))
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = "সিলেক্ট করা লেখার কালার পছন্দ করুন:",
+                                            color = Color(0xFFCBD5E1),
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        LazyRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            items(PRESET_FORMATTER_COLORS) { item ->
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(28.dp)
+                                                        .clip(CircleShape)
+                                                        .background(item.color)
+                                                        .border(1.5.dp, Color.White.copy(alpha = 0.4f), CircleShape)
+                                                        .clickable {
+                                                            contentValue = RichTextFormatter.applyFormattingTag(
+                                                                currentValue = contentValue,
+                                                                openTag = "<color=${item.hex}>",
+                                                                closeTag = "</color>"
+                                                            )
+                                                            showColorPalette = false
+                                                        }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 5. Expandable Additional Fields Toggle (Arabic / Source)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { showAdditionalFields = !showAdditionalFields }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (showAdditionalFields) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    contentDescription = null,
+                                    tint = Color(0xFF60A5FA),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = if (showAdditionalFields) "আরবি আয়াত ও রেফারেন্স লুকান" else "+ আরবি আয়াত / রেফারেন্স যোগ করুন (ঐচ্ছিক)",
+                                    color = Color(0xFF60A5FA),
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+
+                            // Expandable Additional Fields
+                            if (showAdditionalFields) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = arabicText,
+                                        onValueChange = { arabicText = it },
+                                        label = { Text("Arabic Text / মূল আরবি (ঐচ্ছিক)") },
+                                        placeholder = { Text("এখানে আরবি টেক্সট লিখুন...") },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        minLines = 2,
+                                        maxLines = 4,
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = Color(0xFF3B82F6),
+                                            unfocusedBorderColor = Color(0xFF334155),
+                                            focusedLabelColor = Color(0xFF60A5FA),
+                                            unfocusedLabelColor = Color(0xFF94A3B8),
+                                            focusedTextColor = Color(0xFF38BDF8),
+                                            unfocusedTextColor = Color(0xFF38BDF8),
+                                            focusedContainerColor = Color(0xFF1E293B),
+                                            unfocusedContainerColor = Color(0xFF1E293B)
+                                        ),
+                                        shape = RoundedCornerShape(12.dp)
+                                    )
+
+                                    OutlinedTextField(
+                                        value = reference,
+                                        onValueChange = { reference = it },
+                                        label = { Text("Reference / উৎস (যেমন: বুখারী: ৫০২৭)") },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = Color(0xFF3B82F6),
+                                            unfocusedBorderColor = Color(0xFF334155),
+                                            focusedLabelColor = Color(0xFF60A5FA),
+                                            unfocusedLabelColor = Color(0xFF94A3B8),
+                                            focusedTextColor = Color.White,
+                                            unfocusedTextColor = Color.White,
+                                            focusedContainerColor = Color(0xFF1E293B),
+                                            unfocusedContainerColor = Color(0xFF1E293B)
+                                        ),
+                                        shape = RoundedCornerShape(12.dp)
+                                    )
+                                }
+                            }
+
+                            // 6. Featured Post Checkbox
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color(0xFF1E293B))
+                                    .clickable { isFeatured = !isFeatured }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = isFeatured,
+                                    onCheckedChange = { isFeatured = it },
+                                    colors = CheckboxDefaults.colors(
+                                        checkedColor = Color(0xFF2563EB),
+                                        checkmarkColor = Color.White
+                                    )
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Column {
+                                    Text(
+                                        text = "📌 Pin to Top (ফিচার্ড পোস্ট)",
+                                        color = Color.White,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "পোস্টটি ফিডের সবার উপরে পিন থাকবে",
+                                        color = Color(0xFF94A3B8),
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
-                HorizontalDivider(
-                    color = Color.White.copy(alpha = 0.12f),
-                    modifier = Modifier.padding(vertical = 10.dp)
-                )
+                // ==========================================
+                // 4. Rich Text Formatting Toolbar
+                // ==========================================
+                if (!isPreviewMode) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFF1E293B),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            // Bold Button
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.applyFormattingTag(
+                                        currentValue = contentValue,
+                                        openTag = "<b>",
+                                        closeTag = "</b>"
+                                    )
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Text("B", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            }
 
-                // Save / Publish Button
+                            // Italic Button
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.applyFormattingTag(
+                                        currentValue = contentValue,
+                                        openTag = "<i>",
+                                        closeTag = "</i>"
+                                    )
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Text("I", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                            }
+
+                            // Underline Button
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.applyFormattingTag(
+                                        currentValue = contentValue,
+                                        openTag = "<u>",
+                                        closeTag = "</u>"
+                                    )
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Text("U", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+                            }
+
+                            // Font Size Large (A+)
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.applyFormattingTag(
+                                        currentValue = contentValue,
+                                        openTag = "<size=22>",
+                                        closeTag = "</size>"
+                                    )
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Text("A+", color = Color(0xFF60A5FA), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            }
+
+                            // Font Size Small (A-)
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.applyFormattingTag(
+                                        currentValue = contentValue,
+                                        openTag = "<size=12>",
+                                        closeTag = "</size>"
+                                    )
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Text("A-", color = Color(0xFF94A3B8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+
+                            // Color Palette Toggle
+                            IconButton(
+                                onClick = { showColorPalette = !showColorPalette },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Palette,
+                                    contentDescription = "Color Palette",
+                                    tint = if (showColorPalette) Color(0xFF38BDF8) else Color.White,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+
+                            // Ayah Quotes « »
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.applyFormattingTag(
+                                        currentValue = contentValue,
+                                        openTag = "« ",
+                                        closeTag = " »"
+                                    )
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Text("« »", color = Color(0xFF34D399), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            }
+
+                            // Bullet Point
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.applyFormattingTag(
+                                        currentValue = contentValue,
+                                        openTag = "\n• ",
+                                        closeTag = ""
+                                    )
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Text("•", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            }
+
+                            // Clear Formatting
+                            IconButton(
+                                onClick = {
+                                    contentValue = RichTextFormatter.clearFormattingOnSelection(contentValue)
+                                },
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.FormatClear,
+                                    contentDescription = "Clear Format",
+                                    tint = Color(0xFF94A3B8),
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // ==========================================
+                // 5. Post / Publish Button (Facebook Style)
+                // ==========================================
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -347,66 +850,68 @@ fun AdminPostEditorDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.White
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155))
                     ) {
                         Text("Cancel")
                     }
 
                     Button(
                         onClick = {
-                            if (title.isBlank()) {
-                                errorMessage = "Post title is required!"
+                            val content = contentValue.text.trim()
+                            if (content.isBlank() && title.isBlank() && arabicText.isBlank()) {
+                                errorMessage = "পোস্টের কোনো বিষয়বস্তু লিখুন!"
                                 return@Button
                             }
-                            if (bengaliText.isBlank() && explanation.isBlank()) {
-                                errorMessage = "Translation or explanation is required!"
-                                return@Button
-                            }
+
+                            val autoTitle = if (title.isBlank()) {
+                                val clean = RichTextFormatter.stripTags(content)
+                                if (clean.length > 40) clean.take(40) + "..." else clean.ifBlank { "দ্বীনি পোস্ট" }
+                            } else title.trim()
 
                             val now = System.currentTimeMillis()
                             val postToSave = DailyTeachingPost(
                                 id = initialPost?.id ?: "post_${UUID.randomUUID().toString().take(8)}",
-                                title = title.trim(),
-                                categoryId = selectedCategoryId,
+                                title = autoTitle,
+                                categoryId = initialPost?.categoryId ?: "general",
                                 arabicText = arabicText.trim(),
-                                bengaliText = bengaliText.trim(),
-                                explanation = explanation.trim(),
+                                bengaliText = content,
+                                explanation = "",
                                 reference = reference.trim(),
-                                authorName = if (authorName.isBlank()) defaultAuthorName else authorName.trim(),
+                                authorName = defaultAuthorName,
                                 authorRole = "Admin",
                                 timestamp = initialPost?.timestamp ?: now,
                                 dateBn = initialPost?.dateBn ?: DailyLearningRepository.formatTimestampToBn(now),
                                 isFeatured = isFeatured,
-                                isPublished = true
+                                isPublished = true,
+                                backgroundStyle = selectedTheme.id
                             )
 
                             onSavePost(postToSave)
                             Toast.makeText(
                                 context,
-                                if (isEditMode) "Post updated successfully!" else "Post published successfully!",
+                                if (isEditMode) "পোস্ট সফলভাবে আপডেট হয়েছে!" else "পোস্ট সফলভাবে প্রকাশ করা হয়েছে!",
                                 Toast.LENGTH_SHORT
                             ).show()
                             onDismiss()
                         },
-                        modifier = Modifier.weight(1.5f),
+                        modifier = Modifier.weight(2f),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = currentTheme.primary,
-                            contentColor = Color.Black
+                            containerColor = Color(0xFF2563EB),
+                            contentColor = Color.White
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = Icons.Default.Send,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isEditMode) "Update Post" else "Publish Post",
-                            fontWeight = FontWeight.Bold
+                            text = if (isEditMode) "Update Post" else "Post / প্রকাশ করুন",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
                         )
                     }
                 }

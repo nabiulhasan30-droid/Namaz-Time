@@ -2,12 +2,13 @@ package com.nabiul.namaztime.ui.screens
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,15 +22,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nabiul.namaztime.R
 import com.nabiul.namaztime.data.model.DailyTeachingPost
-import com.nabiul.namaztime.data.model.TeachingCategory
-import com.nabiul.namaztime.ui.theme.CardBackground
-import com.nabiul.namaztime.ui.theme.DarkBackground
+import com.nabiul.namaztime.ui.components.FacebookBackgroundTheme
+import com.nabiul.namaztime.ui.components.RichTextFormatter
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
 
@@ -44,8 +47,6 @@ fun DailyLearningScreen(
     val currentTheme = ThemeManager.currentTheme
 
     val filteredPosts by viewModel.filteredPosts.collectAsState()
-    val featuredPost by viewModel.featuredPost.collectAsState()
-    val selectedCategory by viewModel.selectedCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val isFavoritesOnly by viewModel.isFavoritesOnly.collectAsState()
     val favoriteIds by viewModel.favoriteIds.collectAsState()
@@ -55,6 +56,9 @@ fun DailyLearningScreen(
     var selectedPostForDetail by remember { mutableStateOf<DailyTeachingPost?>(null) }
     var fullScreenPost by remember { mutableStateOf<DailyTeachingPost?>(null) }
     var showAdminLoginDialog by remember { mutableStateOf(false) }
+    var showPostEditorDialog by remember { mutableStateOf(false) }
+    var editingPost by remember { mutableStateOf<DailyTeachingPost?>(null) }
+    var postToDelete by remember { mutableStateOf<DailyTeachingPost?>(null) }
 
     // Full Screen Adobe Reader Dialog
     if (fullScreenPost != null) {
@@ -86,26 +90,71 @@ fun DailyLearningScreen(
             onLogin = { email, pass -> viewModel.loginAdminSuspend(email, pass) },
             onLoginSuccess = {
                 showAdminLoginDialog = false
-                onNavigateToAdminDashboard()
+                Toast.makeText(context, "অ্যাডমিন লগইন সফল হয়েছে!", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    // Post Editor Dialog (Facebook Style)
+    if (showPostEditorDialog) {
+        AdminPostEditorDialog(
+            initialPost = editingPost,
+            defaultAuthorName = "Admin",
+            onDismiss = {
+                showPostEditorDialog = false
+                editingPost = null
+            },
+            onSavePost = { post ->
+                viewModel.savePost(post)
+                showPostEditorDialog = false
+                editingPost = null
+            }
+        )
+    }
+
+    // Delete confirmation dialog
+    if (postToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { postToDelete = null },
+            title = { Text("পোস্ট মুছে ফেলতে চান?", fontWeight = FontWeight.Bold) },
+            text = { Text("\"${postToDelete?.title}\" স্থায়ীভাবে মুছে যাবে।") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val id = postToDelete?.id ?: return@Button
+                        viewModel.deletePost(id) {
+                            Toast.makeText(context, "পোস্ট মুছে ফেলা হয়েছে", Toast.LENGTH_SHORT).show()
+                        }
+                        postToDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+                ) {
+                    Text("Delete", color = Color.White)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { postToDelete = null }) {
+                    Text("Cancel")
+                }
             }
         )
     }
 
     Scaffold(
-        containerColor = Color(0xFFF8FAFC),
+        containerColor = Color(0xFFF1F5F9),
         topBar = {
             Column {
                 TopAppBar(
                     title = {
                         Column {
                             Text(
-                                text = "Daily Learning",
+                                text = "প্রতিদিনের দ্বীনি শিক্ষা",
                                 color = Color(0xFF0F172A),
-                                fontSize = 18.sp,
+                                fontSize = 17.5.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Quran, Hadith & Islamic Knowledge Base",
+                                text = "কুরআন, হাদিস ও ইসলামী জ্ঞান ভাণ্ডার",
                                 color = Color(0xFF059669),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -183,6 +232,25 @@ fun DailyLearningScreen(
                 )
                 HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 1.dp)
             }
+        },
+        floatingActionButton = {
+            if (isAdminLoggedIn) {
+                FloatingActionButton(
+                    onClick = {
+                        editingPost = null
+                        showPostEditorDialog = true
+                    },
+                    containerColor = Color(0xFF2563EB),
+                    contentColor = Color.White,
+                    shape = CircleShape
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Create Post",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
         }
     ) { innerPadding ->
         Column(
@@ -200,7 +268,7 @@ fun DailyLearningScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { viewModel.setSearchQuery(it) },
-                        placeholder = { Text("Search Hadith, Ayah or topic...", fontSize = 13.sp, color = Color(0xFF94A3B8)) },
+                        placeholder = { Text("হাদিস, আয়াত বা বিষয় অনুসন্ধান করুন...", fontSize = 13.sp, color = Color(0xFF94A3B8)) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
@@ -236,57 +304,83 @@ fun DailyLearningScreen(
                 }
             }
 
-            // Horizontal Categories Scroll Bar with vibrant category colors
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(TeachingCategory.entries) { category ->
-                    val isSelected = selectedCategory.equals(category.id, ignoreCase = true)
-                    val catColor = Color(category.badgeColorHex)
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                if (isSelected) catColor
-                                else catColor.copy(alpha = 0.08f)
-                            )
-                            .border(
-                                width = 1.2.dp,
-                                color = if (isSelected) catColor else catColor.copy(alpha = 0.35f),
-                                shape = RoundedCornerShape(20.dp)
-                            )
-                            .clickable { viewModel.selectCategory(category.id) }
-                            .padding(horizontal = 14.dp, vertical = 7.dp)
-                    ) {
-                        Text(
-                            text = category.titleEn,
-                            color = if (isSelected) Color.White else catColor,
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-
-            // Posts Feed List
+            // Continuous Facebook-style Feed (No category division as requested)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 24.dp, top = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 80.dp, top = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Today's Featured Card (Only show on "all" categories and no search query)
-                if (selectedCategory == "all" && searchQuery.isBlank() && !isFavoritesOnly && featuredPost != null) {
-                    item {
-                        FeaturedPostCard(
-                            post = featuredPost!!,
-                            onClick = { selectedPostForDetail = featuredPost },
-                            onOpenFullScreen = { fullScreenPost = featuredPost }
-                        )
+                // ==========================================
+                // 1. Facebook "What's on your mind?" Composer Card
+                // ==========================================
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable {
+                                if (isAdminLoggedIn) {
+                                    editingPost = null
+                                    showPostEditorDialog = true
+                                } else {
+                                    showAdminLoginDialog = true
+                                }
+                            },
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.admin_nabiul),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .clip(CircleShape)
+                                    .border(1.5.dp, Color(0xFF2563EB), CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(Color(0xFFF1F5F9))
+                                    .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(22.dp))
+                                    .padding(horizontal = 14.dp, vertical = 9.dp)
+                            ) {
+                                Text(
+                                    text = "কী চিন্তা করছেন? একটি দ্বীনি পোস্ট লিখুন...",
+                                    color = Color(0xFF64748B),
+                                    fontSize = 13.sp
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFF2563EB).copy(alpha = 0.1f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PostAdd,
+                                        contentDescription = null,
+                                        tint = Color(0xFF2563EB),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = "Post",
+                                        color = Color(0xFF2563EB),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -310,7 +404,7 @@ fun DailyLearningScreen(
                                     modifier = Modifier.size(48.dp)
                                 )
                                 Text(
-                                    text = if (isFavoritesOnly) "No bookmarked posts found" else "No posts found",
+                                    text = if (isFavoritesOnly) "কোনো সংরক্ষিত পোস্ট পাওয়া যায়নি" else "কোনো পোস্ট পাওয়া যায়নি",
                                     color = Color(0xFF64748B),
                                     fontSize = 14.sp
                                 )
@@ -318,14 +412,22 @@ fun DailyLearningScreen(
                         }
                     }
                 } else {
-                    // Posts Cards
+                    // All Posts rendered as Facebook-style cards
                     items(filteredPosts, key = { it.id }) { post ->
-                        BlogPostCard(
+                        FacebookFeedPostCard(
                             post = post,
                             isFavorite = favoriteIds.contains(post.id),
+                            isAdminLoggedIn = isAdminLoggedIn,
                             onToggleFavorite = { viewModel.toggleFavorite(post.id) },
                             onClick = { selectedPostForDetail = post },
-                            onOpenFullScreen = { fullScreenPost = post }
+                            onOpenFullScreen = { fullScreenPost = post },
+                            onEdit = {
+                                editingPost = post
+                                showPostEditorDialog = true
+                            },
+                            onDelete = {
+                                postToDelete = post
+                            }
                         )
                     }
                 }
@@ -334,303 +436,313 @@ fun DailyLearningScreen(
     }
 }
 
+/**
+ * Facebook-style Post Card for feed display.
+ * Supports:
+ * - Admin profile header with date & public globe icon
+ * - Facebook status gradient background (if enabled)
+ * - Rich text parsing (bold, italic, colors, font sizes)
+ * - Arabic Ayah / Hadith quote card
+ * - Facebook interaction footer (Favorite, Read Full Screen, Share)
+ */
 @Composable
-private fun FeaturedPostCard(
-    post: DailyTeachingPost,
-    onClick: () -> Unit,
-    onOpenFullScreen: () -> Unit = {}
-) {
-    val category = TeachingCategory.fromId(post.categoryId)
-    val categoryColor = Color(category.badgeColorHex)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(
-                width = 1.2.dp,
-                color = Color(0xFFE2E8F0),
-                shape = RoundedCornerShape(18.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(16.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // Header Row: Featured Badge & Category
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFFEF3C7))
-                            .border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = "⭐ Featured Teaching",
-                            color = Color(0xFFB45309),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(categoryColor.copy(alpha = 0.10f))
-                            .border(1.dp, categoryColor.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = category.titleEn,
-                            color = categoryColor,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                Text(
-                    text = post.dateBn,
-                    color = Color(0xFF64748B),
-                    fontSize = 11.sp
-                )
-            }
-
-            // Arabic text snippet if present (crisp black typography)
-            if (post.arabicText.isNotBlank()) {
-                Text(
-                    text = post.arabicText,
-                    color = Color(0xFF000000),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 28.sp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            // Post Title (Crisp Black)
-            Text(
-                text = post.title,
-                color = Color(0xFF0F172A),
-                fontSize = 16.5.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            // Meaning Preview (Crisp Charcoal)
-            val preview = post.bengaliText.ifBlank { post.explanation }
-            Text(
-                text = preview,
-                color = Color(0xFF334155),
-                fontSize = 13.5.sp,
-                lineHeight = 20.sp,
-                maxLines = 3
-            )
-
-            // Bottom CTA
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Posted by: Admin",
-                    color = Color(0xFF64748B),
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    IconButton(
-                        onClick = onOpenFullScreen,
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Fullscreen,
-                            contentDescription = "Full Screen Reader",
-                            tint = Color(0xFF2563EB),
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-
-                    Text(
-                        text = "Read More →",
-                        color = Color(0xFF0F172A),
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BlogPostCard(
+private fun FacebookFeedPostCard(
     post: DailyTeachingPost,
     isFavorite: Boolean,
+    isAdminLoggedIn: Boolean,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
-    onOpenFullScreen: () -> Unit = {}
+    onOpenFullScreen: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
 ) {
     val context = LocalContext.current
-    val category = TeachingCategory.fromId(post.categoryId)
-    val categoryColor = Color(category.badgeColorHex)
+    val bgTheme = FacebookBackgroundTheme.fromId(post.backgroundStyle)
+    val hasCustomBg = bgTheme != FacebookBackgroundTheme.NONE
 
-    Box(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(14.dp)
+            .clip(RoundedCornerShape(18.dp)),
+        colors = CardDefaults.cardColors(
+            containerColor = if (hasCustomBg) Color.Transparent else Color.White
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Category & Date Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(categoryColor.copy(alpha = 0.10f))
-                        .border(1.dp, categoryColor.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 8.dp, vertical = 3.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (hasCustomBg) {
+                        Modifier.background(Brush.linearGradient(bgTheme.gradientColors))
+                    } else Modifier
+                )
+                .padding(14.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // ==========================================
+                // 1. Post Header (Facebook Style)
+                // ==========================================
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.admin_nabiul),
+                            contentDescription = "Admin Avatar",
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .border(
+                                    width = 1.5.dp,
+                                    color = if (hasCustomBg) Color.White.copy(alpha = 0.8f) else Color(0xFF2563EB),
+                                    shape = CircleShape
+                                ),
+                            contentScale = ContentScale.Crop
+                        )
+                        Column {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "Admin",
+                                    color = if (hasCustomBg) Color.White else Color(0xFF0F172A),
+                                    fontSize = 14.5.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Verified,
+                                    contentDescription = null,
+                                    tint = if (hasCustomBg) Color(0xFF93C5FD) else Color(0xFF2563EB),
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                            Text(
+                                text = "${post.dateBn} • 🌐 Public",
+                                color = if (hasCustomBg) Color.White.copy(alpha = 0.75f) else Color(0xFF64748B),
+                                fontSize = 11.5.sp
+                            )
+                        }
+                    }
+
+                    // Pinned Badge & Admin Action Buttons
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (post.isFeatured) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (hasCustomBg) Color.Black.copy(alpha = 0.35f) else Color(0xFFFEF3C7)
+                            ) {
+                                Text(
+                                    text = "⭐ Pinned",
+                                    color = if (hasCustomBg) Color(0xFFFDE047) else Color(0xFFB45309),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+
+                        if (isAdminLoggedIn) {
+                            IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "Edit Post",
+                                    tint = if (hasCustomBg) Color.White else Color(0xFF2563EB),
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                            IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
+                                Icon(
+                                    imageVector = Icons.Default.DeleteOutline,
+                                    contentDescription = "Delete Post",
+                                    tint = if (hasCustomBg) Color(0xFFFCA5A5) else Color(0xFFEF4444),
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // ==========================================
+                // 2. Post Title (if present)
+                // ==========================================
+                if (post.title.isNotBlank()) {
                     Text(
-                        text = category.titleEn,
-                        color = categoryColor,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        text = post.title,
+                        color = if (hasCustomBg) Color.White else Color(0xFF0F172A),
+                        fontSize = 16.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 22.sp,
+                        modifier = Modifier.clickable(onClick = onClick)
                     )
                 }
 
-                Text(
-                    text = post.dateBn,
-                    color = Color(0xFF64748B),
-                    fontSize = 11.sp
+                // ==========================================
+                // 3. Arabic Ayah / Hadith Box (if present)
+                // ==========================================
+                if (post.arabicText.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (hasCustomBg) Color.Black.copy(alpha = 0.25f) else Color(0xFFF8FAFC),
+                        border = androidx.compose.foundation.BorderStroke(
+                            width = 1.dp,
+                            color = if (hasCustomBg) Color.White.copy(alpha = 0.2f) else Color(0xFFE2E8F0)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onClick)
+                    ) {
+                        Text(
+                            text = post.arabicText,
+                            color = if (hasCustomBg) Color.White else Color(0xFF0284C7),
+                            fontSize = 17.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 27.sp,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+
+                // ==========================================
+                // 4. Main Body with Rich Text Formatting
+                // ==========================================
+                val bodyText = post.bengaliText.ifBlank { post.explanation }
+                if (bodyText.isNotBlank()) {
+                    val annotatedBody = RichTextFormatter.parseRichText(
+                        text = bodyText,
+                        defaultColor = if (hasCustomBg) Color.White else Color(0xFF1E293B),
+                        defaultFontSize = if (hasCustomBg) 16.5.sp else 14.5.sp
+                    )
+
+                    Text(
+                        text = annotatedBody,
+                        lineHeight = if (hasCustomBg) 24.sp else 21.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onClick)
+                    )
+                }
+
+                // Reference (if present)
+                if (post.reference.isNotBlank()) {
+                    Text(
+                        text = "রেফারেন্স: ${post.reference}",
+                        color = if (hasCustomBg) Color.White.copy(alpha = 0.8f) else Color(0xFF64748B),
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                HorizontalDivider(
+                    color = if (hasCustomBg) Color.White.copy(alpha = 0.2f) else Color(0xFFE2E8F0),
+                    modifier = Modifier.padding(top = 4.dp)
                 )
-            }
 
-            // Arabic text preview (Crisp Black)
-            if (post.arabicText.isNotBlank()) {
-                Text(
-                    text = post.arabicText,
-                    color = Color(0xFF000000),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
-                )
-            }
-
-            // Title (Crisp Bold Black)
-            Text(
-                text = post.title,
-                color = Color(0xFF0F172A),
-                fontSize = 15.5.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            // Meaning / Preview (Crisp Charcoal)
-            val preview = post.bengaliText.ifBlank { post.explanation }
-            if (preview.isNotBlank()) {
-                Text(
-                    text = preview,
-                    color = Color(0xFF334155),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    maxLines = 2
-                )
-            }
-
-            // Card Footer: Author, Bookmark, Share, Read More
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Posted by: Admin",
-                    color = Color(0xFF64748B),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-
+                // ==========================================
+                // 5. Facebook Action Bar (Like, Read, Share)
+                // ==========================================
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Full Screen Reader Button (Adobe Reader style)
-                    IconButton(
-                        onClick = onOpenFullScreen,
-                        modifier = Modifier.size(30.dp)
+                    // Like / Favorite
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onToggleFavorite)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = "Like",
+                            tint = if (isFavorite) Color(0xFFEF4444)
+                            else if (hasCustomBg) Color.White
+                            else Color(0xFF64748B),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = if (isFavorite) "পছন্দ" else "পছন্দ",
+                            color = if (isFavorite) Color(0xFFEF4444)
+                            else if (hasCustomBg) Color.White
+                            else Color(0xFF64748B),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    // Full Screen Reader (Adobe Reader style)
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onOpenFullScreen)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Fullscreen,
                             contentDescription = "Full Screen Reader",
-                            tint = Color(0xFF2563EB),
-                            modifier = Modifier.size(19.dp)
+                            tint = if (hasCustomBg) Color.White else Color(0xFF2563EB),
+                            modifier = Modifier.size(20.dp)
                         )
-                    }
-
-                    // Bookmark
-                    IconButton(
-                        onClick = onToggleFavorite,
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "Bookmark",
-                            tint = if (isFavorite) Color(0xFFD97706) else Color(0xFF94A3B8),
-                            modifier = Modifier.size(17.dp)
+                        Text(
+                            text = "সম্পূর্ণ পড়ুন",
+                            color = if (hasCustomBg) Color.White else Color(0xFF2563EB),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
                     // Share
-                    IconButton(
-                        onClick = {
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, post.title)
-                                val text = "✨ ${post.title} ✨\n\n${post.bengaliText}\n\n— Posted by: Admin"
-                                putExtra(Intent.EXTRA_TEXT, text)
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                val cleanBody = RichTextFormatter.stripTags(bodyText)
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_SUBJECT, post.title)
+                                    val text = buildString {
+                                        if (post.title.isNotBlank()) append("✨ ${post.title} ✨\n\n")
+                                        if (post.arabicText.isNotBlank()) append("${post.arabicText}\n\n")
+                                        append("$cleanBody\n\n")
+                                        if (post.reference.isNotBlank()) append("রেফারেন্স: ${post.reference}\n")
+                                        append("— Posted by: Admin\n(Namaz Time App)")
+                                    }
+                                    putExtra(Intent.EXTRA_TEXT, text)
+                                }
+                                context.startActivity(Intent.createChooser(shareIntent, "Share Post"))
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share Post"))
-                        },
-                        modifier = Modifier.size(30.dp)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = "Share",
-                            tint = Color(0xFF2563EB),
-                            modifier = Modifier.size(16.dp)
+                            tint = if (hasCustomBg) Color.White else Color(0xFF64748B),
+                            modifier = Modifier.size(17.dp)
+                        )
+                        Text(
+                            text = "শেয়ার",
+                            color = if (hasCustomBg) Color.White else Color(0xFF64748B),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(4.dp))
-
-                    Text(
-                        text = "Read More →",
-                        color = Color(0xFF0F172A),
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(onClick = onClick)
-                    )
                 }
             }
         }

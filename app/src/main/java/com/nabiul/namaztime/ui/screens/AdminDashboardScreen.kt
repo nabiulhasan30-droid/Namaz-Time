@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.calculation.HijriCalendarHelper
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
+import com.nabiul.namaztime.ui.components.RichTextFormatter
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
@@ -765,7 +766,7 @@ fun AdminDashboardScreen(
                         )
 
                         // Preview
-                        val preview = post.bengaliText.ifBlank { post.explanation }
+                        val preview = RichTextFormatter.stripTags(post.bengaliText.ifBlank { post.explanation })
                         if (preview.isNotBlank()) {
                             Text(
                                 text = preview,

@@ -31,6 +31,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
+import com.nabiul.namaztime.ui.components.RichTextFormatter
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
@@ -240,10 +241,13 @@ fun TeachingDetailDialog(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
-                            Text(
+                            val annotatedBengali = RichTextFormatter.parseRichText(
                                 text = post.bengaliText,
-                                color = Color(0xFF111827),
-                                fontSize = if (isLargeText) 16.5.sp else 14.5.sp,
+                                defaultColor = Color(0xFF111827),
+                                defaultFontSize = if (isLargeText) 16.5.sp else 14.5.sp
+                            )
+                            Text(
+                                text = annotatedBengali,
                                 lineHeight = if (isLargeText) 26.sp else 22.sp
                             )
                         }
@@ -260,10 +264,13 @@ fun TeachingDetailDialog(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
-                            Text(
+                            val annotatedExplanation = RichTextFormatter.parseRichText(
                                 text = post.explanation,
-                                color = Color(0xFF1F2937),
-                                fontSize = if (isLargeText) 16.sp else 14.sp,
+                                defaultColor = Color(0xFF1F2937),
+                                defaultFontSize = if (isLargeText) 16.sp else 14.sp
+                            )
+                            Text(
+                                text = annotatedExplanation,
                                 lineHeight = if (isLargeText) 25.sp else 22.sp
                             )
                         }
@@ -373,10 +380,10 @@ private fun buildPostShareText(post: DailyTeachingPost): String {
         sb.append("${post.arabicText}\n\n")
     }
     if (post.bengaliText.isNotBlank()) {
-        sb.append("Translation: ${post.bengaliText}\n\n")
+        sb.append("Translation: ${RichTextFormatter.stripTags(post.bengaliText)}\n\n")
     }
     if (post.explanation.isNotBlank()) {
-        sb.append("Lessons: ${post.explanation}\n\n")
+        sb.append("Lessons: ${RichTextFormatter.stripTags(post.explanation)}\n\n")
     }
     if (post.reference.isNotBlank()) {
         sb.append("Reference: ${post.reference}\n")
