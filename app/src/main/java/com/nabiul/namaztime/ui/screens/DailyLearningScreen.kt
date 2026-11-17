@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.R
 import com.nabiul.namaztime.data.model.DailyTeachingPost
+import com.nabiul.namaztime.ui.components.DefaultAdminAvatar
 import com.nabiul.namaztime.ui.components.FacebookBackgroundTheme
 import com.nabiul.namaztime.ui.components.RichTextFormatter
 import com.nabiul.namaztime.ui.theme.ThemeManager
@@ -349,15 +350,7 @@ fun DailyLearningScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.admin_nabiul),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(CircleShape)
-                                    .border(1.5.dp, Color(0xFF2563EB), CircleShape),
-                                contentScale = ContentScale.Crop
-                            )
+                            DefaultAdminAvatar(size = 42.dp)
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
@@ -507,19 +500,7 @@ private fun FacebookFeedPostCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.admin_nabiul),
-                            contentDescription = "Admin Avatar",
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .border(
-                                    width = 1.5.dp,
-                                    color = if (hasCustomBg) Color.White.copy(alpha = 0.8f) else Color(0xFF2563EB),
-                                    shape = CircleShape
-                                ),
-                            contentScale = ContentScale.Crop
-                        )
+                        DefaultAdminAvatar(size = 42.dp, hasCustomBg = hasCustomBg)
                         Column {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,

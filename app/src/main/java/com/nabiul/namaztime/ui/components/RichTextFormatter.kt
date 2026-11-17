@@ -1,5 +1,18 @@
 package com.nabiul.namaztime.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -10,7 +23,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -75,6 +90,52 @@ enum class FacebookBackgroundTheme(
         fun fromId(id: String?): FacebookBackgroundTheme {
             return entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: NONE
         }
+    }
+}
+
+/**
+ * Default neutral Admin avatar icon (no personal photos).
+ */
+@Composable
+fun DefaultAdminAvatar(
+    modifier: Modifier = Modifier,
+    size: Dp = 42.dp,
+    hasCustomBg: Boolean = false
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(
+                if (hasCustomBg) {
+                    Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.35f),
+                            Color.White.copy(alpha = 0.20f)
+                        )
+                    )
+                } else {
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xFF2563EB),
+                            Color(0xFF1D4ED8)
+                        )
+                    )
+                }
+            )
+            .border(
+                width = 1.5.dp,
+                color = if (hasCustomBg) Color.White.copy(alpha = 0.85f) else Color(0xFF60A5FA).copy(alpha = 0.7f),
+                shape = CircleShape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.AdminPanelSettings,
+            contentDescription = "Default Admin Avatar",
+            tint = Color.White,
+            modifier = Modifier.size(size * 0.58f)
+        )
     }
 }
 

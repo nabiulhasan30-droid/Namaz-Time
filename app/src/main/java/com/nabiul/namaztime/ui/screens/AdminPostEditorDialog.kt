@@ -37,6 +37,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.nabiul.namaztime.R
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.repository.DailyLearningRepository
+import com.nabiul.namaztime.ui.components.DefaultAdminAvatar
 import com.nabiul.namaztime.ui.components.FacebookBackgroundTheme
 import com.nabiul.namaztime.ui.components.PRESET_FORMATTER_COLORS
 import com.nabiul.namaztime.ui.components.RichTextFormatter
@@ -213,15 +214,7 @@ fun AdminPostEditorDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.admin_nabiul),
-                        contentDescription = "Admin Avatar",
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, Color(0xFF3B82F6), CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
+                    DefaultAdminAvatar(size = 44.dp)
                     Column {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -322,13 +315,9 @@ fun AdminPostEditorDialog(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.admin_nabiul),
-                                                contentDescription = null,
-                                                modifier = Modifier
-                                                    .size(38.dp)
-                                                    .clip(CircleShape),
-                                                contentScale = ContentScale.Crop
+                                            DefaultAdminAvatar(
+                                                size = 38.dp,
+                                                hasCustomBg = selectedTheme != FacebookBackgroundTheme.NONE
                                             )
                                             Column {
                                                 Text(
