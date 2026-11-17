@@ -143,25 +143,21 @@ fun DailyLearningScreen(
     Scaffold(
         containerColor = Color(0xFFF1F5F9),
         topBar = {
-            Column {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = "প্রতিদিনের দ্বীনি শিক্ষা",
-                                color = Color(0xFF0F172A),
-                                fontSize = 17.5.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "কুরআন, হাদিস ও ইসলামী জ্ঞান ভাণ্ডার",
-                                color = Color(0xFF059669),
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    },
-                    navigationIcon = {
+            Surface(
+                color = Color.White,
+                shadowElevation = 0.5.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -169,8 +165,29 @@ fun DailyLearningScreen(
                                 tint = Color(0xFF1E293B)
                             )
                         }
-                    },
-                    actions = {
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 2.dp),
+                            verticalArrangement = Arrangement.spacedBy((-1).dp)
+                        ) {
+                            Text(
+                                text = "প্রতিদিনের দ্বীনি শিক্ষা",
+                                color = Color(0xFF0F172A),
+                                fontSize = 16.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 19.sp
+                            )
+                            Text(
+                                text = "কুরআন, হাদিস ও ইসলামী জ্ঞান",
+                                color = Color(0xFF059669),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                lineHeight = 13.sp
+                            )
+                        }
+
                         // Search Toggle
                         IconButton(onClick = {
                             showSearchField = !showSearchField
@@ -225,12 +242,10 @@ fun DailyLearningScreen(
                                 )
                             }
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White
-                    )
-                )
-                HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 1.dp)
+                    }
+
+                    HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 1.dp)
+                }
             }
         },
         floatingActionButton = {
