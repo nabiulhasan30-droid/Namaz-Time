@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel = viewModel,
                                 dailyLearningViewModel = dailyLearningViewModel,
                                 onNavigateToDailyLearning = { navController.navigate("daily_learning") },
+                                onNavigateToAdminDashboard = { navController.navigate("admin_dashboard") },
                                 onNavigateToQibla = { navController.navigate("qibla") },
                                 onNavigateToTasbeeh = { navController.navigate("tasbeeh") },
                                 onNavigateToSettings = { navController.navigate("settings") },

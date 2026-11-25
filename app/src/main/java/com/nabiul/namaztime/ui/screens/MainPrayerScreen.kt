@@ -1,5 +1,6 @@
 package com.nabiul.namaztime.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.*
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +49,7 @@ fun MainPrayerScreen(
     viewModel: PrayerViewModel,
     dailyLearningViewModel: DailyLearningViewModel = viewModel(),
     onNavigateToDailyLearning: () -> Unit = {},
+    onNavigateToAdminDashboard: () -> Unit = {},
     onNavigateToQibla: () -> Unit = {},
     onNavigateToTasbeeh: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
@@ -53,8 +57,10 @@ fun MainPrayerScreen(
     versionName: String = "v56",
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val schedule by viewModel.scheduleState.collectAsState()
     val posts by dailyLearningViewModel.posts.collectAsState()
+    val isAdminLoggedIn by dailyLearningViewModel.isAdminLoggedIn.collectAsState()
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
@@ -63,7 +69,28 @@ fun MainPrayerScreen(
     var showAboutDeveloper by remember { mutableStateOf(false) }
     var showThemeChooser by remember { mutableStateOf(false) }
     var showAnnualCalendar by remember { mutableStateOf(false) }
+    var showAdminLoginDialog by remember { mutableStateOf(false) }
 
+    val openAdminMode = {
+        if (isAdminLoggedIn) {
+            onNavigateToAdminDashboard()
+        } else {
+            showAdminLoginDialog = true
+        }
+    }
+
+    if (showAdminLoginDialog) {
+        AdminLoginDialog(
+            initialEmail = "",
+            onDismiss = { showAdminLoginDialog = false },
+            onLogin = { email, pass -> dailyLearningViewModel.loginAdminSuspend(email, pass) },
+            onLoginSuccess = {
+                showAdminLoginDialog = false
+                Toast.makeText(context, "অ্যাডমিন লগইন সফল হয়েছে!", Toast.LENGTH_SHORT).show()
+                onNavigateToAdminDashboard()
+            }
+        )
+    }
     if (showAboutAdmins) {
         AboutAdminsDialog(onDismiss = { showAboutAdmins = false })
     }
@@ -114,13 +141,32 @@ fun MainPrayerScreen(
             }
         }
 
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .verticalScroll(scrollState)
-                .navigationBarsPadding()
-        ) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            containerColor = Color.Black,
+            bottomBar = {
+                PosterQuickDock(
+                    isAdminLoggedIn = isAdminLoggedIn,
+                    onScrollToTop = {
+                        coroutineScope.launch { scrollState.animateScrollTo(0) }
+                    },
+                    onOpenDailyLearning = {
+                        dailyLearningViewModel.selectCategory("all")
+                        onNavigateToDailyLearning()
+                    },
+                    onNavigateToQibla = onNavigateToQibla,
+                    onNavigateToTasbeeh = onNavigateToTasbeeh,
+                    onOpenAdminMode = openAdminMode
+                )
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .padding(bottom = innerPadding.calculateBottomPadding())
+                    .verticalScroll(scrollState)
+            ) {
             // 1. Top dark-green Islamic dome/arch header with Bismillah, Masjid al-Nabawi, Kaaba, & Quran verse
             PosterDomeHeader(
                 onMenuClick = { coroutineScope.launch { drawerState.open() } },
@@ -185,7 +231,10 @@ fun MainPrayerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color(0xFF041C10))
-                    .clickable(onClick = onNavigateToDailyLearning)
+                    .clickable {
+                        dailyLearningViewModel.selectCategory("all")
+                        onNavigateToDailyLearning()
+                    }
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
                 Text(
@@ -233,6 +282,30 @@ fun MainPrayerScreen(
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center
                 )
+            }
+
+            // Gold divider before Bottom Hub
+            HorizontalDivider(thickness = 1.5.dp, color = Color(0xFFFFD600))
+
+            // 7. Stylish Bottom Hub: "আজকের শিক্ষা" Categories + Admin Mode & All Quick Tools
+            PosterBottomHub(
+                posts = posts,
+                isAdminLoggedIn = isAdminLoggedIn,
+                versionName = versionName,
+                onSelectCategory = { categoryId ->
+                    dailyLearningViewModel.selectCategory(categoryId)
+                    onNavigateToDailyLearning()
+                },
+                onOpenAdminMode = openAdminMode,
+                onOpenAnnualCalendar = { showAnnualCalendar = true },
+                onNavigateToQibla = onNavigateToQibla,
+                onNavigateToTasbeeh = onNavigateToTasbeeh,
+                onOpenThemes = { showThemeChooser = true },
+                onNavigateToSettings = onNavigateToSettings,
+                onCheckForUpdates = onCheckForUpdates,
+                onOpenAboutAdmins = { showAboutAdmins = true },
+                onOpenAboutDeveloper = { showAboutDeveloper = true }
+            )
             }
         }
     }

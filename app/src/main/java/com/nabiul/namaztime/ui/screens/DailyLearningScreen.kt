@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.R
 import com.nabiul.namaztime.data.model.DailyTeachingPost
+import com.nabiul.namaztime.data.model.TeachingCategory
 import com.nabiul.namaztime.ui.components.DefaultAdminAvatar
 import com.nabiul.namaztime.ui.components.FacebookBackgroundTheme
 import com.nabiul.namaztime.ui.components.RichTextFormatter
@@ -48,6 +50,7 @@ fun DailyLearningScreen(
     val currentTheme = ThemeManager.currentTheme
 
     val filteredPosts by viewModel.filteredPosts.collectAsState()
+    val selectedCategory by viewModel.selectedCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val isFavoritesOnly by viewModel.isFavoritesOnly.collectAsState()
     val favoriteIds by viewModel.favoriteIds.collectAsState()
@@ -274,6 +277,41 @@ fun DailyLearningScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            // Category Filter Bar
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White)
+                    .padding(vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(TeachingCategory.entries) { category ->
+                    val isSelected = selectedCategory.equals(category.id, ignoreCase = true)
+                    val accent = Color(category.badgeColorHex)
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (isSelected) accent else Color(0xFFF1F5F9))
+                            .border(
+                                width = 1.dp,
+                                color = if (isSelected) accent else Color(0xFFE2E8F0),
+                                shape = RoundedCornerShape(20.dp)
+                            )
+                            .clickable { viewModel.selectCategory(category.id) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = category.titleBn,
+                            color = if (isSelected) Color.White else Color(0xFF334155),
+                            fontSize = 12.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 1.dp)
+
             // Search Field (if visible)
             if (showSearchField) {
                 Box(
