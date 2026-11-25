@@ -42,6 +42,10 @@ fun AnnualCalendarDialog(
     val context = LocalContext.current
     val currentTheme = ThemeManager.currentTheme
     val database = remember { JsonPrayerDatabase(context) }
+    val overrideVersion by com.nabiul.namaztime.data.local.PrayerTimetableOverrideManager
+        .getInstance(context)
+        .version
+        .collectAsState()
 
     val today = remember { Calendar.getInstance() }
     var selectedMonthIndex by remember { mutableIntStateOf(today.get(Calendar.MONTH)) }
@@ -56,7 +60,7 @@ fun AnnualCalendarDialog(
         }
     }
 
-    val scheduleEntries = remember(selectedCal) {
+    val scheduleEntries = remember(selectedCal, overrideVersion) {
         database.getScheduleForDate(selectedCal) ?: emptyList()
     }
 

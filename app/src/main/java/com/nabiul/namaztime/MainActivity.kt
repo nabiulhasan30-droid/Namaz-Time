@@ -19,6 +19,7 @@ import com.nabiul.namaztime.data.updater.AppUpdateManager
 import com.nabiul.namaztime.data.updater.UpdateInfo
 import com.nabiul.namaztime.ui.components.AppUpdateDialog
 import com.nabiul.namaztime.ui.screens.AdminDashboardScreen
+import com.nabiul.namaztime.ui.screens.AdminTimetableEditorScreen
 import com.nabiul.namaztime.ui.screens.DailyLearningScreen
 import com.nabiul.namaztime.ui.screens.MainPrayerScreen
 import com.nabiul.namaztime.ui.screens.QiblaScreen
@@ -120,6 +121,12 @@ class MainActivity : ComponentActivity() {
                         composable("admin_dashboard") {
                             AdminDashboardScreen(
                                 viewModel = dailyLearningViewModel,
+                                onBack = { navController.popBackStack() },
+                                onNavigateToTimetableEditor = { navController.navigate("admin_timetable") }
+                            )
+                        }
+                        composable("admin_timetable") {
+                            AdminTimetableEditorScreen(
                                 onBack = { navController.popBackStack() }
                             )
                         }

@@ -43,7 +43,8 @@ import java.util.Calendar
 @Composable
 fun AdminDashboardScreen(
     viewModel: DailyLearningViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onNavigateToTimetableEditor: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val currentTheme = ThemeManager.currentTheme
@@ -674,6 +675,85 @@ fun AdminDashboardScreen(
                             fontSize = 10.5.sp,
                             lineHeight = 14.sp
                         )
+                    }
+                }
+            }
+
+            // 365-Day Perpetual Timetable Card (চিরস্থায়ী নামাজ পঞ্জিকা)
+            item {
+                val timetableManager = remember {
+                    com.nabiul.namaztime.data.local.PrayerTimetableOverrideManager.getInstance(context)
+                }
+                val timetableVersion by timetableManager.version.collectAsState()
+                val modifiedDaysCount = remember(timetableVersion) {
+                    timetableManager.getModifiedDaysCount()
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardBackground)
+                        .border(1.dp, currentTheme.primary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                        .clickable { onNavigateToTimetableEditor() }
+                        .padding(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(currentTheme.primary.copy(alpha = 0.2f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Schedule,
+                                    contentDescription = null,
+                                    tint = currentTheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Column {
+                                Text(
+                                    text = "365-Day Perpetual Timetable",
+                                    color = Color.White,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = if (modifiedDaysCount > 0) {
+                                        "চিরস্থায়ী নামাজ পঞ্জিকা • $modifiedDaysCount day(s) edited"
+                                    } else {
+                                        "চিরস্থায়ী নামাজ পঞ্জিকা • Edit single day or bulk shift"
+                                    },
+                                    color = if (modifiedDaysCount > 0) currentTheme.primary else Color(0xFF9CA3AF),
+                                    fontSize = 11.5.sp
+                                )
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = onNavigateToTimetableEditor,
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.6f))
+                        ) {
+                            Text(
+                                text = "Edit ✎",
+                                color = currentTheme.primary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }

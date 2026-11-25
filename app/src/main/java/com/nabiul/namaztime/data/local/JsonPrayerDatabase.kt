@@ -1,31 +1,12 @@
 package com.nabiul.namaztime.data.local
 
 import android.content.Context
-import com.google.gson.Gson
-import com.google.gson.JsonObject
-import java.io.InputStreamReader
 import java.util.Calendar
 import java.util.Date
 
 class JsonPrayerDatabase(private val context: Context) {
 
-    private var jsonObject: JsonObject? = null
-
-    init {
-        loadDatabase()
-    }
-
-    private fun loadDatabase() {
-        try {
-            context.assets.open("database.json").use { inputStream ->
-                InputStreamReader(inputStream).use { reader ->
-                    jsonObject = Gson().fromJson(reader, JsonObject::class.java)
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
+    private val overrideManager = PrayerTimetableOverrideManager.getInstance(context)
 
     data class RawPrayerEntry(
         val index: Int,
@@ -39,7 +20,7 @@ class JsonPrayerDatabase(private val context: Context) {
     )
 
     fun getScheduleForDate(calendar: Calendar): List<RawPrayerEntry>? {
-        val root = jsonObject ?: return null
+        val root = overrideManager.getRootJson()
         val monthsObj = root.getAsJsonObject("months") ?: return null
         val monthKey = (calendar.get(Calendar.MONTH) + 1).toString()
         val monthData = monthsObj.getAsJsonObject(monthKey) ?: return null
