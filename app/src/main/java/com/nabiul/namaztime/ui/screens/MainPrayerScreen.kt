@@ -283,29 +283,6 @@ fun MainPrayerScreen(
                     textAlign = TextAlign.Center
                 )
             }
-
-            // Gold divider before Bottom Hub
-            HorizontalDivider(thickness = 1.5.dp, color = Color(0xFFFFD600))
-
-            // 7. Stylish Bottom Hub: "আজকের শিক্ষা" Categories + Admin Mode & All Quick Tools
-            PosterBottomHub(
-                posts = posts,
-                isAdminLoggedIn = isAdminLoggedIn,
-                versionName = versionName,
-                onSelectCategory = { categoryId ->
-                    dailyLearningViewModel.selectCategory(categoryId)
-                    onNavigateToDailyLearning()
-                },
-                onOpenAdminMode = openAdminMode,
-                onOpenAnnualCalendar = { showAnnualCalendar = true },
-                onNavigateToQibla = onNavigateToQibla,
-                onNavigateToTasbeeh = onNavigateToTasbeeh,
-                onOpenThemes = { showThemeChooser = true },
-                onNavigateToSettings = onNavigateToSettings,
-                onCheckForUpdates = onCheckForUpdates,
-                onOpenAboutAdmins = { showAboutAdmins = true },
-                onOpenAboutDeveloper = { showAboutDeveloper = true }
-            )
             }
         }
     }
