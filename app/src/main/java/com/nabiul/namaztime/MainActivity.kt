@@ -103,6 +103,7 @@ class MainActivity : ComponentActivity() {
                         composable("main") {
                             MainPrayerScreen(
                                 viewModel = viewModel,
+                                dailyLearningViewModel = dailyLearningViewModel,
                                 onNavigateToDailyLearning = { navController.navigate("daily_learning") },
                                 onNavigateToQibla = { navController.navigate("qibla") },
                                 onNavigateToTasbeeh = { navController.navigate("tasbeeh") },
