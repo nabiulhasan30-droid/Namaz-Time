@@ -1,6 +1,8 @@
 package com.nabiul.namaztime.ui.screens
 
 import android.widget.Toast
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,8 +10,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -18,6 +23,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
@@ -213,6 +223,10 @@ fun MainPrayerScreen(
                     if (prayerId != null) {
                         viewModel.toggleAlarmMode(prayerId)
                     }
+                },
+                onBlogClick = {
+                    dailyLearningViewModel.selectCategory("all")
+                    onNavigateToDailyLearning()
                 }
             )
 
@@ -300,7 +314,8 @@ private fun PosterDateBanner(schedule: DayPrayerSchedule?) {
 @Composable
 private fun PosterMainTable(
     schedule: DayPrayerSchedule?,
-    onRowClick: (String?) -> Unit
+    onRowClick: (String?) -> Unit,
+    onBlogClick: () -> Unit
 ) {
     val rows = remember(schedule) { buildPosterRows(schedule) }
 
@@ -488,6 +503,140 @@ private fun PosterMainTable(
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Stylish Glowing "আমাদের ব্লগ" + "Click Here" Card
+            OurBlogSpotlightCard(onClick = onBlogClick)
+        }
+    }
+}
+
+@Composable
+private fun OurBlogSpotlightCard(
+    onClick: () -> Unit
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "blogGlow")
+    val glowAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.95f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glowAlpha"
+    )
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 0.97f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseScale"
+    )
+    val borderColor by infiniteTransition.animateColor(
+        initialValue = Color(0xFFFFD600),
+        targetValue = Color(0xFF00E676),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1600, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "borderColor"
+    )
+
+    val shape = RoundedCornerShape(14.dp)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawRoundRect(
+                    color = borderColor.copy(alpha = glowAlpha * 0.45f),
+                    cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx())
+                )
+            }
+            .shadow(
+                elevation = (8f + 8f * glowAlpha).dp,
+                shape = shape,
+                ambientColor = borderColor,
+                spotColor = borderColor
+            )
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF0B3B2B),
+                        Color(0xFF061B3A)
+                    )
+                )
+            )
+            .border(
+                width = 1.8.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        borderColor.copy(alpha = glowAlpha),
+                        Color(0xFFFFEA00),
+                        Color(0xFF38BDF8).copy(alpha = glowAlpha)
+                    )
+                ),
+                shape = shape
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AutoStories,
+                    contentDescription = null,
+                    tint = Color(0xFFFFEA00),
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "আমাদের ব্লগ",
+                    color = Color.White,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .scale(pulseScale)
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color(0xFFFFD600),
+                                Color(0xFF00E676)
+                            )
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = glowAlpha),
+                        shape = RoundedCornerShape(50)
+                    )
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "✨ Click Here ✨",
+                    color = Color(0xFF04120B),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.5.sp
+                )
+            }
         }
     }
 }
