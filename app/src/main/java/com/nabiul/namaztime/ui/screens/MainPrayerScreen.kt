@@ -45,6 +45,7 @@ import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
 import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
 import com.nabiul.namaztime.util.BengaliFormatter
+import com.nabiul.namaztime.util.ShareAppHelper
 import kotlinx.coroutines.launch
 
 private data class PosterWaqtRow(
@@ -196,7 +197,8 @@ fun MainPrayerScreen(
             PosterDomeHeader(
                 onMenuClick = { coroutineScope.launch { drawerState.open() } },
                 onCalendarClick = { showAnnualCalendar = true },
-                onSettingsClick = onNavigateToSettings
+                onSettingsClick = onNavigateToSettings,
+                onShareClick = { ShareAppHelper.shareApp(context) }
             )
 
             // Luminous theme divider

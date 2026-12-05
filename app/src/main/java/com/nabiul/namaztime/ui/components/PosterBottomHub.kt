@@ -31,6 +31,7 @@ import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.util.BengaliFormatter
+import com.nabiul.namaztime.util.ShareAppHelper
 
 private data class QuickToolOption(
     val titleBn: String,
@@ -494,7 +495,7 @@ fun PosterBottomHub(
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color(0xFF0F172A))
                     .border(1.dp, Color(0xFF38BDF8).copy(alpha = 0.35f), RoundedCornerShape(12.dp))
-                    .clickable { shareAppIntent(context) }
+                    .clickable { ShareAppHelper.shareApp(context) }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween

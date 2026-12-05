@@ -29,6 +29,7 @@ import com.nabiul.namaztime.R
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
+import com.nabiul.namaztime.util.ShareAppHelper
 
 @Composable
 fun AppDrawerContent(
@@ -238,7 +239,7 @@ fun AppDrawerContent(
                     tint = Color(0xFF64B5F6),
                     onClick = {
                         onCloseDrawer()
-                        shareApp(context)
+                        ShareAppHelper.shareApp(context)
                     }
                 )
 

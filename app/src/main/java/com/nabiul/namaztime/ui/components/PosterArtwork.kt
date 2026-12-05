@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ fun PosterDomeHeader(
     onMenuClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onShareClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val currentTheme = ThemeManager.currentTheme
@@ -140,6 +142,12 @@ fun PosterDomeHeader(
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HeaderCornerIconButton(
+                        icon = Icons.Default.Share,
+                        contentDescription = "Share App",
+                        accentColor = currentTheme.primary,
+                        onClick = onShareClick
+                    )
                     HeaderCornerIconButton(
                         icon = Icons.Default.CalendarMonth,
                         contentDescription = "Annual Calendar",
