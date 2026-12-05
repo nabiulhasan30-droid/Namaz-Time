@@ -41,6 +41,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nabiul.namaztime.data.model.DayPrayerSchedule
 import com.nabiul.namaztime.data.model.PrayerTimeItem
 import com.nabiul.namaztime.ui.components.*
+import com.nabiul.namaztime.ui.theme.BengaliCalligraphyFont
+import com.nabiul.namaztime.ui.theme.BengaliDisplayFont
+import com.nabiul.namaztime.ui.theme.BengaliModernFont
+import com.nabiul.namaztime.ui.theme.BengaliReaderFont
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
 import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
@@ -313,6 +317,7 @@ private fun PosterDateBanner(schedule: DayPrayerSchedule?) {
         Text(
             text = line1,
             color = currentTheme.textPrimary,
+            fontFamily = BengaliModernFont,
             fontSize = 13.5.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -321,6 +326,7 @@ private fun PosterDateBanner(schedule: DayPrayerSchedule?) {
             Text(
                 text = line2,
                 color = currentTheme.textSecondary,
+                fontFamily = BengaliModernFont,
                 fontSize = 13.5.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -376,7 +382,8 @@ private fun PosterMainTable(
                 Text(
                     text = "ওয়াক্ত",
                     color = currentTheme.textSecondary,
-                    fontSize = 13.sp,
+                    fontFamily = BengaliDisplayFont,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1.1f),
                     textAlign = TextAlign.Start
@@ -384,7 +391,8 @@ private fun PosterMainTable(
                 Text(
                     text = "আরম্ভ",
                     color = currentTheme.textSecondary,
-                    fontSize = 13.sp,
+                    fontFamily = BengaliDisplayFont,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
@@ -392,7 +400,8 @@ private fun PosterMainTable(
                 Text(
                     text = "শেষ",
                     color = currentTheme.textSecondary,
-                    fontSize = 13.sp,
+                    fontFamily = BengaliDisplayFont,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
@@ -422,6 +431,7 @@ private fun PosterMainTable(
                     Text(
                         text = row.nameBn,
                         color = nameColor,
+                        fontFamily = BengaliModernFont,
                         fontSize = 14.5.sp,
                         fontWeight = if (row.isActive) FontWeight.ExtraBold else FontWeight.Bold,
                         modifier = Modifier.weight(1.1f),
@@ -430,6 +440,7 @@ private fun PosterMainTable(
                     Text(
                         text = row.startTimeBn,
                         color = timeColor,
+                        fontFamily = BengaliModernFont,
                         fontSize = 14.5.sp,
                         fontWeight = if (row.isActive) FontWeight.ExtraBold else FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -438,6 +449,7 @@ private fun PosterMainTable(
                     Text(
                         text = row.endTimeBn,
                         color = timeColor,
+                        fontFamily = BengaliModernFont,
                         fontSize = 14.5.sp,
                         fontWeight = if (row.isActive) FontWeight.ExtraBold else FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -486,13 +498,15 @@ private fun PosterMainTable(
                     Text(
                         text = "প্রকাশনায় :",
                         color = currentTheme.primary,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontFamily = BengaliCalligraphyFont,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                     Text(
                         text = "মাও: নাবিউল হাসান",
                         color = currentTheme.textPrimary,
+                        fontFamily = BengaliModernFont,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -500,6 +514,7 @@ private fun PosterMainTable(
                     Text(
                         text = "হা: মনোয়ার রহমান",
                         color = currentTheme.textPrimary,
+                        fontFamily = BengaliModernFont,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -531,8 +546,9 @@ private fun PosterMainTable(
                         )
                     }
                 },
-                fontSize = 11.5.sp,
-                lineHeight = 15.5.sp,
+                fontFamily = BengaliReaderFont,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -636,8 +652,9 @@ private fun OurBlogSpotlightCard(
                 Text(
                     text = "আমাদের ব্লগ",
                     color = Color.White,
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontFamily = BengaliDisplayFont,
+                    fontSize = 14.5.sp,
+                    fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
             }

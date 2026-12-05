@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nabiul.namaztime.ui.theme.BengaliDisplayFont
+import com.nabiul.namaztime.ui.theme.BengaliReaderFont
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import kotlin.math.PI
 import kotlin.math.cos
@@ -220,6 +222,7 @@ fun PosterDomeHeader(
                     Text(
                         text = "“নিশ্চয়ই সালাত নির্ধারিত সময়ে আদায় করা মু’মিনদের উপর ফার্য (ফরয)।” (সূরাহ্ আন-নিসা ৪/১০৩)",
                         color = currentTheme.textPrimary,
+                        fontFamily = BengaliReaderFont,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
@@ -530,8 +533,9 @@ fun GradientBannerPill(
         Text(
             text = text,
             color = Color.White,
+            fontFamily = BengaliDisplayFont,
             fontSize = fontSize,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
     }

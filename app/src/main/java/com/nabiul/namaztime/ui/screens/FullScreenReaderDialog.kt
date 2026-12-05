@@ -34,6 +34,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
 import com.nabiul.namaztime.ui.components.RichTextFormatter
+import com.nabiul.namaztime.ui.theme.BengaliDisplayFont
+import com.nabiul.namaztime.ui.theme.BengaliReaderFont
 
 enum class ReaderTheme(
     val title: String,
@@ -253,7 +255,8 @@ fun FullScreenReaderDialog(
                             )
                             Text(
                                 text = annotatedBengali,
-                                lineHeight = (25f * fontScale).sp
+                                fontFamily = BengaliReaderFont,
+                                lineHeight = (26f * fontScale).sp
                             )
                         }
                     }
@@ -295,7 +298,8 @@ fun FullScreenReaderDialog(
                             )
                             Text(
                                 text = annotatedExplanation,
-                                lineHeight = (24f * fontScale).sp
+                                fontFamily = BengaliReaderFont,
+                                lineHeight = (25f * fontScale).sp
                             )
                         }
                     }

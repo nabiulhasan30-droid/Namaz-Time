@@ -36,6 +36,8 @@ import com.nabiul.namaztime.data.model.TeachingCategory
 import com.nabiul.namaztime.ui.components.DefaultAdminAvatar
 import com.nabiul.namaztime.ui.components.FacebookBackgroundTheme
 import com.nabiul.namaztime.ui.components.RichTextFormatter
+import com.nabiul.namaztime.ui.theme.BengaliDisplayFont
+import com.nabiul.namaztime.ui.theme.BengaliReaderFont
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
 
@@ -179,9 +181,10 @@ fun DailyLearningScreen(
                             Text(
                                 text = "প্রতিদিনের দ্বীনি শিক্ষা",
                                 color = Color(0xFF0F172A),
-                                fontSize = 16.5.sp,
+                                fontFamily = BengaliDisplayFont,
+                                fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
-                                lineHeight = 19.sp
+                                lineHeight = 20.sp
                             )
                             Text(
                                 text = "কুরআন, হাদিস ও ইসলামী জ্ঞান",
@@ -658,9 +661,10 @@ private fun FacebookFeedPostCard(
                         Text(
                             text = displayTopic,
                             color = if (hasCustomBg) Color.White else Color(0xFF0F172A),
+                            fontFamily = BengaliReaderFont,
                             fontSize = 16.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            lineHeight = 23.sp
+                            fontWeight = FontWeight.Bold,
+                            lineHeight = 24.sp
                         )
                         if (post.reference.isNotBlank()) {
                             Text(
