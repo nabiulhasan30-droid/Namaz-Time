@@ -66,6 +66,7 @@ fun MainPrayerScreen(
 
     var showAboutAdmins by remember { mutableStateOf(false) }
     var showAboutDeveloper by remember { mutableStateOf(false) }
+    var showAboutApp by remember { mutableStateOf(false) }
     var showThemeChooser by remember { mutableStateOf(false) }
     var showAnnualCalendar by remember { mutableStateOf(false) }
     var showAdminLoginDialog by remember { mutableStateOf(false) }
@@ -96,6 +97,9 @@ fun MainPrayerScreen(
     if (showAboutDeveloper) {
         AboutDeveloperDialog(onDismiss = { showAboutDeveloper = false })
     }
+    if (showAboutApp) {
+        AboutAppDialog(onDismiss = { showAboutApp = false })
+    }
     if (showThemeChooser) {
         ThemeChooserDialog(onDismiss = { showThemeChooser = false })
     }
@@ -118,6 +122,7 @@ fun MainPrayerScreen(
                 onNavigateToSettings = onNavigateToSettings,
                 onOpenAboutAdmins = { showAboutAdmins = true },
                 onOpenAboutDeveloper = { showAboutDeveloper = true },
+                onOpenAboutApp = { showAboutApp = true },
                 onCheckForUpdates = onCheckForUpdates,
                 versionName = versionName,
                 onCloseDrawer = {

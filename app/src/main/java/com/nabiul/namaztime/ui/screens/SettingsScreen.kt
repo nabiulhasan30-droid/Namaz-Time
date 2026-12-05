@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.R
 import com.nabiul.namaztime.ui.components.AboutAdminsDialog
+import com.nabiul.namaztime.ui.components.AboutAppDialog
 import com.nabiul.namaztime.ui.components.AboutDeveloperDialog
 import com.nabiul.namaztime.ui.components.AnnualCalendarDialog
 import com.nabiul.namaztime.ui.components.ThemeChooserDialog
@@ -64,6 +65,7 @@ fun SettingsScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var showAdminsDialog by remember { mutableStateOf(false) }
     var showDeveloperDialog by remember { mutableStateOf(false) }
+    var showAboutAppDialog by remember { mutableStateOf(false) }
     var showAnnualCalendar by remember { mutableStateOf(false) }
 
     if (showThemeDialog) {
@@ -74,6 +76,9 @@ fun SettingsScreen(
     }
     if (showDeveloperDialog) {
         AboutDeveloperDialog(onDismiss = { showDeveloperDialog = false })
+    }
+    if (showAboutAppDialog) {
+        AboutAppDialog(onDismiss = { showAboutAppDialog = false })
     }
     if (showAnnualCalendar) {
         AnnualCalendarDialog(onDismiss = { showAnnualCalendar = false })
@@ -286,7 +291,47 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. About Admins
+            // 5. About This App
+            SectionTitle(title = "About This App", icon = Icons.Default.Info, tint = currentTheme.primary)
+
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { showAboutAppDialog = true },
+                colors = CardDefaults.cardColors(containerColor = CardBackground),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary.copy(alpha = 0.5f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "এই অ্যাপ সম্পর্কে",
+                            color = currentTheme.primary,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "অ্যাপের উদ্দেশ্য ও প্রামাণ্য সময়সূচীর বিবরণ",
+                            color = Color(0xFFD1D5DB),
+                            fontSize = 12.sp
+                        )
+                    }
+                    Button(
+                        onClick = { showAboutAppDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text("পড়ুন", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // 6. About Admins
             SectionTitle(title = "About Admins", icon = Icons.Default.SupervisorAccount, tint = currentTheme.primary)
 
             Card(

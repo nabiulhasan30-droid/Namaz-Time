@@ -41,6 +41,7 @@ fun AppDrawerContent(
     onNavigateToSettings: () -> Unit,
     onOpenAboutAdmins: () -> Unit = {},
     onOpenAboutDeveloper: () -> Unit,
+    onOpenAboutApp: () -> Unit = {},
     onCheckForUpdates: () -> Unit = {},
     versionName: String = "v56",
     onCloseDrawer: () -> Unit
@@ -187,6 +188,17 @@ fun AppDrawerContent(
                     onClick = {
                         onCloseDrawer()
                         onNavigateToSettings()
+                    }
+                )
+
+                DrawerMenuItem(
+                    icon = Icons.Default.Info,
+                    title = "About This App",
+                    subtitle = "অ্যাপের উদ্দেশ্য ও সময়সূচীর নির্ভরযোগ্যতা",
+                    tint = currentTheme.primary,
+                    onClick = {
+                        onCloseDrawer()
+                        onOpenAboutApp()
                     }
                 )
 
