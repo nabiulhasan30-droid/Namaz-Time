@@ -59,7 +59,6 @@ fun MainPrayerScreen(
 ) {
     val context = LocalContext.current
     val schedule by viewModel.scheduleState.collectAsState()
-    val posts by dailyLearningViewModel.posts.collectAsState()
     val isAdminLoggedIn by dailyLearningViewModel.isAdminLoggedIn.collectAsState()
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -129,17 +128,6 @@ fun MainPrayerScreen(
     ) {
         val scrollState = rememberScrollState()
         val curSchedule = schedule
-
-        // Dynamic daily hadith/teaching with fallback matching the poster
-        val dailyTeachingText = remember(posts) {
-            val latest = posts.firstOrNull { it.isPublished }
-            if (latest != null && latest.bengaliText.isNotBlank()) {
-                val ref = if (latest.reference.isNotBlank()) " ❀ ${latest.reference}" else ""
-                "“${latest.bengaliText.trim()}”$ref"
-            } else {
-                "“ধনের যদি সদ্ব্যবহার করা হয়, তবে ইহা সুখের কারণ এবং সদুপায়্যে ধনবৃদ্ধি করিতে সকলেই বৈধভাবে চেষ্টা করিতে পারে।” ❀ আল হাদিস"
-            }
-        }
 
         Scaffold(
             modifier = modifier.fillMaxSize(),
@@ -226,48 +214,7 @@ fun MainPrayerScreen(
             // Gold divider
             HorizontalDivider(thickness = 1.5.dp, color = Color(0xFFFFD600))
 
-            // 5. Bottom "আজকের শিক্ষা-" daily hadith/quote section
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xFF041C10))
-                    .clickable {
-                        dailyLearningViewModel.selectCategory("all")
-                        onNavigateToDailyLearning()
-                    }
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(
-                            SpanStyle(
-                                color = Color(0xFF00E676),
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 14.sp
-                            )
-                        ) {
-                            append("আজকের শিক্ষা-")
-                        }
-                        withStyle(
-                            SpanStyle(
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp
-                            )
-                        ) {
-                            append(dailyTeachingText)
-                        }
-                    },
-                    textAlign = TextAlign.Center,
-                    lineHeight = 18.sp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            // Gold divider
-            HorizontalDivider(thickness = 1.5.dp, color = Color(0xFFFFD600))
-
-            // 6. Bottom blue/yellow bar
+            // 5. Bottom blue/yellow bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
