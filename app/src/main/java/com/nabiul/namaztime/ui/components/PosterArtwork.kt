@@ -48,7 +48,6 @@ fun PosterDomeHeader(
         modifier = modifier
             .fillMaxWidth()
             .background(currentTheme.backgroundBase)
-            .statusBarsPadding()
     ) {
         // Theme-aware dome arch + luminous border drawn cleanly below status bar
         Canvas(
@@ -122,7 +121,7 @@ fun PosterDomeHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 6.dp, bottom = 10.dp),
+                .padding(top = 6.dp, bottom = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Top-corner navigation buttons cleanly below status bar
@@ -191,8 +190,8 @@ fun PosterDomeHeader(
             ) {
                 MasjidAlNabawiCanvas(
                     modifier = Modifier
-                        .width(78.dp)
-                        .height(82.dp)
+                        .width(74.dp)
+                        .height(72.dp)
                 )
 
                 Column(
@@ -222,8 +221,8 @@ fun PosterDomeHeader(
 
                 KaabaCanvas(
                     modifier = Modifier
-                        .width(78.dp)
-                        .height(82.dp)
+                        .width(74.dp)
+                        .height(72.dp)
                 )
             }
         }

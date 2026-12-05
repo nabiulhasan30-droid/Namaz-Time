@@ -169,8 +169,9 @@ fun MainPrayerScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(currentTheme.backgroundBase)
+                    .statusBarsPadding()
                     .padding(bottom = innerPadding.calculateBottomPadding())
-                    .padding(horizontal = 3.dp, vertical = 2.dp)
+                    .padding(horizontal = 4.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .border(
                         width = 1.6.dp,
@@ -303,7 +304,7 @@ private fun PosterDateBanner(schedule: DayPrayerSchedule?) {
                     colors = listOf(currentTheme.posterDateBg, currentTheme.posterTableBg)
                 )
             )
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -413,7 +414,7 @@ private fun PosterMainTable(
                         .fillMaxWidth()
                         .background(rowBg)
                         .clickable { onRowClick(row.prayerId) }
-                        .padding(horizontal = 6.dp, vertical = 4.5.dp),
+                        .padding(horizontal = 6.dp, vertical = 3.5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
