@@ -164,25 +164,13 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showThemeDialog = true }
-                            .padding(vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
                             Text("App Color Theme", color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
-                            Text("Current: ${currentTheme.nameEn}", color = currentTheme.primary, fontSize = 12.5.sp)
-                        }
-                        Button(
-                            onClick = { showThemeDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary.copy(alpha = 0.2f)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, currentTheme.primary),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                        ) {
-                            Text("Change", color = currentTheme.primary, fontSize = 12.sp)
+                            Text("Controlled globally by Admin: ${currentTheme.nameBn}", color = currentTheme.primary, fontSize = 12.sp)
                         }
                     }
 

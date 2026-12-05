@@ -30,7 +30,8 @@ import com.nabiul.namaztime.ui.theme.ThemeManager
 
 @Composable
 fun ThemeChooserDialog(
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onThemeSelected: ((IslamicTheme) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val currentTheme = ThemeManager.currentTheme
@@ -140,7 +141,11 @@ fun ThemeChooserDialog(
                                     shape = RoundedCornerShape(16.dp)
                                 )
                                 .clickable {
-                                    ThemeManager.setTheme(context, theme)
+                                    if (onThemeSelected != null) {
+                                        onThemeSelected(theme)
+                                    } else {
+                                        ThemeManager.setTheme(context, theme)
+                                    }
                                     onDismiss()
                                 }
                                 .padding(horizontal = 12.dp, vertical = 12.dp),

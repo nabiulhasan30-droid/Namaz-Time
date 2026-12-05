@@ -165,13 +165,32 @@ fun MainPrayerScreen(
                 )
             }
         ) { innerPadding ->
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(currentTheme.backgroundBase)
                     .padding(bottom = innerPadding.calculateBottomPadding())
-                    .verticalScroll(scrollState)
+                    .padding(horizontal = 3.dp, vertical = 2.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(
+                        width = 1.6.dp,
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                currentTheme.primary,
+                                currentTheme.secondary,
+                                currentTheme.archOuterBorder,
+                                currentTheme.primary
+                            )
+                        ),
+                        shape = RoundedCornerShape(14.dp)
+                    )
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(currentTheme.backgroundBase)
+                        .verticalScroll(scrollState)
+                ) {
             // 1. Top Islamic dome/arch header with Bismillah, Masjid al-Nabawi, Kaaba, & Quran verse
             PosterDomeHeader(
                 onMenuClick = { coroutineScope.launch { drawerState.open() } },
@@ -239,33 +258,6 @@ fun MainPrayerScreen(
                     onNavigateToDailyLearning()
                 }
             )
-
-            // Luminous theme divider
-            HorizontalDivider(thickness = 1.5.dp, color = currentTheme.primary)
-
-            // 5. Bottom luminous bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(
-                                currentTheme.posterTableBg,
-                                currentTheme.posterFooterBg,
-                                currentTheme.posterTableBg
-                            )
-                        )
-                    )
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "“কিয়ামতের দিন পয়লা হিসাব নেওয়া হবে সালাতের।”",
-                    color = currentTheme.primary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center
-                )
             }
             }
         }

@@ -6,7 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.nabiul.namaztime.data.auth.AdminAuthManager
 import com.nabiul.namaztime.data.config.CalendarConfigManager
 import com.nabiul.namaztime.data.model.DailyTeachingPost
+import com.nabiul.namaztime.data.remote.FirestoreSyncEngine
+import com.nabiul.namaztime.data.remote.UserAnalyticsReport
 import com.nabiul.namaztime.data.repository.DailyLearningRepository
+import com.nabiul.namaztime.ui.theme.IslamicTheme
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -15,6 +19,7 @@ class DailyLearningViewModel(application: Application) : AndroidViewModel(applic
     private val repository = DailyLearningRepository.getInstance(application)
     private val authManager = AdminAuthManager(application)
     private val calendarConfigManager = CalendarConfigManager.getInstance(application)
+    private val firestoreEngine = FirestoreSyncEngine()
 
     val posts = repository.postsState
     val favoriteIds = repository.favoriteIds
@@ -189,6 +194,28 @@ class DailyLearningViewModel(application: Application) : AndroidViewModel(applic
             } else {
                 onResult(false, result.exceptionOrNull()?.message ?: "সিঙ্ক ব্যর্থ হয়েছে")
             }
+        }
+    }
+
+    fun updateGlobalTheme(theme: IslamicTheme, onResult: (Boolean) -> Unit = {}) {
+        val nowMs = System.currentTimeMillis()
+        ThemeManager.setTheme(getApplication(), theme, nowMs)
+        viewModelScope.launch {
+            val projectId = authManager.getFirebaseProjectId()
+            val result = firestoreEngine.updateSyncStateThemeOnly(
+                themeId = theme.id,
+                lastUpdated = nowMs,
+                projectId = projectId
+            )
+            onResult(result.isSuccess)
+        }
+    }
+
+    fun fetchUserAnalytics(onResult: (Result<UserAnalyticsReport>) -> Unit) {
+        viewModelScope.launch {
+            val projectId = authManager.getFirebaseProjectId()
+            val result = firestoreEngine.fetchUserAnalytics(projectId)
+            onResult(result)
         }
     }
 }

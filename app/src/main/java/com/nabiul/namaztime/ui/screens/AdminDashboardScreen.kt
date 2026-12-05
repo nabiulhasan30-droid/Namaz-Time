@@ -30,12 +30,16 @@ import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.calculation.HijriCalendarHelper
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
+import com.nabiul.namaztime.data.remote.UserAnalyticsReport
 import com.nabiul.namaztime.ui.components.RichTextFormatter
+import com.nabiul.namaztime.ui.components.ThemeChooserDialog
 import com.nabiul.namaztime.ui.theme.CardBackground
 import com.nabiul.namaztime.ui.theme.DarkBackground
 import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
 import com.nabiul.namaztime.util.BengaliFormatter
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -60,6 +64,41 @@ fun AdminDashboardScreen(
     var showFirebaseConfigDialog by remember { mutableStateOf(false) }
     var showPasswordChangeDialog by remember { mutableStateOf(false) }
     var showHijriCustomizerDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+
+    var analyticsReport by remember { mutableStateOf<UserAnalyticsReport?>(null) }
+    var isAnalyticsLoading by remember { mutableStateOf(true) }
+
+    fun refreshAnalytics() {
+        isAnalyticsLoading = true
+        viewModel.fetchUserAnalytics { res ->
+            isAnalyticsLoading = false
+            res.onSuccess { analyticsReport = it }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            refreshAnalytics()
+            delay(10_000L) // Real-time refresh every 10 seconds
+        }
+    }
+
+    if (showThemeDialog) {
+        ThemeChooserDialog(
+            onDismiss = { showThemeDialog = false },
+            onThemeSelected = { selectedTheme ->
+                viewModel.updateGlobalTheme(selectedTheme) { success ->
+                    val msg = if (success) {
+                        "${selectedTheme.nameBn} সব ইউজারের জন্য আপডেট হয়েছে!"
+                    } else {
+                        "থিম লোকালি সেভ হয়েছে (ক্লাউড সিঙ্ক ব্যর্থ)"
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+    }
 
     // Dialog for Hijri Date Customizer
     if (showHijriCustomizerDialog) {
@@ -456,6 +495,166 @@ fun AdminDashboardScreen(
             contentPadding = PaddingValues(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Real-Time User Analytics Card (লাইভ ব্যবহারকারী রিপোর্ট)
+            item {
+                val report = analyticsReport
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardBackground)
+                        .border(1.2.dp, Color(0xFF10B981).copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                        .padding(14.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF10B981))
+                                )
+                                Text(
+                                    text = "রিয়েল-টাইম ব্যবহারকারী রিপোর্ট",
+                                    color = Color.White,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { refreshAnalytics() },
+                                modifier = Modifier.size(30.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = "Refresh Analytics",
+                                    tint = Color(0xFF34D399),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AnalyticsStatTile(
+                                label = "এখন অনলাইনে",
+                                value = if (report != null) BengaliFormatter.toBn(report.liveNowUsers.toString()) else "...",
+                                accent = Color(0xFF10B981),
+                                modifier = Modifier.weight(1f)
+                            )
+                            AnalyticsStatTile(
+                                label = "আজকের ইউজার",
+                                value = if (report != null) BengaliFormatter.toBn(report.todayActiveUsers.toString()) else "...",
+                                accent = Color(0xFF38BDF8),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AnalyticsStatTile(
+                                label = "গত ৭ দিনে সক্রিয়",
+                                value = if (report != null) BengaliFormatter.toBn(report.last7DaysUsers.toString()) else "...",
+                                accent = Color(0xFFF59E0B),
+                                modifier = Modifier.weight(1f)
+                            )
+                            AnalyticsStatTile(
+                                label = "মোট ব্যবহারকারী",
+                                value = if (report != null) BengaliFormatter.toBn(report.totalUsers.toString()) else "...",
+                                accent = currentTheme.primary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        if (isAnalyticsLoading && report == null) {
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFF10B981),
+                                trackColor = Color(0x22FFFFFF)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Global Theme Manager Card (সব ইউজারের জন্য থিম পরিবর্তন)
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardBackground)
+                        .border(1.2.dp, currentTheme.primary.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+                        .clickable { showThemeDialog = true }
+                        .padding(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(currentTheme.primary.copy(alpha = 0.18f))
+                                    .border(1.2.dp, currentTheme.primary, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = currentTheme.icon,
+                                    contentDescription = null,
+                                    tint = currentTheme.primary,
+                                    modifier = Modifier.size(21.dp)
+                                )
+                            }
+
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "অ্যাপ থিম কন্ট্রোল (গ্লোবাল)",
+                                    color = Color.White,
+                                    fontSize = 14.5.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "বর্তমান: ${currentTheme.nameBn}",
+                                    color = currentTheme.primary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+
+                        Button(
+                            onClick = { showThemeDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = currentTheme.primary),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text("পরিবর্তন", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
             // Stats Overview Card
             item {
                 Row(
@@ -910,5 +1109,35 @@ fun AdminDashboardScreen(
                 Spacer(modifier = Modifier.height(60.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun AnalyticsStatTile(
+    label: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF0F172A))
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Text(
+            text = label,
+            color = Color(0xFF94A3B8),
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Text(
+            text = value,
+            color = accent,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
     }
 }

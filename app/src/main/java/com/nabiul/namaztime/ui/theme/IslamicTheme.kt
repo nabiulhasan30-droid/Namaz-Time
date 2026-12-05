@@ -287,6 +287,7 @@ enum class IslamicTheme(
 object ThemeManager {
     private const val PREFS_NAME = "namaz_time_theme_prefs"
     private const val KEY_THEME = "selected_islamic_theme"
+    private const val KEY_THEME_LAST_UPDATED = "selected_islamic_theme_updated"
 
     var currentTheme by mutableStateOf(IslamicTheme.ROYAL_GOLD)
         private set
@@ -297,9 +298,27 @@ object ThemeManager {
         currentTheme = IslamicTheme.values().find { it.id == savedId } ?: IslamicTheme.ROYAL_GOLD
     }
 
-    fun setTheme(context: Context, theme: IslamicTheme) {
+    fun getLastUpdated(context: Context): Long {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getLong(KEY_THEME_LAST_UPDATED, 0L)
+    }
+
+    fun setTheme(context: Context, theme: IslamicTheme, updatedAt: Long = System.currentTimeMillis()) {
         currentTheme = theme
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_THEME, theme.id).apply()
+        prefs.edit()
+            .putString(KEY_THEME, theme.id)
+            .putLong(KEY_THEME_LAST_UPDATED, updatedAt)
+            .apply()
+    }
+
+    fun applyCloudTheme(context: Context, themeId: String, updatedAt: Long) {
+        val matched = IslamicTheme.values().find { it.id == themeId } ?: return
+        currentTheme = matched
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString(KEY_THEME, matched.id)
+            .putLong(KEY_THEME_LAST_UPDATED, updatedAt)
+            .apply()
     }
 }

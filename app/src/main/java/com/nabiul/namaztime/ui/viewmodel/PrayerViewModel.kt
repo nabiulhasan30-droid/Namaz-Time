@@ -10,8 +10,10 @@ import com.nabiul.namaztime.data.model.DayPrayerSchedule
 import com.nabiul.namaztime.data.remote.FirestoreSyncEngine
 import com.nabiul.namaztime.data.repository.DailyLearningRepository
 import com.nabiul.namaztime.data.repository.PrayerRepository
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.util.BengaliFormatter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +46,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     init {
         startLiveTicker()
         startRealtimeCloudSync()
+        startDevicePresenceHeartbeat()
     }
 
     /**
@@ -57,6 +60,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
             var lastSyncedCalendarTime = calendarConfigManager.getLastUpdated()
             var lastSyncedPostsTime = dailyLearningRepository.getLastSyncedPostsTimestamp()
             var lastSyncedAdminTime = adminAuthManager.getLastUpdated()
+            var lastSyncedThemeTime = ThemeManager.getLastUpdated(getApplication())
 
             // Initial immediate cloud synchronization on launch
             try {
@@ -94,12 +98,48 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
                                 lastSyncedAdminTime = state.adminLastUpdated
                                 adminAuthManager.syncFromCloud(projectId)
                             }
+
+                            // 4. Instant Global Theme Sync (within 1 second)
+                            if (state.themeLastUpdated > lastSyncedThemeTime ||
+                                (state.themeLastUpdated > 0L && state.activeThemeId != ThemeManager.currentTheme.id)) {
+                                lastSyncedThemeTime = state.themeLastUpdated
+                                val appCtx = getApplication<Application>()
+                                withContext(Dispatchers.Main) {
+                                    ThemeManager.applyCloudTheme(appCtx, state.activeThemeId, state.themeLastUpdated)
+                                }
+                            }
                         }
                     }
                 } catch (_: Exception) {
                     // Ignore transient network dips and continue real-time heartbeat
                 }
                 delay(1000) // 1-second interval
+            }
+        }
+    }
+
+    private fun startDevicePresenceHeartbeat() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val appCtx = getApplication<Application>()
+            val prefs = appCtx.getSharedPreferences("app_presence_prefs", android.content.Context.MODE_PRIVATE)
+            var deviceId = prefs.getString("anonymous_device_id", null)
+            if (deviceId.isNullOrBlank()) {
+                deviceId = java.util.UUID.randomUUID().toString()
+                prefs.edit().putString("anonymous_device_id", deviceId).apply()
+            }
+            val versionName = try {
+                appCtx.packageManager.getPackageInfo(appCtx.packageName, 0).versionName ?: "v73"
+            } catch (_: Exception) {
+                "v73"
+            }
+
+            while (isActive) {
+                try {
+                    val projectId = adminAuthManager.getFirebaseProjectId()
+                    firestoreEngine.reportDevicePresence(deviceId, versionName, projectId)
+                } catch (_: Exception) {
+                }
+                delay(45_000L) // Heartbeat every 45 seconds
             }
         }
     }

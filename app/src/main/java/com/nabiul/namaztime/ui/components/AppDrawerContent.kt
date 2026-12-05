@@ -170,17 +170,6 @@ fun AppDrawerContent(
                 )
 
                 DrawerMenuItem(
-                    icon = Icons.Default.Palette,
-                    title = "Theme Customizer",
-                    subtitle = "Islamic color palettes",
-                    tint = currentTheme.primary,
-                    onClick = {
-                        onCloseDrawer()
-                        onOpenThemes()
-                    }
-                )
-
-                DrawerMenuItem(
                     icon = Icons.Default.Settings,
                     title = "Settings",
                     subtitle = "Calculation, notifications & preferences",

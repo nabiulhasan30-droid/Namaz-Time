@@ -20,7 +20,17 @@ data class SyncState(
     val calendarLastUpdated: Long = 0L,
     val postsLastUpdated: Long = 0L,
     val adminLastUpdated: Long = 0L,
-    val postsCount: Int = 0
+    val postsCount: Int = 0,
+    val activeThemeId: String = "royal_gold",
+    val themeLastUpdated: Long = 0L
+)
+
+data class UserAnalyticsReport(
+    val totalUsers: Int = 0,
+    val liveNowUsers: Int = 0,
+    val todayActiveUsers: Int = 0,
+    val last7DaysUsers: Int = 0,
+    val fetchedAtMs: Long = System.currentTimeMillis()
 )
 
 data class AdminCredentials(
@@ -85,6 +95,8 @@ class FirestoreSyncEngine(
                 val postsLastUpdated = fields.getAsJsonObject("postsLastUpdated")?.get("integerValue")?.asLong ?: 0L
                 val adminLastUpdated = fields.getAsJsonObject("adminLastUpdated")?.get("integerValue")?.asLong ?: 0L
                 val postsCount = fields.getAsJsonObject("postsCount")?.get("integerValue")?.asInt ?: 0
+                val activeThemeId = fields.getAsJsonObject("activeThemeId")?.get("stringValue")?.asString ?: "royal_gold"
+                val themeLastUpdated = fields.getAsJsonObject("themeLastUpdated")?.get("integerValue")?.asLong ?: 0L
 
                 Result.success(
                     SyncState(
@@ -92,7 +104,9 @@ class FirestoreSyncEngine(
                         calendarLastUpdated = calendarLastUpdated,
                         postsLastUpdated = postsLastUpdated,
                         adminLastUpdated = adminLastUpdated,
-                        postsCount = postsCount
+                        postsCount = postsCount,
+                        activeThemeId = activeThemeId,
+                        themeLastUpdated = themeLastUpdated
                     )
                 )
             } else {
@@ -131,6 +145,8 @@ class FirestoreSyncEngine(
             fields.add("postsLastUpdated", createIntegerField(syncState.postsLastUpdated))
             fields.add("adminLastUpdated", createIntegerField(syncState.adminLastUpdated))
             fields.add("postsCount", createIntegerField(syncState.postsCount.toLong()))
+            fields.add("activeThemeId", createStringField(syncState.activeThemeId))
+            fields.add("themeLastUpdated", createIntegerField(syncState.themeLastUpdated))
 
             docJson.add("fields", fields)
 
@@ -570,6 +586,133 @@ class FirestoreSyncEngine(
         val obj = JsonObject()
         obj.addProperty("integerValue", value.toString())
         return obj
+    }
+
+    suspend fun updateSyncStateThemeOnly(
+        themeId: String,
+        lastUpdated: Long,
+        projectId: String
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        val currentState = fetchSyncState(projectId).getOrNull() ?: SyncState()
+        val newState = currentState.copy(
+            activeThemeId = themeId,
+            themeLastUpdated = lastUpdated
+        )
+        updateSyncState(newState, projectId)
+    }
+
+    // ==========================================
+    // Real-Time User Analytics (Presence & Daily Active)
+    // ==========================================
+
+    suspend fun reportDevicePresence(
+        deviceId: String,
+        appVersion: String,
+        projectId: String
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+        try {
+            val pid = resolveProjectId(projectId)
+            val nowMs = System.currentTimeMillis()
+            val dayFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            val todayStr = dayFormat.format(java.util.Date(nowMs))
+
+            val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_users/$deviceId")
+            connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "PATCH"
+                connectTimeout = 4000
+                readTimeout = 4000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                setRequestProperty("Accept", "application/json")
+            }
+
+            val docJson = JsonObject()
+            val fields = JsonObject()
+            fields.add("deviceId", createStringField(deviceId))
+            fields.add("lastSeenMs", createIntegerField(nowMs))
+            fields.add("lastActiveDay", createStringField(todayStr))
+            fields.add("appVersion", createStringField(appVersion))
+            docJson.add("fields", fields)
+
+            val payload = gson.toJson(docJson)
+            OutputStreamWriter(connection.outputStream, "UTF-8").use { writer ->
+                writer.write(payload)
+                writer.flush()
+            }
+
+            val responseCode = connection.responseCode
+            if (responseCode in 200..299) {
+                Result.success(true)
+            } else {
+                Result.failure(Exception("Presence HTTP $responseCode"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    suspend fun fetchUserAnalytics(projectId: String): Result<UserAnalyticsReport> = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+        try {
+            val pid = resolveProjectId(projectId)
+            val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_users?pageSize=1000")
+            connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 5000
+                readTimeout = 5000
+                setRequestProperty("Accept", "application/json")
+            }
+
+            val responseCode = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                val responseText = reader.use { it.readText() }
+                val jsonRoot = JsonParser.parseString(responseText).asJsonObject
+                val docs = jsonRoot.getAsJsonArray("documents")
+
+                val nowMs = System.currentTimeMillis()
+                val dayFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                val todayStr = dayFormat.format(java.util.Date(nowMs))
+                val liveThresholdMs = 2L * 60L * 1000L // Active in last 2 minutes
+                val weekThresholdMs = 7L * 24L * 60L * 60L * 1000L
+
+                var total = 0
+                var liveNow = 0
+                var todayActive = 0
+                var last7Days = 0
+
+                if (docs != null) {
+                    total = docs.size()
+                    for (elem in docs) {
+                        val fields = elem.asJsonObject.getAsJsonObject("fields") ?: continue
+                        val lastSeen = fields.getAsJsonObject("lastSeenMs")?.get("integerValue")?.asLong ?: 0L
+                        val lastDay = fields.getAsJsonObject("lastActiveDay")?.get("stringValue")?.asString ?: ""
+                        if (nowMs - lastSeen <= liveThresholdMs) liveNow++
+                        if (lastDay == todayStr) todayActive++
+                        if (nowMs - lastSeen <= weekThresholdMs) last7Days++
+                    }
+                }
+
+                Result.success(
+                    UserAnalyticsReport(
+                        totalUsers = total,
+                        liveNowUsers = liveNow,
+                        todayActiveUsers = todayActive,
+                        last7DaysUsers = last7Days,
+                        fetchedAtMs = nowMs
+                    )
+                )
+            } else {
+                Result.failure(Exception("Analytics HTTP $responseCode: ${connection.responseMessage}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            connection?.disconnect()
+        }
     }
 
     private fun createBooleanField(value: Boolean): JsonObject {
