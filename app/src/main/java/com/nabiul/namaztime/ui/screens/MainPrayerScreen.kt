@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nabiul.namaztime.data.model.DayPrayerSchedule
 import com.nabiul.namaztime.data.model.PrayerTimeItem
 import com.nabiul.namaztime.ui.components.*
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.ui.viewmodel.DailyLearningViewModel
 import com.nabiul.namaztime.ui.viewmodel.PrayerViewModel
 import com.nabiul.namaztime.util.BengaliFormatter
@@ -143,10 +144,11 @@ fun MainPrayerScreen(
     ) {
         val scrollState = rememberScrollState()
         val curSchedule = schedule
+        val currentTheme = ThemeManager.currentTheme
 
         Scaffold(
             modifier = modifier.fillMaxSize(),
-            containerColor = Color.Black,
+            containerColor = currentTheme.backgroundBase,
             bottomBar = {
                 PosterQuickDock(
                     isAdminLoggedIn = isAdminLoggedIn,
@@ -166,26 +168,34 @@ fun MainPrayerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black)
+                    .background(currentTheme.backgroundBase)
                     .padding(bottom = innerPadding.calculateBottomPadding())
                     .verticalScroll(scrollState)
             ) {
-            // 1. Top dark-green Islamic dome/arch header with Bismillah, Masjid al-Nabawi, Kaaba, & Quran verse
+            // 1. Top Islamic dome/arch header with Bismillah, Masjid al-Nabawi, Kaaba, & Quran verse
             PosterDomeHeader(
                 onMenuClick = { coroutineScope.launch { drawerState.open() } },
                 onCalendarClick = { showAnnualCalendar = true },
                 onSettingsClick = onNavigateToSettings
             )
 
-            // Gold divider
-            HorizontalDivider(thickness = 1.5.dp, color = Color(0xFFFFD600))
+            // Luminous theme divider
+            HorizontalDivider(thickness = 1.5.dp, color = currentTheme.primary)
 
             // 2. "আজকের ক্যালেন্ডার" pill banner with Indian flags on left and right
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF000428))
-                    .padding(horizontal = 6.dp, vertical = 5.dp),
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                currentTheme.backgroundBase,
+                                currentTheme.posterDateBg,
+                                currentTheme.backgroundBase
+                            )
+                        )
+                    )
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -207,14 +217,14 @@ fun MainPrayerScreen(
                 )
             }
 
-            // Gold divider
-            HorizontalDivider(thickness = 1.5.dp, color = Color(0xFFFFD600))
+            // Luminous theme divider
+            HorizontalDivider(thickness = 1.5.dp, color = currentTheme.primary)
 
-            // 3. Deep royal-blue live date section
+            // 3. Deep theme-colored live date section
             PosterDateBanner(schedule = curSchedule)
 
-            // Cyan-blue & gold divider
-            HorizontalDivider(thickness = 2.dp, color = Color(0xFF00B0FF))
+            // Secondary glowing divider
+            HorizontalDivider(thickness = 2.dp, color = currentTheme.secondary)
 
             // 4. Main two-column deep-blue table
             PosterMainTable(
@@ -230,20 +240,28 @@ fun MainPrayerScreen(
                 }
             )
 
-            // Gold divider
-            HorizontalDivider(thickness = 1.5.dp, color = Color(0xFFFFD600))
+            // Luminous theme divider
+            HorizontalDivider(thickness = 1.5.dp, color = currentTheme.primary)
 
-            // 5. Bottom blue/yellow bar
+            // 5. Bottom luminous bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF0014D6))
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                currentTheme.posterTableBg,
+                                currentTheme.posterFooterBg,
+                                currentTheme.posterTableBg
+                            )
+                        )
+                    )
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "“কিয়ামতের দিন পয়লা হিসাব নেওয়া হবে সালাতের।”",
-                    color = Color(0xFFFFEA00),
+                    color = currentTheme.primary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center
@@ -256,6 +274,7 @@ fun MainPrayerScreen(
 
 @Composable
 private fun PosterDateBanner(schedule: DayPrayerSchedule?) {
+    val currentTheme = ThemeManager.currentTheme
     val line1: String
     val line2: String
 
@@ -287,14 +306,18 @@ private fun PosterDateBanner(schedule: DayPrayerSchedule?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF00085C))
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(currentTheme.posterDateBg, currentTheme.posterTableBg)
+                )
+            )
             .padding(horizontal = 8.dp, vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = line1,
-            color = Color.White,
+            color = currentTheme.textPrimary,
             fontSize = 13.5.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -302,7 +325,7 @@ private fun PosterDateBanner(schedule: DayPrayerSchedule?) {
         if (line2.isNotEmpty()) {
             Text(
                 text = line2,
-                color = Color.White,
+                color = currentTheme.textSecondary,
                 fontSize = 13.5.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -317,13 +340,21 @@ private fun PosterMainTable(
     onRowClick: (String?) -> Unit,
     onBlogClick: () -> Unit
 ) {
+    val currentTheme = ThemeManager.currentTheme
     val rows = remember(schedule) { buildPosterRows(schedule) }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .background(Color(0xFF000A6E))
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        currentTheme.posterTableBg,
+                        currentTheme.backgroundBase
+                    )
+                )
+            )
     ) {
         // Left column: Prayer Timetable
         Column(
@@ -349,7 +380,7 @@ private fun PosterMainTable(
             ) {
                 Text(
                     text = "ওয়াক্ত",
-                    color = Color.White,
+                    color = currentTheme.textSecondary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1.1f),
@@ -357,7 +388,7 @@ private fun PosterMainTable(
                 )
                 Text(
                     text = "আরম্ভ",
-                    color = Color.White,
+                    color = currentTheme.textSecondary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -365,7 +396,7 @@ private fun PosterMainTable(
                 )
                 Text(
                     text = "শেষ",
-                    color = Color.White,
+                    color = currentTheme.textSecondary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -375,29 +406,29 @@ private fun PosterMainTable(
 
             HorizontalDivider(
                 thickness = 1.2.dp,
-                color = Color(0xFF29B6F6),
+                color = currentTheme.secondary.copy(alpha = 0.8f),
                 modifier = Modifier.padding(vertical = 3.dp)
             )
 
             // 8 Waqt rows
             rows.forEach { row ->
-                val rowBg = if (row.isActive) Color(0x3300E5FF) else Color.Transparent
-                val nameColor = if (row.isActive) Color(0xFFFFEA00) else Color(0xFFE3F2FD)
-                val timeColor = if (row.isActive) Color(0xFFFFEA00) else Color.White
+                val rowBg = if (row.isActive) currentTheme.posterActiveRowBg else Color.Transparent
+                val nameColor = if (row.isActive) currentTheme.primary else currentTheme.textPrimary
+                val timeColor = if (row.isActive) currentTheme.primary else currentTheme.textPrimary
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(rowBg)
                         .clickable { onRowClick(row.prayerId) }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                        .padding(horizontal = 6.dp, vertical = 4.5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = row.nameBn,
                         color = nameColor,
                         fontSize = 14.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = if (row.isActive) FontWeight.ExtraBold else FontWeight.Bold,
                         modifier = Modifier.weight(1.1f),
                         textAlign = TextAlign.Start
                     )
@@ -405,7 +436,7 @@ private fun PosterMainTable(
                         text = row.startTimeBn,
                         color = timeColor,
                         fontSize = 14.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = if (row.isActive) FontWeight.ExtraBold else FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center
                     )
@@ -413,7 +444,7 @@ private fun PosterMainTable(
                         text = row.endTimeBn,
                         color = timeColor,
                         fontSize = 14.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = if (row.isActive) FontWeight.ExtraBold else FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center
                     )
@@ -421,12 +452,12 @@ private fun PosterMainTable(
             }
         }
 
-        // Vertical cyan border between columns
+        // Vertical luminous border between columns
         Box(
             modifier = Modifier
                 .width(1.5.dp)
                 .fillMaxHeight()
-                .background(Color(0xFF29B6F6))
+                .background(currentTheme.secondary.copy(alpha = 0.75f))
         )
 
         // Right column: Publication box + Note box
@@ -436,13 +467,20 @@ private fun PosterMainTable(
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Top maroon/red rounded box: প্রকাশনায় :
+            // Top rounded box: প্রকাশনায় :
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF6B0000))
-                    .border(1.5.dp, Color(0xFFFFD600), RoundedCornerShape(12.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                currentTheme.posterDomeBottom.copy(alpha = 0.9f),
+                                currentTheme.posterDomeTop
+                            )
+                        )
+                    )
+                    .border(1.5.dp, currentTheme.primary, RoundedCornerShape(12.dp))
                     .padding(horizontal = 6.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -452,21 +490,21 @@ private fun PosterMainTable(
                 ) {
                     Text(
                         text = "প্রকাশনায় :",
-                        color = Color(0xFFFFE082),
+                        color = currentTheme.primary,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center
                     )
                     Text(
                         text = "মাও: নাবিউল হাসান",
-                        color = Color.White,
+                        color = currentTheme.textPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                     Text(
                         text = "হা: মনোয়ার রহমান",
-                        color = Color.White,
+                        color = currentTheme.textPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -474,14 +512,14 @@ private fun PosterMainTable(
                 }
             }
 
-            HorizontalDivider(thickness = 1.dp, color = Color(0xFF29B6F6))
+            HorizontalDivider(thickness = 1.dp, color = currentTheme.secondary.copy(alpha = 0.7f))
 
             // Bottom Note box
             Text(
                 text = buildAnnotatedString {
                     withStyle(
                         SpanStyle(
-                            color = Color(0xFFFFE082),
+                            color = currentTheme.textSecondary,
                             fontWeight = FontWeight.Bold
                         )
                     ) {
@@ -489,7 +527,7 @@ private fun PosterMainTable(
                     }
                     withStyle(
                         SpanStyle(
-                            color = Color.White,
+                            color = currentTheme.textPrimary.copy(alpha = 0.92f),
                             fontWeight = FontWeight.Medium
                         )
                     ) {

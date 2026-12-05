@@ -465,7 +465,7 @@ fun DailyLearningScreen(
                             isFavorite = favoriteIds.contains(post.id),
                             isAdminLoggedIn = isAdminLoggedIn,
                             onToggleFavorite = { viewModel.toggleFavorite(post.id) },
-                            onClick = { selectedPostForDetail = post },
+                            onClick = { fullScreenPost = post },
                             onOpenFullScreen = { fullScreenPost = post },
                             onEdit = {
                                 editingPost = post
@@ -557,10 +557,12 @@ private fun FacebookFeedPostCard(
                                     modifier = Modifier.size(15.dp)
                                 )
                             }
+                            val catTitle = TeachingCategory.entries.find { it.id == post.categoryId }?.titleBn ?: "সাধারণ"
                             Text(
-                                text = "${post.dateBn} • 🌐 Public",
-                                color = if (hasCustomBg) Color.White.copy(alpha = 0.75f) else Color(0xFF64748B),
-                                fontSize = 11.5.sp
+                                text = "${post.dateBn} • $catTitle",
+                                color = if (hasCustomBg) Color.White.copy(alpha = 0.8f) else Color(0xFF059669),
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -607,74 +609,68 @@ private fun FacebookFeedPostCard(
                 }
 
                 // ==========================================
-                // 2. Post Title (if present)
+                // 2. Stylish Topic-Only Preview (Tap to open full post)
                 // ==========================================
-                if (post.title.isNotBlank()) {
-                    Text(
-                        text = post.title,
-                        color = if (hasCustomBg) Color.White else Color(0xFF0F172A),
-                        fontSize = 16.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 22.sp,
-                        modifier = Modifier.clickable(onClick = onClick)
-                    )
+                val fallbackTopic = post.bengaliText
+                    .ifBlank { post.explanation }
+                    .replace(Regex("<[^>]*>"), " ")
+                    .replace(Regex("[*_#`]+"), "")
+                    .replace(Regex("\\s+"), " ")
+                    .trim()
+                    .take(100)
+                val displayTopic = post.title.ifBlank {
+                    if (fallbackTopic.isNotBlank()) fallbackTopic else "দ্বীনি পোস্ট"
                 }
 
-                // ==========================================
-                // 3. Arabic Ayah / Hadith Box (if present)
-                // ==========================================
-                if (post.arabicText.isNotBlank()) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (hasCustomBg) Color.Black.copy(alpha = 0.25f) else Color(0xFFF8FAFC),
-                        border = androidx.compose.foundation.BorderStroke(
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (hasCustomBg) Color.Black.copy(alpha = 0.22f)
+                            else Color(0xFFF8FAFC)
+                        )
+                        .border(
                             width = 1.dp,
-                            color = if (hasCustomBg) Color.White.copy(alpha = 0.2f) else Color(0xFFE2E8F0)
-                        ),
+                            color = if (hasCustomBg) Color.White.copy(alpha = 0.2f) else Color(0xFFE2E8F0),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .clickable(onClick = onClick)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onClick)
+                            .width(4.dp)
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(
+                                if (hasCustomBg) Color(0xFFFDE047)
+                                else Color(0xFF059669)
+                            )
+                    )
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = post.arabicText,
-                            color = if (hasCustomBg) Color.White else Color(0xFF0284C7),
-                            fontSize = 17.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 27.sp,
-                            modifier = Modifier.padding(12.dp)
+                            text = displayTopic,
+                            color = if (hasCustomBg) Color.White else Color(0xFF0F172A),
+                            fontSize = 16.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            lineHeight = 23.sp
                         )
+                        if (post.reference.isNotBlank()) {
+                            Text(
+                                text = "সূত্র: ${post.reference}",
+                                color = if (hasCustomBg) Color.White.copy(alpha = 0.8f) else Color(0xFF64748B),
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
-                }
-
-                // ==========================================
-                // 4. Main Body with Rich Text Formatting
-                // ==========================================
-                val bodyText = post.bengaliText.ifBlank { post.explanation }
-                if (bodyText.isNotBlank()) {
-                    val annotatedBody = RichTextFormatter.parseRichText(
-                        text = bodyText,
-                        defaultColor = if (hasCustomBg) Color.White else Color(0xFF1E293B),
-                        defaultFontSize = if (hasCustomBg) 16.5.sp else 14.5.sp
-                    )
-
-                    Text(
-                        text = annotatedBody,
-                        lineHeight = if (hasCustomBg) 24.sp else 21.sp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onClick)
-                    )
-                }
-
-                // Reference (if present)
-                if (post.reference.isNotBlank()) {
-                    Text(
-                        text = "রেফারেন্স: ${post.reference}",
-                        color = if (hasCustomBg) Color.White.copy(alpha = 0.8f) else Color(0xFF64748B),
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Medium
-                    )
                 }
 
                 HorizontalDivider(
@@ -745,6 +741,7 @@ private fun FacebookFeedPostCard(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
+                                val bodyText = post.bengaliText.ifBlank { post.explanation }
                                 val cleanBody = RichTextFormatter.stripTags(bodyText)
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"

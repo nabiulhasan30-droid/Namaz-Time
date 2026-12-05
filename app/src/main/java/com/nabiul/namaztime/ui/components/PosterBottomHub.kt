@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nabiul.namaztime.data.model.DailyTeachingPost
 import com.nabiul.namaztime.data.model.TeachingCategory
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import com.nabiul.namaztime.util.BengaliFormatter
 
 private data class QuickToolOption(
@@ -49,9 +50,10 @@ fun PosterQuickDock(
     onOpenAdminMode: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val currentTheme = ThemeManager.currentTheme
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = Color(0xF7070B1E),
+        color = currentTheme.backgroundBase.copy(alpha = 0.97f),
         shadowElevation = 10.dp
     ) {
         Column(
@@ -59,7 +61,7 @@ fun PosterQuickDock(
                 .fillMaxWidth()
                 .navigationBarsPadding()
         ) {
-            HorizontalDivider(thickness = 1.dp, color = Color(0x66FFD600))
+            HorizontalDivider(thickness = 1.2.dp, color = currentTheme.primary.copy(alpha = 0.55f))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -70,7 +72,7 @@ fun PosterQuickDock(
                 DockTabItem(
                     label = "নামাজ",
                     icon = Icons.Default.Mosque,
-                    accent = Color(0xFFFFD600),
+                    accent = currentTheme.primary,
                     highlighted = true,
                     onClick = onScrollToTop,
                     modifier = Modifier.weight(1f)

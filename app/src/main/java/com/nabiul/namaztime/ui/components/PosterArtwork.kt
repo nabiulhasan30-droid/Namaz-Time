@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nabiul.namaztime.ui.theme.ThemeManager
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -41,12 +42,15 @@ fun PosterDomeHeader(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val currentTheme = ThemeManager.currentTheme
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.Black)
+            .background(currentTheme.backgroundBase)
+            .statusBarsPadding()
     ) {
-        // Dark-green dome arch + red/gold border drawn behind header content
+        // Theme-aware dome arch + luminous border drawn cleanly below status bar
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -54,8 +58,8 @@ fun PosterDomeHeader(
         ) {
             val w = size.width
             val h = size.height
-            val apexY = h * 0.14f
-            val shoulderY = h * 0.56f
+            val apexY = h * 0.16f
+            val shoulderY = h * 0.54f
 
             val archPath = Path().apply {
                 moveTo(0f, h)
@@ -74,21 +78,21 @@ fun PosterDomeHeader(
                 close()
             }
 
-            // Fill with rich dark Islamic green gradient
+            // Fill with rich theme dome gradient
             drawPath(
                 path = archPath,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF002E10),
-                        Color(0xFF00481A),
-                        Color(0xFF003B14)
+                        currentTheme.posterDomeTop,
+                        currentTheme.posterDomeBottom,
+                        currentTheme.posterDomeTop
                     ),
                     startY = apexY,
                     endY = h
                 )
             )
 
-            // Red/gold outer arch border
+            // Outer & inner luminous arch border
             val borderPath = Path().apply {
                 moveTo(0f, shoulderY)
                 cubicTo(
@@ -105,46 +109,48 @@ fun PosterDomeHeader(
 
             drawPath(
                 path = borderPath,
-                color = Color(0xFFD50000),
-                style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+                color = currentTheme.archOuterBorder,
+                style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
             )
             drawPath(
                 path = borderPath,
-                color = Color(0xFFFFD600),
-                style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                color = currentTheme.archInnerBorder,
+                style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
             )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(top = 4.dp, bottom = 8.dp),
+                .padding(top = 6.dp, bottom = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top-corner subtle navigation buttons in the black area above the arch
+            // Top-corner navigation buttons cleanly below status bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 HeaderCornerIconButton(
                     icon = Icons.Default.Menu,
                     contentDescription = "Menu",
+                    accentColor = currentTheme.primary,
                     onClick = onMenuClick
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HeaderCornerIconButton(
                         icon = Icons.Default.CalendarMonth,
                         contentDescription = "Annual Calendar",
+                        accentColor = currentTheme.primary,
                         onClick = onCalendarClick
                     )
                     HeaderCornerIconButton(
                         icon = Icons.Default.Settings,
                         contentDescription = "Settings",
+                        accentColor = currentTheme.primary,
                         onClick = onSettingsClick
                     )
                 }
@@ -157,16 +163,16 @@ fun PosterDomeHeader(
                     .clip(RoundedCornerShape(50))
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(Color(0xFF006E2E), Color(0xFF003B16))
+                            colors = listOf(currentTheme.posterDomeBottom, currentTheme.posterDomeTop)
                         )
                     )
-                    .border(1.2.dp, Color(0xFF00E676).copy(alpha = 0.7f), RoundedCornerShape(50))
+                    .border(1.3.dp, currentTheme.primary.copy(alpha = 0.8f), RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                    color = Color(0xFF69F0AE),
+                    color = currentTheme.textSecondary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -197,7 +203,7 @@ fun PosterDomeHeader(
                 ) {
                     Text(
                         text = "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا",
-                        color = Color(0xFFFFE082),
+                        color = currentTheme.textSecondary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -206,7 +212,7 @@ fun PosterDomeHeader(
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = "“নিশ্চয়ই সালাত নির্ধারিত সময়ে আদায় করা মু’মিনদের উপর ফার্য (ফরয)।” (সূরাহ্ আন-নিসা ৪/১০৩)",
-                        color = Color.White,
+                        color = currentTheme.textPrimary,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
@@ -228,22 +234,23 @@ fun PosterDomeHeader(
 private fun HeaderCornerIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     contentDescription: String,
+    accentColor: Color,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
-            .size(30.dp)
+            .size(32.dp)
             .clip(CircleShape)
-            .background(Color(0x991A1D24))
-            .border(1.dp, Color(0x44FFD600), CircleShape)
+            .background(Color(0xB310141E))
+            .border(1.2.dp, accentColor.copy(alpha = 0.65f), CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = Color(0xFFFFE082),
-            modifier = Modifier.size(16.dp)
+            tint = accentColor,
+            modifier = Modifier.size(17.dp)
         )
     }
 }
