@@ -42,6 +42,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     private val dailyLearningRepository = DailyLearningRepository.getInstance(application)
     private val adminAuthManager = AdminAuthManager(application)
     private val firestoreEngine = FirestoreSyncEngine()
+    private var lastSyncedTimetableTime = 0L
 
     init {
         startLiveTicker()
@@ -106,6 +107,18 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
                                 val appCtx = getApplication<Application>()
                                 withContext(Dispatchers.Main) {
                                     ThemeManager.applyCloudTheme(appCtx, state.activeThemeId, state.themeLastUpdated)
+                                }
+                            }
+
+                            // 5. Instant Global Timetable Override Sync (within 1 second)
+                            if (state.timetableLastUpdated > lastSyncedTimetableTime) {
+                                lastSyncedTimetableTime = state.timetableLastUpdated
+                                val ttRes = FirestoreSyncEngine.fetchTimetableOverride(projectId)
+                                val json = ttRes.getOrNull()?.first.orEmpty()
+                                if (json.isNotBlank()) {
+                                    com.nabiul.namaztime.data.local.PrayerTimetableOverrideManager
+                                        .getInstance(getApplication())
+                                        .applyCloudOverride(json)
                                 }
                             }
                         }

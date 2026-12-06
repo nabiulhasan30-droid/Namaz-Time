@@ -22,7 +22,8 @@ data class SyncState(
     val adminLastUpdated: Long = 0L,
     val postsCount: Int = 0,
     val activeThemeId: String = "royal_gold",
-    val themeLastUpdated: Long = 0L
+    val themeLastUpdated: Long = 0L,
+    val timetableLastUpdated: Long = 0L
 )
 
 data class UserAnalyticsReport(
@@ -97,6 +98,7 @@ class FirestoreSyncEngine(
                 val postsCount = fields.getAsJsonObject("postsCount")?.get("integerValue")?.asInt ?: 0
                 val activeThemeId = fields.getAsJsonObject("activeThemeId")?.get("stringValue")?.asString ?: "royal_gold"
                 val themeLastUpdated = fields.getAsJsonObject("themeLastUpdated")?.get("integerValue")?.asLong ?: 0L
+                val timetableLastUpdated = fields.getAsJsonObject("timetableLastUpdated")?.get("integerValue")?.asLong ?: 0L
 
                 Result.success(
                     SyncState(
@@ -106,7 +108,8 @@ class FirestoreSyncEngine(
                         adminLastUpdated = adminLastUpdated,
                         postsCount = postsCount,
                         activeThemeId = activeThemeId,
-                        themeLastUpdated = themeLastUpdated
+                        themeLastUpdated = themeLastUpdated,
+                        timetableLastUpdated = timetableLastUpdated
                     )
                 )
             } else {
@@ -147,6 +150,7 @@ class FirestoreSyncEngine(
             fields.add("postsCount", createIntegerField(syncState.postsCount.toLong()))
             fields.add("activeThemeId", createStringField(syncState.activeThemeId))
             fields.add("themeLastUpdated", createIntegerField(syncState.themeLastUpdated))
+            fields.add("timetableLastUpdated", createIntegerField(syncState.timetableLastUpdated))
 
             docJson.add("fields", fields)
 
@@ -299,6 +303,80 @@ class FirestoreSyncEngine(
                 Result.success(true)
             } else {
                 Result.failure(Exception("Admin write HTTP $responseCode: ${connection.responseMessage}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    // ==========================================
+    // Global Prayer Timetable Override Sync
+    // ==========================================
+
+    suspend fun uploadTimetableOverride(
+        overrideJson: String,
+        lastUpdated: Long,
+        projectId: String
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+        try {
+            val pid = resolveProjectId(projectId)
+            val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_config/timetable_override")
+            connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "PATCH"
+                connectTimeout = 6000
+                readTimeout = 6000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                setRequestProperty("Accept", "application/json")
+            }
+            val docJson = JsonObject()
+            val fields = JsonObject()
+            fields.add("overrideJson", createStringField(overrideJson))
+            fields.add("lastUpdated", createIntegerField(lastUpdated))
+            docJson.add("fields", fields)
+
+            OutputStreamWriter(connection.outputStream, "UTF-8").use { writer ->
+                writer.write(gson.toJson(docJson))
+                writer.flush()
+            }
+            val code = connection.responseCode
+            if (code in 200..299) {
+                val current = fetchSyncState(projectId).getOrNull() ?: SyncState()
+                updateSyncState(current.copy(timetableLastUpdated = lastUpdated), projectId)
+                Result.success(true)
+            } else {
+                Result.failure(Exception("Timetable upload HTTP $code"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    suspend fun fetchTimetableOverride(projectId: String): Result<Pair<String, Long>> = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+        try {
+            val pid = resolveProjectId(projectId)
+            val url = URL("https://firestore.googleapis.com/v1/projects/$pid/databases/(default)/documents/app_config/timetable_override")
+            connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 5000
+                readTimeout = 5000
+                setRequestProperty("Accept", "application/json")
+            }
+            if (connection.responseCode == HttpURLConnection.HTTP_OK) {
+                val text = BufferedReader(InputStreamReader(connection.inputStream)).use { it.readText() }
+                val fields = JsonParser.parseString(text).asJsonObject.getAsJsonObject("fields")
+                    ?: return@withContext Result.failure(Exception("Empty fields"))
+                val json = fields.getAsJsonObject("overrideJson")?.get("stringValue")?.asString ?: ""
+                val ts = fields.getAsJsonObject("lastUpdated")?.get("integerValue")?.asLong ?: 0L
+                Result.success(Pair(json, ts))
+            } else {
+                Result.failure(Exception("Timetable fetch HTTP ${connection.responseCode}"))
             }
         } catch (e: Exception) {
             Result.failure(e)

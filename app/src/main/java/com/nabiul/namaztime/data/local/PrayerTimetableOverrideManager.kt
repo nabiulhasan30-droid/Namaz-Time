@@ -343,6 +343,25 @@ class PrayerTimetableOverrideManager private constructor(private val context: Co
             e.printStackTrace()
         }
         _version.value = System.currentTimeMillis()
+        val jsonPayload = gson.toJson(currentRoot)
+        val ts = _version.value
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                com.nabiul.namaztime.data.remote.FirestoreSyncEngine.uploadTimetableOverride(jsonPayload, ts, "promptedge-27e7a")
+            } catch (_: Exception) {}
+        }
+    }
+
+    fun applyCloudOverride(overrideJson: String) {
+        if (overrideJson.isBlank()) return
+        synchronized(lock) {
+            try {
+                val parsed = JsonParser.parseString(overrideJson).asJsonObject
+                currentRoot = parsed
+                overrideFile.writeText(overrideJson, Charsets.UTF_8)
+                _version.value = System.currentTimeMillis()
+            } catch (_: Exception) {}
+        }
     }
 
     private fun getDayArray(root: JsonObject, month: Int, day: Int): JsonArray? {
