@@ -113,7 +113,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
                             // 5. Instant Global Timetable Override Sync (within 1 second)
                             if (state.timetableLastUpdated > lastSyncedTimetableTime) {
                                 lastSyncedTimetableTime = state.timetableLastUpdated
-                                val ttRes = FirestoreSyncEngine.fetchTimetableOverride(projectId)
+                                val ttRes = firestoreEngine.fetchTimetableOverride(projectId)
                                 val json = ttRes.getOrNull()?.first.orEmpty()
                                 if (json.isNotBlank()) {
                                     com.nabiul.namaztime.data.local.PrayerTimetableOverrideManager

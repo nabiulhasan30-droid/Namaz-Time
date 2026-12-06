@@ -348,7 +348,7 @@ class PrayerTimetableOverrideManager private constructor(private val context: Co
         val ts = _version.value
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             try {
-                com.nabiul.namaztime.data.remote.FirestoreSyncEngine.uploadTimetableOverride(jsonPayload, ts, "promptedge-27e7a")
+                com.nabiul.namaztime.data.remote.FirestoreSyncEngine().uploadTimetableOverride(jsonPayload, ts, "promptedge-27e7a")
             } catch (_: Exception) {}
         }
     }
